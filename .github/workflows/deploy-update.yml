@@ -1,0 +1,131 @@
+name: Mailflare upstream update
+
+# This fork's replacement for upstream's "Dashboard Update" workflow, which
+# replaces the whole tree and would drop this fork's own changes. This one
+# merges upstream into main with git, keeps the fork's changes, runs the tests
+# and a build, and then opens a pull request (default) or pushes to main.
+# Merging or pushing to main makes Cloudflare Workers Builds deploy it.
+#
+# Setup and day-to-day steps: docs/fork-updates.md
+
+on:
+  schedule:
+    - cron: "17 9 * * *" # daily, 06:17 in Brasília
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Upstream commit SHA or release tag to install. Empty installs the latest upstream main.
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mailflare-update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    if: github.repository != 'hieunc229/mailflare'
+    runs-on: ubuntu-latest
+    env:
+      UPSTREAM: ${{ vars.UPDATE_SOURCE_REPOSITORY || 'hieunc229/mailflare' }}
+      MODE: ${{ vars.MAILFLARE_UPDATE_MODE || 'pr' }}
+      BRANCH: ${{ github.event.repository.default_branch }}
+      UPDATE_BRANCH: mailflare-update
+      SUMMARY_FILE: ${{ github.workspace }}/../mailflare-update.md
+      GH_TOKEN: ${{ secrets.MAILFLARE_UPDATE_TOKEN }}
+
+    steps:
+      - name: Check update token
+        run: |
+          if [ -z "${GH_TOKEN}" ]; then
+            echo "::error::Add MAILFLARE_UPDATE_TOKEN as a repository Actions secret (see docs/fork-updates.md)."
+            exit 1
+          fi
+          case "${MODE}" in pr|push) ;; *) echo "::error::MAILFLARE_UPDATE_MODE must be pr or push."; exit 1 ;; esac
+
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          fetch-depth: 0
+          token: ${{ secrets.MAILFLARE_UPDATE_TOKEN }}
+
+      - name: Merge upstream
+        id: merge
+        env:
+          TARGET: ${{ inputs.target }}
+        run: |
+          set -euo pipefail
+          git config user.name "mailflare-update"
+          git config user.email "mailflare-update@users.noreply.github.com"
+          git remote add upstream "https://github.com/${UPSTREAM}.git"
+          git fetch --no-tags upstream
+
+          target="${TARGET}"
+          if [ -z "${target}" ]; then
+            upstream_branch="$(git remote show upstream | sed -n 's/.*HEAD branch: //p')"
+            target="$(git rev-parse "upstream/${upstream_branch}")"
+          elif [[ "${target}" =~ ^[0-9a-f]{40}$ ]]; then
+            upstream_branch="$(git remote show upstream | sed -n 's/.*HEAD branch: //p')"
+            git merge-base --is-ancestor "${target}" "upstream/${upstream_branch}" || { echo "::error::${target} is not on the upstream default branch."; exit 1; }
+          elif [[ "${target}" =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ ]]; then
+            gh api "repos/${UPSTREAM}/releases/tags/${target}" --silent || { echo "::error::${target} is not a release of ${UPSTREAM}."; exit 1; }
+            git fetch --no-tags upstream "refs/tags/${target}"
+            target="$(git rev-parse "FETCH_HEAD^{commit}")"
+          else
+            echo "::error::Invalid update target."
+            exit 1
+          fi
+
+          before="$(git rev-parse HEAD)"
+          status=0
+          bash .github/mailflare-update/merge.sh "${target}" || status=$?
+          cat "${SUMMARY_FILE}" >> "${GITHUB_STEP_SUMMARY}"
+          if [ "${status}" -eq 2 ]; then
+            echo "::error::Upstream changes conflict with this fork's own changes. See the run summary."
+            exit 1
+          fi
+          [ "${status}" -eq 0 ] || exit "${status}"
+          if [ "$(git rev-parse HEAD)" = "${before}" ]; then
+            echo "changed=false" >> "${GITHUB_OUTPUT}"
+          else
+            echo "changed=true" >> "${GITHUB_OUTPUT}"
+            echo "short=$(git rev-parse --short "${target}")" >> "${GITHUB_OUTPUT}"
+          fi
+
+      - uses: actions/setup-node@v4
+        if: steps.merge.outputs.changed == 'true'
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Test and build the merged code
+        if: steps.merge.outputs.changed == 'true'
+        run: |
+          npm ci
+          npm run db:bundle
+          node --test tests/*.test.mjs
+          npm run build
+
+      - name: Open or update the pull request
+        if: steps.merge.outputs.changed == 'true' && env.MODE == 'pr'
+        env:
+          SHORT: ${{ steps.merge.outputs.short }}
+        run: |
+          set -euo pipefail
+          git push --force origin "HEAD:refs/heads/${UPDATE_BRANCH}"
+          title="Update Mailflare from upstream ${SHORT}"
+          owner="${GITHUB_REPOSITORY%%/*}"
+          number="$(gh api "repos/${GITHUB_REPOSITORY}/pulls?state=open&head=${owner}:${UPDATE_BRANCH}" --jq '.[0].number // empty')"
+          if [ -n "${number}" ]; then
+            gh api -X PATCH "repos/${GITHUB_REPOSITORY}/pulls/${number}" -f title="${title}" -F body=@"${SUMMARY_FILE}" --silent
+          else
+            number="$(gh api -X POST "repos/${GITHUB_REPOSITORY}/pulls" -f title="${title}" -f head="${UPDATE_BRANCH}" -f base="${BRANCH}" -F body=@"${SUMMARY_FILE}" --jq .number)"
+          fi
+          echo "Pull request: https://github.com/${GITHUB_REPOSITORY}/pull/${number}" | tee -a "${GITHUB_STEP_SUMMARY}"
+
+      - name: Push to main
+        if: steps.merge.outputs.changed == 'true' && env.MODE == 'push'
+        run: git push origin "HEAD:${BRANCH}"
