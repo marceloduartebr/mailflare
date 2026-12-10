@@ -43,7 +43,8 @@
 		},
 	],
 	"triggers": {
-		"crons": ["0 2 * * *", "*/5 * * * *"],
+		// One cron only: Workers Free allows 5 per account. worker.ts runs the daily jobs on the 02:00 UTC tick.
+		"crons": ["*/5 * * * *"],
 	},
 	"ratelimits": [
 		{

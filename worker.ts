@@ -175,7 +175,10 @@ export default {
 		const now = new Date(controller.scheduledTime);
 		// Both crons run the frequent jobs; the daily ones belong to 02:00 UTC alone. The lists are shared with
 		// the self-hosted scheduler and the Vercel cron routes (src/lib/scheduled/jobs.ts).
-		const jobs = [...frequentJobs(env, now), autoUpdateJob(env), ...(controller.cron === "0 2 * * *" ? dailyJobs(env, now) : [])];
+		// This install runs only the five-minute cron (Workers Free allows 5 crons per account), so its 02:00 UTC
+		// tick also runs the daily jobs.
+		const isDailyTick = controller.cron === "0 2 * * *" || (now.getUTCHours() === 2 && now.getUTCMinutes() === 0);
+		const jobs = [...frequentJobs(env, now), autoUpdateJob(env), ...(isDailyTick ? dailyJobs(env, now) : [])];
 		for (const job of jobs) ctx.waitUntil(runScheduledJob(job));
 	},
 } satisfies ExportedHandler<CloudflareEnv>;
