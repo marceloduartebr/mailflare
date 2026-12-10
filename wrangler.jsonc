@@ -4,6 +4,11 @@
 	"main": "./worker.ts",
 	"compatibility_date": "2026-05-20",
 	"keep_vars": true,
+	// Serve only on the custom domain; keep in step with the dashboard.
+	"routes": [{ "pattern": "mail.mdapps.com.br", "custom_domain": true }],
+	"workers_dev": false,
+	"preview_urls": false,
+	"vars": { "APP_URL": "https://mail.mdapps.com.br" },
 	"compatibility_flags": [
 		"nodejs_compat",
 		"global_fetch_strictly_public"
