@@ -1,0 +1,5 @@
+# Upstream test files the update job does not run, one per line, with the reason.
+# They test files this fork replaced on purpose, so they can never pass here.
+
+# Runs upstream's .github/workflows/deploy-update.yml, which this fork replaces with its own.
+tests/deploy-update-keeps-plugin-list.test.mjs

@@ -106,7 +106,12 @@ jobs:
         run: |
           npm ci
           npm run db:bundle
-          node --test tests/*.test.mjs
+          skip="$(grep -v '^[[:space:]]*\(#\|$\)' .github/mailflare-update/skip-tests.txt || true)"
+          tests=()
+          for file in tests/*.test.mjs; do
+            if printf '%s\n' "${skip}" | grep -qxF "${file}"; then echo "Skipping ${file} (see .github/mailflare-update/skip-tests.txt)"; else tests+=("${file}"); fi
+          done
+          node --test "${tests[@]}"
           npm run build
 
       - name: Open or update the pull request

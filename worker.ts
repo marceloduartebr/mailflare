@@ -177,8 +177,8 @@ export default {
 		// the self-hosted scheduler and the Vercel cron routes (src/lib/scheduled/jobs.ts).
 		// This install runs only the five-minute cron (Workers Free allows 5 crons per account), so its 02:00 UTC
 		// tick also runs the daily jobs.
-		const isDailyTick = controller.cron === "0 2 * * *" || (now.getUTCHours() === 2 && now.getUTCMinutes() === 0);
-		const jobs = [...frequentJobs(env, now), autoUpdateJob(env), ...(isDailyTick ? dailyJobs(env, now) : [])];
+		const isTwoAmTick = now.getUTCHours() === 2 && now.getUTCMinutes() === 0;
+		const jobs = [...frequentJobs(env, now), autoUpdateJob(env), ...(controller.cron === "0 2 * * *" || isTwoAmTick ? dailyJobs(env, now) : [])];
 		for (const job of jobs) ctx.waitUntil(runScheduledJob(job));
 	},
 } satisfies ExportedHandler<CloudflareEnv>;
