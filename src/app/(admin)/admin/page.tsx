@@ -5,7 +5,6 @@ import { BadgeDollarSign, Bot, Globe2, KeyRound, Mail, Palette, Users } from "@/
 import { useLanguage } from "@/components/language-provider";
 import type { TranslationKey } from "@/lib/i18n/types";
 import { AdminUpdateCard } from "@/components/admin-update-card";
-import { PendingUpdateNotice, UPDATE_SECTION_ID } from "@/components/pending-update-notice";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { useCurrentUser } from "@/hooks/use-current-user";
 
@@ -121,8 +120,7 @@ export default function AdminSettingsPage() {
 				})}
 			</div>
 			{user?.isPrimaryAdmin && (
-				<div className="mt-8 scroll-mt-6 focus:outline-none" id={UPDATE_SECTION_ID} tabIndex={-1}>
-					<PendingUpdateNotice />
+				<div className="mt-8">
 					<AdminUpdateCard />
 				</div>
 			)}
