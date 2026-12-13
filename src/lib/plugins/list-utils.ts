@@ -24,11 +24,6 @@ export function wantedPlugins(available: CatalogPlugin[], usage: Map<string, Plu
 	return available.map((plugin) => plugin.id).filter((id) => wanted.has(id));
 }
 
-/** Whether a plugin is on when nobody has switched it. */
-export function enabledByDefault(plugin: Pick<CatalogPlugin, "kind" | "defaultEnabled"> | undefined): boolean {
-	return plugin?.defaultEnabled !== false;
-}
-
 /** Why a plugin cannot be removed, or null. */
 export function removalBlocker(id: string, available: CatalogPlugin[], usage: Map<string, PluginUsage>, wanted: string[]): string | null {
 	const plugin = available.find((candidate) => candidate.id === id);
@@ -36,7 +31,7 @@ export function removalBlocker(id: string, available: CatalogPlugin[], usage: Ma
 	if (plugin.required) return `${plugin.name} is required by Mailflare`;
 	const dependent = available.find((other) => other.id !== id && wanted.includes(other.id) && other.requires.includes(id));
 	if (dependent) return `${dependent.name} needs this plugin`;
-	if (plugin.kind === "app" && !available.some((other) => other.kind === "app" && other.id !== id && wanted.includes(other.id))) return "At least one app must stay";
+	if (plugin.app?.menu && !available.some((other) => other.app?.menu && other.id !== id && wanted.includes(other.id))) return "At least one app must stay";
 	const used = usage.get(id);
 	return plugin.kind !== "feature" && used?.used ? used.reason : null;
 }
@@ -95,6 +90,7 @@ export function withPluginVersion(current: Record<string, string | null> | null,
 	return { plugins: { ...filled, [key]: version } };
 }
 
-export function serializeListFile(list: PluginListFile): string {
-	return `${JSON.stringify(list, null, "\t")}\n`;
+/** `previous` is the file being replaced: its other settings (such as `entry`) are kept. */
+export function serializeListFile(list: PluginListFile, previous?: string): string {
+	return `${JSON.stringify({ ...(previous ? JSON.parse(previous) : {}), ...list }, null, "\t")}\n`;
 }
