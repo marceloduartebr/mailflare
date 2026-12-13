@@ -60,12 +60,6 @@ With no update token on the Worker, this only applies pending migrations from th
 1. Open <https://github.com/marceloduartebr/mailflare/actions/workflows/deploy-update.yml> → **Run workflow** → **Run workflow**.
 2. When upstream has nothing new, the run ends green with "Already up to date" in its summary. Otherwise a pull request appears under **Pull requests**.
 
-## The "Update available" button in Mailflare
-
-While an update pull request is open, the primary admin sees an **Update available** button in the admin header (with the new version when it can be read). It opens the **Application update** section on `/admin`, which shows the pull request with a link to review and merge it on GitHub.
-
-The Worker finds it through the `MAILFLARE_UPDATE_PR_REPO` variable in `wrangler.jsonc` (`marceloduartebr/mailflare`). It reads GitHub's public API at most every 10 minutes per Worker instance, with no token. If the repository becomes private, or GitHub's shared anonymous limit gets in the way, add a read-only fine-grained token (Pull requests: Read, Contents: Read) as the Worker secret `MAILFLARE_UPDATE_PR_TOKEN`.
-
 ## Installing a specific upstream version
 
 Actions → **Mailflare upstream update** → **Run workflow**, and put an upstream commit SHA (or a release tag, once upstream publishes releases) in **target**.

@@ -8,7 +8,7 @@
 	"routes": [{ "pattern": "mail.mdapps.com.br", "custom_domain": true }],
 	"workers_dev": false,
 	"preview_urls": false,
-	"vars": { "APP_URL": "https://mail.mdapps.com.br", "MAILFLARE_UPDATE_PR_REPO": "marceloduartebr/mailflare" },
+	"vars": { "APP_URL": "https://mail.mdapps.com.br" },
 	"compatibility_flags": [
 		"nodejs_compat",
 		"global_fetch_strictly_public"
