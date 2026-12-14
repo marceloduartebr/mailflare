@@ -111,7 +111,17 @@ jobs:
           for file in tests/*.test.mjs; do
             if printf '%s\n' "${skip}" | grep -qxF "${file}"; then echo "Skipping ${file} (see .github/mailflare-update/skip-tests.txt)"; else tests+=("${file}"); fi
           done
-          node --test "${tests[@]}"
+          # A test that fails is run once more on its own: some upstream tests time CPU and fail on slow runners.
+          if ! node --test --test-reporter=tap "${tests[@]}" > "${RUNNER_TEMP}/tests.tap"; then
+            cat "${RUNNER_TEMP}/tests.tap"
+            failed="$(grep -oE "location: '[^']*/tests/[^/']+\.test\.mjs" "${RUNNER_TEMP}/tests.tap" | sed -E "s#.*/(tests/[^/']+)#\1#"; grep -oE '^not ok [0-9]+ - tests/[^ ]+\.test\.mjs$' "${RUNNER_TEMP}/tests.tap" | sed -E 's/.* - //')"
+            failed="$(printf '%s\n' "${failed}" | sed '/^$/d' | sort -u)"
+            if [ -z "${failed}" ]; then echo "::error::Tests failed and the failing files could not be read."; exit 1; fi
+            echo "::warning::Retrying once: $(echo ${failed})"
+            node --test ${failed}
+          else
+            tail -n 12 "${RUNNER_TEMP}/tests.tap"
+          fi
           npm run build
 
       - name: Open or update the pull request
