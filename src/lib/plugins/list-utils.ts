@@ -39,13 +39,21 @@ export function removalBlocker(id: string, available: CatalogPlugin[], usage: Ma
 /** The main organization, for a catalog written before it carried one. Same as `PLUGIN_ORGANIZATION` in scripts/resolve-plugins-utils.mjs. */
 export const PLUGIN_ORGANIZATION = "coworkinc";
 
-/** The plugin id of a `plugins` key: `name` or `owner/name`. */
-export const listKeyId = (key: string): string => key.slice(key.lastIndexOf("/") + 1);
+/** Plugins that changed their id. Same as `RENAMED_PLUGINS` in scripts/resolve-plugins-utils.mjs. */
+export const RENAMED_PLUGINS: Record<string, string> = { tracking: "email-tracking" };
+
+/** The plugin id of a `plugins` key: `<id>`, or `<owner>/<name>` without the repository's conventional prefix. */
+export function listKeyId(key: string): string {
+	const slash = key.lastIndexOf("/");
+	if (slash < 0) return key;
+	return key.slice(slash + 1).replace(key.slice(0, slash) === PLUGIN_ORGANIZATION ? /^plugin-/ : /^coworkinc-/, "");
+}
 
 /** How the list names a plugin: its id when it lives in the main organization (or nowhere yet), else `owner/id`. */
 export function listKey(plugin: Pick<CatalogPlugin, "id" | "repository">, organization: string): string {
 	const owner = plugin.repository?.split("/")[0];
-	return owner && owner !== organization && plugin.repository === `${owner}/${plugin.id}` ? `${owner}/${plugin.id}` : plugin.id;
+	if (!owner || owner === organization) return plugin.id;
+	return listKeyId(plugin.repository as string) === plugin.id ? (plugin.repository as string) : plugin.id;
 }
 
 /**
@@ -60,10 +68,11 @@ export function parseListText(text: string): Record<string, string | null> {
 	if (value === undefined) return {};
 	if (Array.isArray(value)) {
 		if (value.some((item) => typeof item !== "string")) throw new Error("plugins");
-		return Object.fromEntries(value.map((id: string) => [id, null]));
+		return Object.fromEntries(value.map((id: string) => [RENAMED_PLUGINS[id] ?? id, null]));
 	}
 	if (!value || typeof value !== "object" || Object.values(value).some((version) => typeof version !== "string")) throw new Error("plugins");
-	return value as Record<string, string>;
+	// A renamed plugin loses its version (released under the old id), so the next write fills in this build's.
+	return Object.fromEntries(Object.entries(value as Record<string, string>).map(([key, version]): [string, string | null] => (RENAMED_PLUGINS[key] ? [RENAMED_PLUGINS[key], null] : [key, version])));
 }
 
 /**
