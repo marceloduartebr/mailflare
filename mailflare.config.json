@@ -1,6 +1,7 @@
 {
 	"entry": "app-launcher",
 	"plugins": {
+		"email-client": "1.0.0",
 		"app-launcher": "1.0.0",
 		"app-booking": "1.0.0",
 		"app-calendar": "1.0.0",
@@ -18,9 +19,11 @@
 		"db-postgres": "1.0.0",
 		"db-postgres-js": "1.0.0",
 		"email-cloudflare": "1.0.0",
+		"email-notes": "1.0.0",
+		"email-unified-inbox": "1.0.0",
 		"email-resend": "1.0.0",
 		"email-ses": "1.0.0",
 		"storage-r2": "1.0.0",
-		"tracking": "1.0.0"
+		"email-tracking": "1.0.1"
 	}
 }
