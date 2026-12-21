@@ -5,6 +5,7 @@ This repository is Marcelo's install of [hieunc229/mailflare](https://github.com
 - `wrangler.jsonc`: no `database_id`, a `custom_domain` route for `mail.mdapps.com.br`, `APP_URL`, `workers_dev` and `preview_urls` off.
 - `worker.ts` and `wrangler.jsonc`: one `*/5` cron trigger instead of two (Workers Free allows 5 cron triggers per account).
 - `wrangler.jsonc`: `GITHUB_UPDATE_REPO` names this repository, for plugin changes (see below).
+- `wrangler.jsonc`: `SYSTEM_EMAIL_FROM` is the sender of password reset mail, on a domain that sends through Resend.
 - `.github/`: this fork's own update workflow and this guide. `plugin-update.yml` is upstream's, unchanged.
 
 ## Why not the admin "Update Mailflare" button
