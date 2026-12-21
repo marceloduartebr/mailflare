@@ -1,5 +1,13 @@
 # Repository agent instructions
 
+## Protect the Mailflare config template
+
+`mailflare.config.json` is a committed template. Treat it as read-only in every agent task, including plugin installs, version bumps, and release work.
+
+- Preserve the user's local copy and any existing edits. Never edit, regenerate, reset, or overwrite the file, and leave its Git index flags alone.
+- Keep local config changes out of commits, patches, and pull requests. When staging, name the intended files explicitly and exclude `mailflare.config.json`.
+- If a task needs a config change, tell the user which setting needs their attention and leave the file untouched.
+
 ## IMPORTANT: Never override a past decision without approval
 
 A past decision is any choice already made in this repository: behaviour, defaults, UI, architecture, schema, API contracts, dependencies, tooling or conventions. It can be recorded in code, comments, tests, docs, these instruction files, commit messages or merged PRs.

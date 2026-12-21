@@ -52,7 +52,7 @@ Choose one:
 
 > **Warning: check the [Blob Hobby limits](https://vercel.com/docs/vercel-blob/usage-and-pricing).** 1 GB, 10,000 simple and 2,000 advanced operations a month. Each stored file is an advanced operation and each message stores several, so a few hundred messages can use the month. Over a limit, you lose Blob for 30 days and mail stops.
 
-An S3 or B2 bucket wins over Blob. Changing storage does not move existing files.
+Unless `MAILFLARE_STORAGE` names one (`vercel-blob`, `s3`, `backblaze` or a plugin), an S3 or B2 bucket wins over Blob. Changing storage does not move existing files.
 
 ### Bucket CORS
 
@@ -126,6 +126,10 @@ Redeploy an older relay: only the current one delivers messages over 4 MB.
 ## Sending mail
 
 Use Resend or SES per domain, `SMTP_URL`, or `CF_ACCOUNT_ID` with `CF_TOKEN`. See [sending mail](deploy-docker.md#sending-mail).
+
+## Single sign-on
+
+Optional sign-in through your own OpenID Connect provider. Set the `COWORKINC_OIDC_*` variables; see [single sign-on](single-sign-on.md).
 
 ## AI assistant
 

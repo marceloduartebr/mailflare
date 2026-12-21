@@ -12,6 +12,7 @@ export { default as CredentialRow } from "../../app/(admin)/domains/CredentialRo
 export { StatusBadge, StatusRow } from "../../app/(admin)/domains/status-row";
 export { useLanguage } from "../../components/language-provider";
 export { formatUserDate } from "../../lib/time/utils";
+export { subscribePluginRealtime } from "./realtime-client";
 
 export function definePluginUi(ui: PluginUi): PluginUi {
 	return ui;

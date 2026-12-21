@@ -5,6 +5,20 @@ import type { KeyboardEvent } from "react";
 import { mcpCallDetail } from "../../lib/agent/mcp/activity-utils.ts";
 import type { AgentActionProposal, AgentDraftAction, AgentEmailReference, AgentEvent, AgentMessage, AgentTurn, QueuedAgentMessage } from "./types";
 
+/** Sheets appends this to the message the model reads. The chat shows only what the person typed. */
+const SHEETS_SELECTION = "\n\nCurrent Sheets selection:";
+
+export function agentMessageText(text: string): string {
+	const at = text.indexOf(SHEETS_SELECTION);
+	return at < 0 ? text : text.slice(0, at).trimEnd();
+}
+
+/** Keeps a queued edit's hidden Sheets selection when the visible words change. */
+export function withSheetsSelection(visible: string, original: string): string {
+	const at = original.indexOf(SHEETS_SELECTION);
+	return at < 0 ? visible : visible.trimEnd() + original.slice(at);
+}
+
 export function enqueueAgentMessage(messages: QueuedAgentMessage[], text: string): QueuedAgentMessage[] {
 	return [...messages, { id: crypto.randomUUID(), text: text.trim() }];
 }
@@ -191,6 +205,26 @@ export function groupAgentMessages(messages: AgentMessage[]): AgentTurn[] {
 	return turns;
 }
 
+/** Drops Markdown tables from a reply, for when the same rows are already shown as a card. */
+export function stripMarkdownTables(content: string): string {
+	const isRow = (line: string) => /^\s*\|.*\|\s*$/.test(line);
+	return content.split("\n").filter((line) => !isRow(line)).join("\n").replace(/\n{3,}/g, "\n\n").trim();
+}
+
+/** "Just now" within a minute, then minutes, hours, and after a day the full stamp the tooltip always shows. */
+export function agentChatTime(iso: string | undefined, now = Date.now()): { kind: "now" | "minutes" | "hours" | "date"; n?: number; full: string } | null {
+	if (!iso) return null;
+	const date = new Date(iso);
+	const time = date.getTime();
+	if (Number.isNaN(time)) return null;
+	const full = `${new Intl.DateTimeFormat("en-US", { hour: "2-digit", minute: "2-digit", hour12: true }).format(date)} ${new Intl.DateTimeFormat("en-US", { month: "short" }).format(date)}, ${String(date.getDate()).padStart(2, "0")} ${date.getFullYear()}`;
+	const seconds = Math.max(0, Math.floor((now - time) / 1000));
+	if (seconds < 60) return { kind: "now", full };
+	if (seconds < 3_600) return { kind: "minutes", n: Math.floor(seconds / 60), full };
+	if (seconds < 86_400) return { kind: "hours", n: Math.floor(seconds / 3_600), full };
+	return { kind: "date", full };
+}
+
 export function formatAgentDuration(durationMs: number): string {
 	if (durationMs < 1_000) return "<1s";
 	const seconds = Math.round(durationMs / 1_000);
@@ -198,14 +232,14 @@ export function formatAgentDuration(durationMs: number): string {
 	return `${Math.floor(seconds / 60)}m ${String(seconds % 60).padStart(2, "0")}s`;
 }
 
-export const AGENT_CHANGE_TOOL_NAMES = ["star_emails", "snooze_emails", "move_to_folder", "set_follow_up", "create_inbox_rule", "unsubscribe_sender", "save_template", "add_note"] as const;
+export const AGENT_CHANGE_TOOL_NAMES = ["star_emails", "snooze_emails", "move_to_folder", "set_follow_up", "create_inbox_rule", "unsubscribe_sender", "save_template", "add_note", "disable_accounts", "create_accounts"] as const;
 
 export function isAgentChangeAction(action: string): action is typeof AGENT_CHANGE_TOOL_NAMES[number] {
 	return (AGENT_CHANGE_TOOL_NAMES as readonly string[]).includes(action);
 }
 
 export const AGENT_TOOL_NAMES = [
-	"list_emails", "get_current_email", "list_templates", "get_template", "read_file", "propose_emails", "read_attachment", "search_contacts", "list_folders", "list_follow_ups", "search_docs", ...AGENT_CHANGE_TOOL_NAMES, "mcp_list_servers", "mcp_list_tools", "mcp_call_tool", "get_email", "get_thread", "search_emails", "draft_email", "draft_reply", "mark_email_read", "move_email", "move_emails",
+	"list_emails", "get_current_email", "list_templates", "get_template", "read_file", "propose_emails", "read_attachment", "search_contacts", "list_folders", "list_follow_ups", "search_docs", "list_accounts", ...AGENT_CHANGE_TOOL_NAMES, "mcp_list_servers", "mcp_list_tools", "mcp_call_tool", "get_email", "get_thread", "search_emails", "draft_email", "draft_reply", "mark_email_read", "move_email", "move_emails",
 	"discard_draft", "get_schedule", "search_events", "get_event", "create_event", "update_events", "delete_events", "find_free_time", "get_calendars",
 ] as const;
 
