@@ -7,7 +7,7 @@
 #
 # Exit codes: 0 merged (or already up to date), 2 conflicts that need a person.
 # Writes a Markdown summary to $SUMMARY_FILE (default: mailflare-update.md).
-set -euo pipefail
+set -Eeuo pipefail
 
 target="${1:?usage: merge.sh <upstream commit>}"
 summary="${SUMMARY_FILE:-mailflare-update.md}"
@@ -42,6 +42,9 @@ message="Update Mailflare from upstream ${short}"
 unresolved=()
 
 if ! git merge --no-ff --no-edit -m "${message}" "${target}"; then
+	# Read the list before touching the index: a `git diff` still running in a
+	# process substitution holds .git/index.lock against git rm/add/checkout.
+	conflicts="$(git diff --name-only --diff-filter=U)"
 	while IFS= read -r path; do
 		[ -n "${path}" ] || continue
 		if [ "${path}" = "pnpm-lock.yaml" ]; then
@@ -66,7 +69,7 @@ if ! git merge --no-ff --no-edit -m "${message}" "${target}"; then
 		else
 			unresolved+=("${path}")
 		fi
-	done < <(git diff --name-only --diff-filter=U)
+	done <<< "${conflicts}"
 
 	if [ "${#unresolved[@]}" -gt 0 ]; then
 		{
