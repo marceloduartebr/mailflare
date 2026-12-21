@@ -4,7 +4,9 @@ This repository is Marcelo's install of [hieunc229/mailflare](https://github.com
 
 - `wrangler.jsonc`: no `database_id`, a `custom_domain` route for `mail.mdapps.com.br`, `APP_URL`, `workers_dev` and `preview_urls` off.
 - `worker.ts` and `wrangler.jsonc`: one `*/5` cron trigger instead of two (Workers Free allows 5 cron triggers per account).
-- `.github/`: this fork's own update workflow and this guide.
+- `wrangler.jsonc`: `GITHUB_UPDATE_REPO` names this repository, for plugin changes (see below).
+- `wrangler.jsonc`: `SYSTEM_EMAIL_FROM` is the sender of password reset mail, on a domain that sends through Resend.
+- `.github/`: this fork's own update workflow and this guide. `plugin-update.yml` is upstream's, unchanged.
 
 ## Why not the admin "Update Mailflare" button
 
@@ -14,7 +16,7 @@ Mailflare's built-in updater (the **Application update** card on `/admin`) does 
 - **Commit channel**: it compares across repositories, which GitHub only allows inside one fork network. This repo was made by the Cloudflare Deploy button, not GitHub's Fork button, so the check fails.
 - **Its workflow replaces the whole file tree** with upstream's, which would undo the changes listed above.
 
-So leave `GITHUB_UPDATE_TOKEN` and `GITHUB_UPDATE_REPO` unset on the Worker. Only the **Auto-update** switch on that card is used (step 3 below).
+The workflow it starts by name, `deploy-update.yml`, is this fork's own in this repository. So with `GITHUB_UPDATE_TOKEN` set on the Worker, that button (or Auto-update) can at most start the merge described below, which opens a pull request. It cannot replace the tree.
 
 ## How updates work here
 
@@ -54,12 +56,25 @@ So leave `GITHUB_UPDATE_TOKEN` and `GITHUB_UPDATE_REPO` unset on the Worker. Onl
 1. Sign in to <https://mail.mdapps.com.br/admin> as the primary admin and find the **Application update** card.
 2. Turn **Auto-update** on and leave **Channel** on **Release**.
 
-With no update token on the Worker, this only applies pending migrations from the 5-minute cron. It never starts a workflow.
+This applies pending migrations from the 5-minute cron. With `GITHUB_UPDATE_TOKEN` on the Worker, it may also start this fork's update workflow when upstream publishes a release, which opens the usual pull request.
 
 ### 4. Test it once
 
 1. Open <https://github.com/marceloduartebr/mailflare/actions/workflows/deploy-update.yml> → **Run workflow** → **Run workflow**.
 2. When upstream has nothing new, the run ends green with "Already up to date" in its summary. Otherwise a pull request appears under **Pull requests**.
+
+## Installing, updating and removing plugins
+
+Admin → System saves plugin changes by starting `.github/workflows/plugin-update.yml` here. It changes only `mailflare.config.json`, commits that to `main` without a pull request, and Cloudflare deploys it.
+
+It needs, besides the `MAILFLARE_UPDATE_TOKEN` Actions secret above:
+
+| Location | Name | Value |
+| --- | --- | --- |
+| Worker `mailflare` | `GITHUB_UPDATE_REPO` | Set in `wrangler.jsonc` |
+| Worker `mailflare` | `GITHUB_UPDATE_TOKEN` (secret) | Fine-grained token for this repository only: **Actions** and **Contents**, read and write |
+
+When an upstream update changes the same plugins, `merge-plugin-list.mjs` merges the list plugin by plugin: your removals stay, and of two versions the newer one is kept.
 
 ## Installing a specific upstream version
 

@@ -1,5 +1,2 @@
 # Test names (as in the TAP "not ok" line) the update job allows to fail, one per line.
 # They test upstream files this fork leaves out on purpose, so they fail here but pass upstream.
-
-# Reads upstream's .github/workflows/plugin-update.yml, which merge.sh leaves out (new upstream workflows stay out of the fork).
-the workflow takes its inputs only through env and pushes without force
