@@ -17,24 +17,26 @@ export const settingsTableClass = "[&_th]:py-3 [&_th]:uppercase [&_td]:py-4 [&_t
  * @example
  * <SettingsPage crumbs={[{ label: "Credentials", onClick: back }, { label: "New API key" }]}>…</SettingsPage>
  */
-export function SettingsPage({ crumbs, actions, headerActions, aside, children, className, sections = false, bare = false }: { crumbs: SettingsCrumb[]; actions?: ReactNode; /** Shown at the right of the header, for a link to a related page. */ headerActions?: ReactNode; aside?: ReactNode; children: ReactNode; className?: string; /** The children are separate `SettingsSection` containers instead of one. */ sections?: boolean; /** No white box around the content, for a page that shows a table. */ bare?: boolean }) {
+export function SettingsPage({ header, crumbs, actions, headerActions, aside, children, className, sections = false, bare = false }: { /** Replaces the sticky breadcrumb header with one that scrolls with the page. */ header?: ReactNode; crumbs: SettingsCrumb[]; actions?: ReactNode; /** Shown at the right of the header, for a link to a related page. */ headerActions?: ReactNode; aside?: ReactNode; children: ReactNode; className?: string; /** The children are separate `SettingsSection` containers instead of one. */ sections?: boolean; /** No white box around the content, for a page that shows a table. */ bare?: boolean }) {
 	const last = crumbs.length - 1;
 	return (
 		<div className="flex flex-1 flex-col pb-4">
-			<header className="z-10 flex items-center gap-4 bg-linear-to-b from-canvas from-75% to-transparent py-4 md:sticky md:top-0">
-				<nav aria-label="Breadcrumb" className="mr-auto flex min-w-0 items-center gap-2">
-					{crumbs.map((crumb, index) => (
-						<Fragment key={`${index}:${crumb.label}`}>
-							{index > 0 && <ChevronRight aria-hidden="true" className="h-4 w-4 shrink-0 text-fg-muted" />}
-							{index === last
-								? <h1 className={cn("truncate text-fg", last === 0 ? "text-xl font-semibold" : "text-sm font-medium")}>{crumb.label}</h1>
-								: <Button variant="ghost" size="icon" className="h-auto shrink-0 rounded-none text-sm font-medium text-fg-muted hover:bg-transparent hover:text-fg disabled:opacity-100" disabled={!crumb.onClick} onClick={crumb.onClick}>{crumb.label}</Button>}
-						</Fragment>
-					))}
-				</nav>
-				{/* The modal's close button sits in the top right corner. */}
-				{headerActions && <div className="shrink-0 pr-10">{headerActions}</div>}
-			</header>
+			{header ?? (
+				<header className="z-10 flex items-center gap-4 bg-linear-to-b from-canvas from-75% to-transparent py-4 md:sticky md:top-0">
+					<nav aria-label="Breadcrumb" className="mr-auto flex min-w-0 items-center gap-2">
+						{crumbs.map((crumb, index) => (
+							<Fragment key={`${index}:${crumb.label}`}>
+								{index > 0 && <ChevronRight aria-hidden="true" className="h-4 w-4 shrink-0 text-fg-muted" />}
+								{index === last
+									? <h1 className={cn("truncate text-fg", last === 0 ? "text-xl font-semibold" : "text-sm font-medium")}>{crumb.label}</h1>
+									: <Button variant="ghost" size="icon" className="h-auto shrink-0 rounded-none text-sm font-medium text-fg-muted hover:bg-transparent hover:text-fg disabled:opacity-100" disabled={!crumb.onClick} onClick={crumb.onClick}>{crumb.label}</Button>}
+							</Fragment>
+						))}
+					</nav>
+					{/* The modal's close button sits in the top right corner. */}
+					{headerActions && <div className="shrink-0 pr-10">{headerActions}</div>}
+				</header>
+			)}
 			<div className={cn("flex flex-col gap-4", aside && "md:flex-row md:items-start")}>
 				{sections || bare
 					? <div className={cn("min-w-0 flex-1 space-y-4", className)}>{children}</div>

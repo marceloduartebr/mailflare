@@ -33,16 +33,13 @@ export default function AppSettingsPage() {
 
 	return (
 		<div className="space-y-6">
-			<Link href="/updates" className="text-sm text-fg-muted hover:text-fg">{t("system.app.back")}</Link>
+			<Link href="/updates" className="mt-6 block text-sm text-fg-muted hover:text-fg">{t("system.app.back")}</Link>
 			{plugins.isPending && <SkeletonRows />}
 			{error && <Alert tone="danger" role="alert">{error}</Alert>}
 			{plugins.data && !app && <Panel><EmptyState>{t("system.app.notFound")}</EmptyState></Panel>}
 			{app && (
 				<>
-					<div className="flex items-start justify-between gap-4">
-						<PageHeader title={app.name} description={app.description ?? undefined} />
-						<Switch checked={app.enabled} disabled={change.isPending || !!app.required} onCheckedChange={(enabled) => change.mutate({ id: app.id, action: enabled ? "enable" : "disable" })} aria-label={t("plugins.toggle", { name: app.name })} />
-					</div>
+					<PageHeader className="mt-0" title={app.name} description={app.description ?? undefined} actions={<><Switch checked={app.enabled} disabled={change.isPending || !!app.required} onCheckedChange={(enabled) => change.mutate({ id: app.id, action: enabled ? "enable" : "disable" })} aria-label={t("plugins.toggle", { name: app.name })} /></>} />
 					{!app.enabled && <Alert tone="warning" role="status">{t("system.app.off", { name: app.name })}</Alert>}
 					{hasAppScreen(app.id, "settings") ? <AppPage app={app.id} page="settings" /> : <Panel><EmptyState>{t("system.app.noSettings")}</EmptyState></Panel>}
 				</>

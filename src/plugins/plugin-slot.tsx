@@ -6,10 +6,10 @@ import { pluginUis } from "./generated-ui";
 import { useEnabledPlugins } from "./use-enabled-plugins";
 
 /** The enabled plugins that have their own page under Plugins in Settings. */
-export function usePluginSettingsPages(): { id: string; title: string; description?: string }[] {
+export function usePluginSettingsPages(): { id: string; title: string; description?: string; bare?: boolean }[] {
 	const filled = pluginUis.filter((ui) => ui.slots["settings.plugins"]);
 	const enabled = useEnabledPlugins(filled.length > 0);
-	return filled.filter((ui) => enabled.has(ui.id)).map((ui) => ({ id: ui.id, title: ui.settings?.title ?? ui.id, description: ui.settings?.description }));
+	return filled.filter((ui) => enabled.has(ui.id)).map((ui) => ({ id: ui.id, title: ui.settings?.title ?? ui.id, description: ui.settings?.description, bare: ui.settings?.bare }));
 }
 
 /**

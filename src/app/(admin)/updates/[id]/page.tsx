@@ -12,8 +12,7 @@ import { Button, Table, DropdownMenu, DropdownMenuContent, DropdownMenuItem, Dro
 import { PluginMarkdown } from "@/components/plugin-markdown";
 import { fetchSystem } from "../utils";
 import { fetchPlugins } from "../plugins-api";
-import { useUpdatesSearch } from "@/components/admin-search-scope";
-import { UpdatesMenu, viewCounts, type MenuView } from "../updates-menu";
+import { UpdatesMenu, VIEW_PATHS, viewCounts, type MenuView } from "../updates-menu";
 import { usePluginManager } from "../plugin-manager";
 
 /** Tighter cells, with a line between rows. */
@@ -33,9 +32,8 @@ export default function PluginDetailPage() {
 	const system = useQuery({ queryKey: ["admin-system"], queryFn: fetchSystem });
 	const manager = usePluginManager({ immediateRemoval: true });
 	const fetchReadme = async () => ((await (await fetch(`/api/admin/plugins/${encodeURIComponent(id)}/readme`)).json().catch(() => null)) as { content?: string } | null)?.content ?? "";
-	const { query } = useUpdatesSearch();
 	const [tab, setTab] = useState<"overview" | "permissions">("overview");
-	const openView = (view: MenuView) => router.push(`/updates?view=${view}${query.trim() ? `&q=${encodeURIComponent(query.trim())}` : ""}`);
+	const openView = (view: MenuView) => router.push(VIEW_PATHS[view]);
 
 	const item = [system.data?.system, ...(system.data?.items ?? [])].find((candidate) => candidate?.id === id) ?? null;
 	const listed = system.data?.listed.find((entry) => entry.id === id) ?? null;
@@ -66,10 +64,17 @@ export default function PluginDetailPage() {
 		<div className="flex flex-col gap-6">
 		<div className="min-w-0 flex-1 space-y-6">
 			{manager.notices}
-			{system.isPending && <SkeletonRows />}
+			{system.isPending && (
+				<Panel padding="none" className="mt-6 max-w-3xl">
+					<nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-2 border-b border-line px-6 py-3 text-sm">
+						<Button variant="ghost" size="icon" className="h-auto shrink-0 rounded-none text-sm font-medium text-fg-muted hover:bg-transparent hover:text-fg" onClick={() => router.push("/updates")}>{t("system.title")}</Button>
+					</nav>
+					<div className="px-6 py-6"><SkeletonRows /></div>
+				</Panel>
+			)}
 			{system.data && !item && !listed && <EmptyState>{t("system.pluginNotFound")}</EmptyState>}
 			{(item || listed) && (
-				<Panel padding="none" className="flex h-[calc(100dvh-6rem)] max-w-3xl flex-col overflow-hidden">
+				<Panel padding="none" className="mt-6 flex h-[calc(100dvh-7.5rem)] max-w-3xl flex-col overflow-hidden">
 					<nav aria-label="Breadcrumb" className="flex shrink-0 min-w-0 items-center gap-2 border-b border-line px-6 py-3 text-sm">
 						<Button variant="ghost" size="icon" className="h-auto shrink-0 rounded-none text-sm font-medium text-fg-muted hover:bg-transparent hover:text-fg" onClick={() => router.push("/updates")}>{t("system.title")}</Button>
 						<ChevronRight aria-hidden="true" className="h-4 w-4 shrink-0 text-fg-muted" />

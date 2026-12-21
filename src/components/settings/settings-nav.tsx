@@ -74,7 +74,7 @@ export function SettingsNav({ section: activeSection, getHref, query, onQueryCha
 												aria-current={active && !activeChild ? "page" : undefined}
 												className={cn(
 													"flex flex-1 items-center gap-2 whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-medium transition-colors",
-													active && !activeChild ? "bg-accent-selected" : "hover:bg-surface-muted",
+													active && !activeChild ? "bg-accent-selected font-semibold dark:text-on-fill" : "hover:bg-surface-muted",
 													children.length > 0 && "md:pr-9",
 												)}
 											>
@@ -103,7 +103,7 @@ export function SettingsNav({ section: activeSection, getHref, query, onQueryCha
 													aria-current={childActive ? "page" : undefined}
 													className={cn(
 														"flex items-center gap-2 whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-medium transition-colors",
-														childActive ? "bg-accent-selected" : "hover:bg-surface-muted",
+														childActive ? "bg-accent-selected font-semibold dark:text-on-fill" : "hover:bg-surface-muted",
 													)}
 												>
 													<span aria-hidden="true" className="relative -my-1.5 flex w-4 shrink-0 items-center justify-center self-stretch max-md:hidden">
@@ -136,7 +136,7 @@ export function SettingsNav({ section: activeSection, getHref, query, onQueryCha
 										aria-current={active ? "page" : undefined}
 										className={cn(
 											"flex items-center gap-2 whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-medium transition-colors",
-											active ? "bg-accent-selected" : "hover:bg-surface-muted",
+											active ? "bg-accent-selected font-semibold dark:text-on-fill" : "hover:bg-surface-muted",
 										)}
 									>
 										<Puzzle aria-hidden="true" weight={active ? "fill" : undefined} className="h-4 w-4 shrink-0" />

@@ -92,3 +92,7 @@ src/plugins/generated-video.ts
 
 # Local working notes
 /archived/
+
+# npm only: a second lock file goes stale and Cloudflare would pick it
+/pnpm-lock.yaml
+/pnpm-workspace.yaml

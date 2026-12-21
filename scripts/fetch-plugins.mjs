@@ -2,44 +2,49 @@
 /**
  * Downloads the plugins `mailflare.config.json` names (the starter set when it names none), each at its exact version, into
  * `packages/plugin-<id>` (gitignored). `<id>` comes from the main organization's `plugin-<id>`, `owner/name` from that
- * GitHub account. Run before the resolver. A folder there with `.git` (your own checkout) is used as it is.
+ * GitHub account. Run before the resolver. A mismatched pin can be resolved interactively.
  */
 import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { fetchPinnedPlugins, linkPlugins } from "./fetch-plugins-utils.mjs";
-import { DEFAULT_PLUGINS, parseListFile, pluginDownloads, requiredDownloads } from "./resolve-plugins-utils.mjs";
+import { planPluginDownloads, savePluginPinChoices } from "./plugin-version-prompt-utils.mjs";
+import { parseListFile, requiredDownloads } from "./resolve-plugins-utils.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const listPath = join(root, "mailflare.config.json");
 let entries = [];
+let configText;
 if (existsSync(listPath)) {
 	try {
-		entries = parseListFile(readFileSync(listPath, "utf8")).entries;
+		const text = readFileSync(listPath, "utf8");
+		entries = parseListFile(text).entries;
+		configText = text;
 	} catch (error) {
 		console.warn(`mailflare.config.json is unreadable, downloading no plugins: ${error.message}`);
 	}
 }
 const packagesDir = join(root, "packages");
-// Your own checkouts (folders with `.git`): used as they are, never replaced, so the list must match them.
-const local = new Map();
+const checkouts = new Map();
 for (const directory of existsSync(packagesDir) ? readdirSync(packagesDir) : []) {
 	const manifest = join(packagesDir, directory, "package.json");
 	if (!existsSync(manifest) || !existsSync(join(packagesDir, directory, ".git"))) continue;
 	const pkg = JSON.parse(readFileSync(manifest, "utf8"));
-	if (pkg.mailflare?.id) local.set(pkg.mailflare.id, pkg.version);
+	if (pkg.mailflare?.id) checkouts.set(pkg.mailflare.id, { directory, version: pkg.version });
 }
-let pins;
+let plan;
 try {
-	pins = pluginDownloads(entries, local, DEFAULT_PLUGINS, undefined, requiredDownloads(process.env));
+	plan = await planPluginDownloads({ entries, checkouts, configText, required: requiredDownloads(process.env) });
+	if (plan.configText !== configText || plan.checkoutOverrides.size) savePluginPinChoices(listPath, configText, plan.configText);
 } catch (error) {
 	console.error(error.message);
 	process.exit(1);
 }
+const { pins, checkoutOverrides } = plan;
 let changed;
 try {
-	changed = fetchPinnedPlugins({ root, pins });
+	changed = fetchPinnedPlugins({ root, pins, checkoutOverrides });
 } catch (error) {
 	// The source is down, or the release is not there: the build stops rather than going on without the plugin.
 	const wanted = Object.entries(pins).map(([id, pin]) => `${id} ${pin.version} (${pin.repo})`).join(", ");

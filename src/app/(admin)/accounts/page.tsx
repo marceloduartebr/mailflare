@@ -1,6 +1,5 @@
 "use client";
 
-import { mobilePrimaryActionClass } from "@/components/page-header-utils";
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { ArrowLeft, ArrowRight, Plus } from "@/components/icons";
@@ -8,7 +7,7 @@ import { useLanguage } from "@/components/language-provider";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { Switch } from "@/design-system";
+import { Switch, PageHeader } from "@/design-system";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
 import { authFetch } from "@/lib/auth/client";
@@ -245,7 +244,7 @@ export default function AccountsPage() {
 	const seatsFull = !!seats && seats.limit !== null && seats.used >= seats.limit;
 
 	return <div className="space-y-6">
-		<div className="flex items-center justify-between gap-4"><div><h1 className="text-2xl md:text-3xl font-medium text-neutral-900">{t("accounts.title")}</h1><p className="mt-2 text-sm text-neutral-500">{t("accounts.description")}{seats && seats.limit !== null && <span className={seatsFull ? "text-amber-700" : undefined}> {t("accounts.seatsUsed", { used: seats.used, limit: seats.limit })}{seatsFull ? ` ${t("accounts.seatsFull")}` : ""}</span>}</p></div>{!teamRequired && canManage && <div className="flex items-center gap-2"><Button disabled={seatsFull} className={mobilePrimaryActionClass} onClick={() => setCreateOpen(true)}><Plus className="h-4 w-4" />{t("accounts.new")}</Button><AccountsActionsMenu selectedCount={selected.size} sso={!!sso} onDisableSelected={() => void disableSelected()} onDeleteSelected={() => setDeleteOpen(true)} onSsoEmail={() => void setupSelected("email")} onSsoLinks={() => void setupSelected("link")} /></div>}</div>
+		<PageHeader title={t("accounts.title")} description={<>{t("accounts.description")}{seats && seats.limit !== null && <span className={seatsFull ? "text-amber-700" : undefined}> {t("accounts.seatsUsed", { used: seats.used, limit: seats.limit })}{seatsFull ? ` ${t("accounts.seatsFull")}` : ""}</span>}</>} primaryAction={<>{!teamRequired && canManage && <div className="flex items-center gap-2"><Button disabled={seatsFull} onClick={() => setCreateOpen(true)}><Plus className="h-4 w-4" />{t("accounts.new")}</Button><AccountsActionsMenu selectedCount={selected.size} sso={!!sso} onDisableSelected={() => void disableSelected()} onDeleteSelected={() => setDeleteOpen(true)} onSsoEmail={() => void setupSelected("email")} onSsoLinks={() => void setupSelected("link")} /></div>}</>} />
 		{message && !createOpen && <p role="alert" className="text-sm text-red-600">{message}</p>}
 		<div className="relative">{teamRequired && <LicenseRequiredOverlay required="Pro or Team"><div className="min-h-48 rounded-3xl bg-white" /></LicenseRequiredOverlay>}
 			<AccountsTable sso={sso} accounts={accounts} currentUserId={currentUser?.id} isPrimaryAdmin={!!currentUser?.isPrimaryAdmin} loading={loading} selected={selected} onSelectedChange={setSelected} onRestore={restoreAccount} restoringId={restoringId} />

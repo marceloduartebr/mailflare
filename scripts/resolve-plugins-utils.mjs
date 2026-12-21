@@ -121,6 +121,14 @@ export function parseListFile(text, organization = PLUGIN_ORGANIZATION) {
 	return { plugins: entries.map((entry) => entry.id), entries, ...entry };
 }
 
+export class PluginVersionMismatch extends Error {
+	constructor(entry, checkout) {
+		super(`mailflare.config.json asks for ${entry.id} ${entry.version}, but your checkout in packages/plugin-${entry.id} is ${checkout}; set it to "${checkout}", or check out ${entry.version} there`);
+		this.entry = entry;
+		this.checkout = checkout;
+	}
+}
+
 /**
  * Which plugins the build downloads: the ones the list names (each at its listed version), the whole starter set, and
  * `required` ids the environment cannot do without. The list decides what is BUILT, not what is downloaded: the
@@ -139,7 +147,7 @@ export function pluginDownloads(entries, local, defaults = DEFAULT_PLUGINS, orga
 		const checkout = local.get(entry.id);
 		if (checkout !== undefined) {
 			if (entry.owner) throw new Error(`mailflare.config.json takes ${entry.id} from ${entry.repo}, but packages/plugin-${entry.id} is your own checkout; list it as "${entry.id}"`);
-			if (entry.version && checkout !== entry.version) throw new Error(`mailflare.config.json asks for ${entry.id} ${entry.version}, but your checkout in packages/plugin-${entry.id} is ${checkout}; set it to "${checkout}", or check out ${entry.version} there`);
+			if (entry.version && checkout !== entry.version) throw new PluginVersionMismatch(entry, checkout);
 			continue;
 		}
 		const version = entry.version ?? defaults[entry.id];

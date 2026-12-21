@@ -125,7 +125,7 @@ test("an extension can migrate its own tables from a numbered file without a cor
 		assert.deepEqual(shape(sqlite, tables), []);
 		sqlite.prepare("UPDATE plugin_states SET enabled = 1 WHERE plugin_id = ?").run(id);
 		assert.deepEqual(await lib.applyPluginMigrations(db, "sqlite", options), [`plugin:${id}/0001_notes`]);
-		assert.equal(shape(sqlite, tables)[0].name, tables[0]);
+		assert.match(shape(sqlite, tables)[0], /^table extension_notes: /);
 		assert.deepEqual(await lib.applyPluginMigrations(db, "sqlite", options), []);
 	} finally {
 		sqlite.close();
@@ -155,18 +155,22 @@ test("a baseline is only recorded where the tables already exist", async () => {
 
 test("an app that is switched off waits for its migrations", async () => {
 	const { sqlite, db } = database();
-	// Every app is on by default; saved choices override.
-	let applied = await lib.applyPluginMigrations(db, "sqlite", { bundle });
-	assert.ok(applied.includes("plugin:app-calls/0000_baseline"));
-	assert.ok(applied.includes("plugin:app-calendar/0000_baseline"));
-	// A table made by a numbered file goes with the ledger rows, as "Remove data" does it.
-	for (const table of ["bookings", "send_as_addresses", "email_client_messages", "email_client_folders", "email_client_accounts", "sheets_presence", "sheets_proposals", "sheets_comments", "sheets_access", "sheets_ops", "sheets_blocks", "sheets_workbooks"]) sqlite.exec(`DROP TABLE ${table}`);
-	sqlite.prepare("DELETE FROM plugin_migrations").run();
-	sqlite.prepare("INSERT INTO plugin_states (plugin_id, enabled, updated_at) VALUES ('app-drive', 0, 1)").run();
-	applied = await lib.applyPluginMigrations(db, "sqlite", { bundle });
-	assert.ok(!applied.some((name) => name.includes("app-drive")));
-	assert.deepEqual(await lib.getPendingPluginMigrations(db, "sqlite", { bundle, only: "app-drive" }), []);
-	assert.deepEqual(await lib.applyPluginMigrations(db, "sqlite", { bundle, only: "app-drive", includeDisabled: true }), ["plugin:app-drive/0000_baseline"]);
+	try {
+		const drive = bundle.find((plugin) => plugin.id === "app-drive");
+		const expected = drive.migrations.sqlite.map(({ name }) => `plugin:${drive.id}/${name}`);
+		assert.ok(expected.includes("plugin:app-drive/0000_baseline"));
+
+		// Every app is on by default unless it has been switched off.
+		sqlite.prepare("INSERT INTO plugin_states (plugin_id, enabled, updated_at) VALUES ('app-drive', 0, 1)").run();
+		const applied = await lib.applyPluginMigrations(db, "sqlite", { bundle });
+		assert.ok(applied.includes("plugin:app-calls/0000_baseline"));
+		assert.ok(applied.includes("plugin:app-calendar/0000_baseline"));
+		assert.ok(!applied.some((name) => name.startsWith("plugin:app-drive/")));
+		assert.deepEqual(await lib.getPendingPluginMigrations(db, "sqlite", { bundle, only: drive.id }), []);
+		assert.deepEqual(await lib.applyPluginMigrations(db, "sqlite", opts({ only: drive.id })), expected);
+	} finally {
+		sqlite.close();
+	}
 });
 
 test("cleanup refuses while the app is on, and for Email", () => {
