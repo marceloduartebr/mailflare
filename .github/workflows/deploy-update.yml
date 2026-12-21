@@ -103,6 +103,7 @@ jobs:
           cache: npm
 
       - name: Test and build the merged code
+        id: check
         if: steps.merge.outputs.changed == 'true'
         env:
           TARGET: ${{ steps.merge.outputs.target }}
@@ -111,10 +112,14 @@ jobs:
           npm run db:bundle
           # Fails only on tests that also pass on clean upstream (see the script).
           bash .github/mailflare-update/run-tests.sh "${TARGET}"
-          npm run build
+          # Exit 3: clean upstream does not build either. Push nothing and wait, without failing the run.
+          status=0
+          bash .github/mailflare-update/build.sh "${TARGET}" || status=$?
+          if [ "${status}" -eq 3 ]; then echo "waiting=true" >> "${GITHUB_OUTPUT}"; exit 0; fi
+          exit "${status}"
 
       - name: Open or update the pull request
-        if: steps.merge.outputs.changed == 'true' && env.MODE == 'pr'
+        if: steps.merge.outputs.changed == 'true' && steps.check.outputs.waiting != 'true' && env.MODE == 'pr'
         env:
           SHORT: ${{ steps.merge.outputs.short }}
         run: |
@@ -131,5 +136,5 @@ jobs:
           echo "Pull request: https://github.com/${GITHUB_REPOSITORY}/pull/${number}" | tee -a "${GITHUB_STEP_SUMMARY}"
 
       - name: Push to main
-        if: steps.merge.outputs.changed == 'true' && env.MODE == 'push'
+        if: steps.merge.outputs.changed == 'true' && steps.check.outputs.waiting != 'true' && env.MODE == 'push'
         run: git push origin "HEAD:${BRANCH}"
