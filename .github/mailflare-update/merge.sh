@@ -13,6 +13,12 @@ target="${1:?usage: merge.sh <upstream commit>}"
 summary="${SUMMARY_FILE:-mailflare-update.md}"
 before="$(git rev-parse HEAD)"
 
+# Any unexpected failure still leaves a summary for the workflow to show.
+on_error() {
+	[ -s "${summary}" ] || printf 'The merge of upstream `%s` stopped with an unexpected error (line %s). See the job log.\n' "${target}" "$1" > "${summary}"
+}
+trap 'on_error ${LINENO}' ERR
+
 # Paths whose fork version always wins when upstream changes them too:
 # - .github/: this fork keeps its own workflows (upstream's are guarded to run
 #   only in hieunc229/mailflare anyway) and its own update workflow.
@@ -39,9 +45,15 @@ if ! git merge --no-ff --no-edit -m "${message}" "${target}"; then
 	while IFS= read -r path; do
 		[ -n "${path}" ] || continue
 		if [ "${path}" = "pnpm-lock.yaml" ]; then
-			# Take upstream's; it is checked and regenerated below.
-			git checkout --theirs -- "${path}"
-			git add -- "${path}"
+			if git cat-file -e "${target}:${path}" 2>/dev/null; then
+				# Take upstream's; it is checked and regenerated below.
+				git checkout --theirs -- "${path}"
+				git add -- "${path}"
+			else
+				# Upstream dropped it (0.6.5 installs with npm only): follow.
+				git rm -q -- "${path}"
+				echo "Removed ${path}, as upstream did."
+			fi
 		elif keep_fork "${path}"; then
 			if git cat-file -e "HEAD:${path}" 2>/dev/null; then
 				git checkout --ours -- "${path}"
@@ -83,7 +95,9 @@ fi
 # (pnpm 9.10.0 when the repo names no version), so a pnpm-lock.yaml that no
 # longer matches package.json fails the deploy. Upstream has shipped such a
 # lock file; regenerate it here (pnpm 9.10 exits without writing on this
-# project, so pnpm 10 writes it and 9.10 checks it).
+# project, so pnpm 10 writes it and 9.10 checks it). Since 0.6.5 upstream
+# has no pnpm-lock.yaml and Cloudflare installs with npm from
+# package-lock.json, which the workflow's `npm ci` already checks.
 lock_note=""
 if [ -f pnpm-lock.yaml ] && ! npx -y pnpm@9.10.0 install --frozen-lockfile --lockfile-only --ignore-scripts > /dev/null 2>&1; then
 	npx -y pnpm@10.28.0 install --lockfile-only --ignore-scripts --reporter=silent
