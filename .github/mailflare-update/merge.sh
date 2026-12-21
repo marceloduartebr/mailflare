@@ -31,6 +31,19 @@ keep_fork() {
 	esac
 }
 
+# Resolves a conflict in the plugin list. Fails (the file then counts as a
+# conflict for a person) when one side has no such file or it is not JSON.
+merge_plugin_list() {
+	local dir stage
+	dir="$(mktemp -d)"
+	for stage in 1 2 3; do
+		git show ":${stage}:mailflare.config.json" > "${dir}/${stage}.json" 2>/dev/null || return 1
+	done
+	node "$(dirname "${BASH_SOURCE[0]}")/merge-plugin-list.mjs" "${dir}/1.json" "${dir}/2.json" "${dir}/3.json" > "${dir}/merged.json" || return 1
+	cp "${dir}/merged.json" mailflare.config.json
+	git add -- mailflare.config.json
+}
+
 if git merge-base --is-ancestor "${target}" HEAD; then
 	echo "Already up to date with ${target}."
 	printf 'Already up to date with upstream `%s`.\n' "$(git rev-parse --short "${target}")" > "${summary}"
@@ -57,6 +70,8 @@ if ! git merge --no-ff --no-edit -m "${message}" "${target}"; then
 				git rm -q -- "${path}"
 				echo "Removed ${path}, as upstream did."
 			fi
+		elif [ "${path}" = "mailflare.config.json" ] && merge_plugin_list; then
+			echo "Merged ${path} plugin by plugin."
 		elif keep_fork "${path}"; then
 			if git cat-file -e "HEAD:${path}" 2>/dev/null; then
 				git checkout --ours -- "${path}"
