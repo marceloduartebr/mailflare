@@ -9,7 +9,7 @@ import type { SessionUser } from "@/lib/auth/types";
 import { sendAccountSetupMail } from "./setup-mail";
 import { createUserAccountSchema } from "@/lib/validators";
 
-export type BulkAccountRow = { name: string; email: string; personalEmail: string; password?: string };
+export type BulkAccountRow = { name: string; email: string; personalEmail: string; password?: string; role?: "admin" | "user"; sendSetupEmail?: boolean };
 export type BulkAccountResult = { email: string; ok: boolean; emailed?: boolean; error?: string };
 
 function randomPassword(): string {
@@ -44,14 +44,15 @@ export async function createAccountsFromRows(env: CloudflareEnv, actor: SessionU
 			continue;
 		}
 		const password = row.password?.trim() || undefined;
+		const sendSetup = row.sendSetupEmail ?? sendSetupEmail;
 		const input = createUserAccountSchema.safeParse({
 			name: row.name.trim() || undefined,
 			username: email.slice(0, at),
 			domainId: domain.id,
 			password: password ?? (setupByLink ? undefined : randomPassword()),
 			resetEmail: row.personalEmail.trim(),
-			role: "user",
-			sendSetupEmail,
+			role: row.role ?? "user",
+			sendSetupEmail: sendSetup,
 		});
 		if (!input.success) {
 			const issue = input.error.issues[0];
@@ -66,7 +67,7 @@ export async function createAccountsFromRows(env: CloudflareEnv, actor: SessionU
 		}
 		// With password sign-in off, creating the account already mailed the single sign-on link.
 		let emailed = body.setup?.emailed ?? false;
-		if (!body.setup && sendSetupEmail) emailed = await sendAccountSetupMail(env, { userId: body.account.id, email, requestUrl });
+		if (!body.setup && sendSetup) emailed = await sendAccountSetupMail(env, { userId: body.account.id, email, requestUrl });
 		results.push({ email, ok: true, emailed });
 	}
 	return results;

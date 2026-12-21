@@ -196,7 +196,7 @@ Loading placeholders. `SkeletonRows`: `count` (5), `compact`.
 ```
 
 ### ResizeHandle
-Column resize handle. Props: `label`, `onResize(delta)`, `onResizeStart`, `onResizeEnd`.
+Column or row resize handle. Props: `label`, `orientation` (`vertical` default, `horizontal` for rows), `onResize(delta)`, `onResizeStart`, `onResizeEnd`.
 
 ```tsx
 <ResizeHandle label={label} onResize={resize} />
@@ -218,10 +218,17 @@ White rounded container.
 ```
 
 ### PageHeader
-Page `h1` and description. Props: `title`, `description`, `className`.
+Page `h1`, description and actions, with `mt-6 mb-8` built in. Props: `title`, `description`, `actions`, `primaryAction`, `className`. Put the page's one main button (with any menu that belongs to it) in `primaryAction`: it sits level with the header at the top bar's right edge when there is room (and stays at the top while the page scrolls), else floats at the bottom of the content. Other links go in `actions`; never wrap the header.
 
 ```tsx
 <PageHeader title={t("activity.title")} description={t("activity.description")} />
+```
+
+### StickyPageTitle
+Small title that appears at the top of a scroll container once its `h1` has scrolled away. Used once, by the admin layout. Props: `root`.
+
+```tsx
+<main ref={setMain}><StickyPageTitle root={main} />{children}</main>
 ```
 
 ### SectionHeading
@@ -318,7 +325,7 @@ Info circle with extra detail. Descriptions are one sentence of at most 12 words
 ```
 
 ### ChoicePicker, Preview
-Pick one of a few options by its picture (theme, layout). `Preview` draws a tiny app window: `tone` `auto|light|dark|system`, `layout` `message|columns|rows`. Below `md` it is a dropdown showing each option's picture and label.
+Pick one of a few options by its picture (theme, layout). `Preview` draws a tiny app window: `tone` `auto|light|dark|system`, `layout` `message|columns|split|rows`. Below `md` it is a dropdown showing each option's picture and label.
 ```tsx
 <ChoicePicker label="Theme" value={theme} onChange={setTheme} options={[{ value: "light", label: "Light", preview: <Preview tone="light" /> }]} />
 ```
@@ -365,7 +372,7 @@ Row of icon actions, such as the one above an email. `Toolbar` needs `aria-label
 | Part | Props |
 | --- | --- |
 | `ToolbarButton` | `label` (name and tooltip), `icon`, `hint` (tooltip override), `destructive`, `count` (badge), `tooltipClassName` |
-| `ToolbarOverflow` | `actions` (priority order; `id`, `label`, `icon`, `onSelect`, `group`, …), `moreLabel`, `children` (always in the menu), `disabled` |
+| `ToolbarOverflow` | `actions` (priority order; `id`, `label`, `icon`, `onSelect`, `group`, `menu` (items the button opens; a side submenu in the overflow), `submenu` (side submenu in the overflow only), …), `moreLabel`, `children` (always in the menu), `menuEnd` on an action (listed after `children` under a divider), `footer` (always last in the menu), `disabled` |
 | `ToolbarGroups` | `groups` in priority order, each with `id`, `controls`, and matching `menuItems`. `moreLabel` names the overflow menu. `moreButtonClassName` styles its trigger, `menuItemLayout` sets the row layout, and `menuHighlight` sets the hover tone. `children` stay in the menu at every width. |
 
 ```tsx

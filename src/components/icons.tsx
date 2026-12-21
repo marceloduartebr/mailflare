@@ -177,7 +177,7 @@ import type { IconProps, LucideIcon } from "./icons-types";
 import { createIcon } from "./icons-utils";
 import { DotsNineIconCustom, DotsThreeVerticalCustom } from "./icons-custom";
 
-export { CellMerge } from './icons-custom';
+export { CellMerge, FolderMove } from './icons-custom';
 export type { IconNode, IconProps, LucideIcon } from "./icons-types";
 
 export const HamburgerMenuIcon = forwardRef<SVGSVGElement, IconProps>(

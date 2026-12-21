@@ -25,7 +25,6 @@ const KEYS = [
 
 const english = JSON.parse(readFileSync(new URL("../src/lib/i18n/en.json", import.meta.url), "utf8"));
 
-// English only: the other catalogs fall back to English key by key.
 test("English has every single sign-on key", () => {
 	for (const key of KEYS) {
 		assert.equal(typeof english[key], "string", `${key} is missing`);

@@ -1,6 +1,7 @@
 "use client";
 
 import { cn } from "@/lib/utils";
+import { PageHeader } from "@/design-system";
 import { SettingsPage } from "@/components/settings/settings-page";
 import { mobilePrimaryActionClass } from "@/components/page-header-utils";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -137,6 +138,13 @@ export default function MailboxesPage() {
 		});
 	}
 
+	const adminPage = !settingsModal && routeBase === "/mailboxes";
+	const newButton = !createOpen && (
+		<Button className={adminPage ? undefined : mobilePrimaryActionClass} onClick={() => setCreateOpen(true)}>
+			<Plus className="h-4 w-4" />
+			{t("mailboxes.new")}
+		</Button>
+	);
 	const crumbs = [
 		{ label: t("mailboxes.title"), onClick: createOpen ? () => setCreateOpen(false) : undefined },
 		...(createOpen ? [{ label: t("mailboxes.createTitle") }] : []),
@@ -144,14 +152,10 @@ export default function MailboxesPage() {
 
 	return (
 		<SettingsPage
+			header={adminPage ? <PageHeader title={t(createOpen ? "mailboxes.createTitle" : "mailboxes.title")} description={t(createOpen ? "mailboxes.createDescription" : "mailboxes.pageDescription")} primaryAction={newButton} actions={createOpen && <Button variant="ghost" onClick={() => setCreateOpen(false)}>{t("common.cancel")}</Button>} /> : undefined}
 			bare={!createOpen}
 			crumbs={crumbs}
-			actions={!createOpen && (
-				<Button className={mobilePrimaryActionClass} onClick={() => setCreateOpen(true)}>
-					<Plus className="h-4 w-4" />
-					{t("mailboxes.new")}
-				</Button>
-			)}
+			actions={!adminPage && newButton}
 		>
 			{createOpen ? (
 						<div className="space-y-4">

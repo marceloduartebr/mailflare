@@ -13,6 +13,10 @@ export type PageHeaderProps = {
 	/** Detail beyond the one-line description, behind an info icon. */
 	info?: string;
 	className?: string;
+	/** The page's one main button: beside the header when there is room, else floating at the bottom. */
+	primaryAction?: ReactNode;
+	/** Buttons or links at the right of the title. */
+	actions?: ReactNode;
 };
 
 export type SectionHeadingProps = PageHeaderProps & { level?: 2 | 3 };
@@ -120,6 +124,10 @@ export type ToolbarButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "
 };
 
 export type ToolbarAction = {
+	/** Menu items: the button opens them instead of running `onSelect`. In the overflow menu they open as a side submenu. */
+	menu?: ReactNode;
+	/** Side submenu used only in the overflow menu, for a button that does something else in the row. */
+	submenu?: ReactNode;
 	id: string;
 	label: string;
 	hint?: string;
@@ -130,6 +138,8 @@ export type ToolbarAction = {
 	disabled?: boolean;
 	destructive?: boolean;
 	count?: number;
+	/** In the overflow menu, listed after `children` under a divider. */
+	menuEnd?: boolean;
 };
 
 export type ToolbarOverflowProps = {
@@ -138,6 +148,8 @@ export type ToolbarOverflowProps = {
 	moreLabel: string;
 	/** Menu items that always stay in the menu, after the overflowed actions. */
 	children?: ReactNode;
+	/** Menu items that always stay at the very end, after any `menuEnd` actions. */
+	footer?: ReactNode;
 	disabled?: boolean;
 	className?: string;
 };
@@ -175,7 +187,7 @@ export type EditableRowProps = Pick<InputHTMLAttributes<HTMLInputElement>, "type
 export type PreviewProps = {
 	/** `auto` follows the current theme; `system` is half light, half dark. */
 	tone?: "auto" | "light" | "dark" | "system";
-	layout?: "message" | "columns" | "rows";
+	layout?: "message" | "columns" | "split" | "rows";
 };
 
 export type ChoicePickerProps<Value extends string> = {

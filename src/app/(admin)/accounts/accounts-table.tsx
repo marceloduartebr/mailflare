@@ -5,7 +5,7 @@ import { AlertTriangle, Check, RotateCcw } from "@/components/icons";
 import { useLanguage } from "@/components/language-provider";
 import { ProgressiveAvatarImage } from "@/components/progressive-avatar-image";
 import { Button } from "@/components/ui/button";
-import { List, Tooltip } from "@/design-system";
+import { List, Tooltip, SkeletonRows } from "@/design-system";
 import { Checkbox } from "@/components/ui/checkbox";
 import { getAvatarColorStyle } from "@/lib/avatar-colors";
 import { getAccountPurgeDate, getAccountStatus } from "@/lib/accounts/deletion-utils";
@@ -46,7 +46,7 @@ export function AccountsTable({ accounts, currentUserId, isPrimaryAdmin, loading
 			<span className="hidden md:block">{t("accounts.colLastSignIn")}</span>
 			<span />
 		</div>
-		{loading && <p className="bg-white px-5 py-4 text-sm text-neutral-500">{t("common.loading")}</p>}
+		{loading && <div className="bg-white px-5 py-4"><SkeletonRows /></div>}
 		{accounts.map((account) => {
 			const locked = !isPrimaryAdmin && account.role === "admin" && account.id !== currentUserId;
 			const status = getAccountStatus({ disabled: !!account.disabled, deletedAt: account.deletedAt });

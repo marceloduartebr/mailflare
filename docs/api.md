@@ -185,7 +185,8 @@ Accounts need a Pro or Team license; shared mailboxes need Team. A key reaches o
 
 - `provider` is `backblaze`, `s3`, `r2` or `files` ([storage setup](deployment.md#object-storage-r2-backblaze-b2-or-aws-s3)).
 - Admin keys may set `forwardingEmail` without extra confirmation, except on the owner's own account (`403 verification_required`; use the web app).
-- With **Allow MCP access**, admin keys offer `manage_domains`, `manage_accounts`, `manage_mailboxes`, `manage_storage` on `/mcp`. No mail tools.
+- With **Allow MCP access**, admin keys offer `manage_domains`, `manage_accounts`, `bulk_create_accounts`, `bulk_disable_accounts`, `manage_mailboxes`, `manage_storage` on `/mcp`. No mail tools.
+- `bulk_create_accounts` takes up to 50 rows `{ name?, email | username + domain, personalEmail, password?, role?, sendSetupEmail? }` and `bulk_disable_accounts` up to 50 ids or emails. Both return one result per row (created/disabled, skipped, failed) and need user-management rights plus a Pro or Team license. Disable refuses the primary admin and your own account.
 
 ### Create an account with aliases
 

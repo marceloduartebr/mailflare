@@ -14,7 +14,7 @@ export default function PluginSettingsPage() {
 	if (!page) return null;
 
 	return (
-		<SettingsPage crumbs={[{ label: t("admin.nav.plugins") }, { label: page.title }]}>
+		<SettingsPage crumbs={[{ label: t("admin.nav.plugins") }, { label: page.title }]} bare={page.bare}>
 			<PluginSlot name="settings.plugins" only={page.id} />
 		</SettingsPage>
 	);

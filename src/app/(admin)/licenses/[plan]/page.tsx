@@ -14,7 +14,7 @@ export default async function LicenseCheckoutPage({ params }: { params: Promise<
 
 	return (
 		<div className="space-y-6">
-			<nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-2 text-sm py-2 sticky top-0">
+			<nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-2 text-sm mt-6 mb-8">
 				<Link href="/licenses" className="shrink-0 font-medium text-neutral-500 hover:text-neutral-900">{t("licenses.title")}</Link>
 				<ChevronRight aria-hidden="true" className="h-4 w-4 shrink-0 text-neutral-400" />
 				<span className="truncate font-medium text-neutral-900">{plan.name}</span>
