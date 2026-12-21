@@ -38,7 +38,11 @@ unresolved=()
 if ! git merge --no-ff --no-edit -m "${message}" "${target}"; then
 	while IFS= read -r path; do
 		[ -n "${path}" ] || continue
-		if keep_fork "${path}"; then
+		if [ "${path}" = "pnpm-lock.yaml" ]; then
+			# Take upstream's; it is checked and regenerated below.
+			git checkout --theirs -- "${path}"
+			git add -- "${path}"
+		elif keep_fork "${path}"; then
 			if git cat-file -e "HEAD:${path}" 2>/dev/null; then
 				git checkout --ours -- "${path}"
 				git add -- "${path}"
@@ -75,6 +79,24 @@ if ! git diff --cached --quiet; then
 	git commit -q --amend --no-edit
 fi
 
+# Cloudflare Workers Builds installs with `pnpm install --frozen-lockfile`
+# (pnpm 9.10.0 when the repo names no version), so a pnpm-lock.yaml that no
+# longer matches package.json fails the deploy. Upstream has shipped such a
+# lock file; regenerate it here (pnpm 9.10 exits without writing on this
+# project, so pnpm 10 writes it and 9.10 checks it).
+lock_note=""
+if [ -f pnpm-lock.yaml ] && ! npx -y pnpm@9.10.0 install --frozen-lockfile --lockfile-only --ignore-scripts > /dev/null 2>&1; then
+	npx -y pnpm@10.28.0 install --lockfile-only --ignore-scripts --reporter=silent
+	if ! npx -y pnpm@9.10.0 install --frozen-lockfile --lockfile-only --ignore-scripts > /dev/null 2>&1; then
+		echo "pnpm-lock.yaml is out of date with package.json and could not be regenerated."
+		exit 1
+	fi
+	git add pnpm-lock.yaml
+	git commit -q --amend --no-edit
+	lock_note="Upstream's pnpm-lock.yaml did not match package.json, so it was regenerated (Cloudflare's build installs with a frozen lock file)."
+	echo "${lock_note}"
+fi
+
 {
 	upstream_count="$(git rev-list --count "${before}..${target}")"
 	old_version="$(git show "${before}:package.json" | sed -n 's/^[[:space:]]*"version": "\(.*\)",/\1/p' | head -1)"
@@ -89,6 +111,7 @@ fi
 	else
 		printf 'No new database migrations.\n\n'
 	fi
+	if [ -n "${lock_note}" ]; then printf '%s\n\n' "${lock_note}"; fi
 	printf '### Upstream commits\n\n'
 	git log --no-merges --format='- %h %s' "${before}..${target}" | head -60
 	if [ "$(git rev-list --no-merges --count "${before}..${target}")" -gt 60 ]; then
