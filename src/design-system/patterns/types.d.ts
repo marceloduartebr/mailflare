@@ -67,16 +67,26 @@ export type IconButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "ari
 	"aria-label": string;
 };
 
+export type DropdownMenuItemLayout = "default" | "check";
+export type DropdownMenuHighlight = "accent" | "neutral";
+
 export type DropdownMenuContentProps = ComponentPropsWithoutRef<typeof Menu.Content> & {
 	variant?: "default" | "raised";
+	density?: "compact";
+	itemLayout?: DropdownMenuItemLayout;
+	highlight?: DropdownMenuHighlight;
 };
 
 export type DropdownMenuItemProps = ComponentPropsWithoutRef<typeof Menu.Item> & {
 	destructive?: boolean;
 	icon?: ReactNode;
+	/** Set to false for items with their own visual layout, such as a colour swatch. */
+	inset?: boolean;
 };
 
-export type DropdownMenuCheckboxItemProps = ComponentPropsWithoutRef<typeof Menu.CheckboxItem>;
+export type DropdownMenuCheckboxItemProps = ComponentPropsWithoutRef<typeof Menu.CheckboxItem> & {
+	icon?: ReactNode;
+};
 
 export type DropdownMenuLabelProps = ComponentPropsWithoutRef<typeof Menu.Label>;
 
@@ -88,6 +98,9 @@ export type DropdownMenuSubTriggerProps = ComponentPropsWithoutRef<typeof Menu.S
 
 export type DropdownMenuSubContentProps = ComponentPropsWithoutRef<typeof Menu.SubContent> & {
 	variant?: "default" | "raised";
+	density?: "compact";
+	itemLayout?: DropdownMenuItemLayout;
+	highlight?: DropdownMenuHighlight;
 };
 
 export type ToolbarProps = HTMLAttributes<HTMLDivElement> & {
@@ -129,7 +142,20 @@ export type ToolbarOverflowProps = {
 	className?: string;
 };
 
-export type TableProps = ComponentPropsWithoutRef<"table">;
+export type ToolbarGroupsProps = {
+	/** In priority order. A group moves into the menu as a unit. */
+	groups: { id: string; controls: ReactNode; menuItems: ReactNode }[];
+	moreLabel: string;
+	moreButtonClassName?: string;
+	menuItemLayout?: DropdownMenuItemLayout;
+	menuHighlight?: DropdownMenuHighlight;
+	children?: ReactNode;
+};
+
+export type TableProps = ComponentPropsWithoutRef<"table"> & {
+	/** Keep the header row at the top of the scrolling page, below whatever sticks above it (set the CSS variable `--sticky-top` on a parent). The table then no longer scrolls sideways on its own. */
+	stickyHeader?: boolean;
+};
 
 export type TableActionProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "name"> & { label: string; name?: string };
 

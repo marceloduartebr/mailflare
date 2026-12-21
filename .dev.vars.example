@@ -39,3 +39,11 @@ CF_TOKEN=your_api_token_with_zone_email_permissions
 
 # Saved passwords of added email accounts (16+ characters).
 # MAILFLARE_ENCRYPTION_KEY=
+
+# Single sign-on through any OpenID Connect provider (off unless COWORKINC_OIDC_ISSUER is set).
+# COWORKINC_OIDC_ISSUER=https://idp.example.com/realms/main
+# COWORKINC_OIDC_CLIENT_ID=mailflare
+# COWORKINC_OIDC_CLIENT_SECRET=
+# COWORKINC_OIDC_LABEL=SSO
+# COWORKINC_OIDC_REQUIRED_CLAIMS=
+# COWORKINC_PASSWORD_LOGIN=

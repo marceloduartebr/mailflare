@@ -104,6 +104,30 @@ interface CloudflareEnv {
 	CF_VIDEO_SECRET?: string;
 	/** Public origin of this install (https://mail.example.com) when it sits behind a proxy. */
 	APP_URL?: string;
+	/** Node runtime only: OpenID Connect issuer URL (https, or http on loopback). Unset turns single sign-on off. */
+	COWORKINC_OIDC_ISSUER?: string;
+	/** Node runtime only: OpenID Connect client id. */
+	COWORKINC_OIDC_CLIENT_ID?: string;
+	/** Node runtime only: OpenID Connect client secret. Keep this secret. */
+	COWORKINC_OIDC_CLIENT_SECRET?: string;
+	/** Node runtime only: text on the sign-in button (default "SSO", at most 40 characters). */
+	COWORKINC_OIDC_LABEL?: string;
+	/** Node runtime only: JSON object of claims an ID token must carry with exactly these values. */
+	COWORKINC_OIDC_REQUIRED_CLAIMS?: string;
+	/** Node runtime only: "off" refuses password sign-in, step-up by password, password change and reset. */
+	COWORKINC_PASSWORD_LOGIN?: string;
+	/** Older name of COWORKINC_OIDC_ISSUER, used when that one is unset. */
+	OIDC_ISSUER?: string;
+	/** Older name of COWORKINC_OIDC_CLIENT_ID, used when that one is unset. */
+	OIDC_CLIENT_ID?: string;
+	/** Older name of COWORKINC_OIDC_CLIENT_SECRET, used when that one is unset. */
+	OIDC_CLIENT_SECRET?: string;
+	/** Older name of COWORKINC_OIDC_LABEL, used when that one is unset. */
+	OIDC_LABEL?: string;
+	/** Older name of COWORKINC_OIDC_REQUIRED_CLAIMS, used when that one is unset. */
+	OIDC_REQUIRED_CLAIMS?: string;
+	/** Older name of COWORKINC_PASSWORD_LOGIN, used when that one is unset. */
+	PASSWORD_LOGIN?: string;
 	/** Node runtime only: set when a reverse proxy terminates TLS, so x-forwarded-proto is trusted. */
 	TRUST_PROXY?: string;
 	/** VAPID public key (uncompressed P-256 point, URL-safe base64) for Web Push. */

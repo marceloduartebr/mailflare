@@ -524,6 +524,10 @@ export function ComposeForm({
 		setLoading(false);
 
 		if (!res.ok) {
+			if (res.status >= 500) {
+				clearMessageDetailCache();
+				window.dispatchEvent(new Event("mailflare:messages-changed"));
+			}
 			// A suppressed recipient is the one send error with its own translated sentence.
 			const message = data.code === "SUPPRESSED_RECIPIENT" && data.addresses?.length
 				? t("compose.error.suppressed", { addresses: data.addresses.join(", ") })
@@ -632,6 +636,10 @@ export function ComposeForm({
 						// Delivered: refresh the lists even if a newer toast has taken over.
 						showSentNotice(messageId, subjectLabel, noticeId);
 						return;
+					}
+					if (status === "failed") {
+						clearMessageDetailCache();
+						window.dispatchEvent(new Event("mailflare:messages-changed"));
 					}
 					if (!isCurrentNotice(noticeId)) return;
 					if (status === "failed") showNotice(t("compose.error.sendFailed"), { tone: "error" });

@@ -1,8 +1,9 @@
 import { isNewerVersion } from "./releases-utils";
 import { getDb } from "@/db";
 import { listAccessibleMailboxes } from "@/lib/mailboxes/access";
-import type { DecorateListEvent, HookName, PluginDefinition } from "@mailflare/plugin-sdk";
+import type { DecorateListEvent, HookName, PluginContext, PluginDefinition } from "@mailflare/plugin-sdk";
 import { plugins } from "@/plugins/generated";
+import { idsOf, resolveAlias } from "./alias";
 import { pluginsForHook, runHook, type HookRunOptions } from "./bus-utils";
 import { pluginContext } from "./context";
 import { getPluginStates, isEnabledIn, savePluginState } from "./state";
@@ -14,11 +15,17 @@ export function buildPlugins(): PluginDefinition[] {
 }
 
 export function findPlugin(id: string): PluginDefinition | undefined {
-	return plugins.find((plugin) => plugin.id === id);
+	return plugins.find((plugin) => plugin.id === resolveAlias(id));
+}
+
+export function getPluginRealtime(env: CloudflareEnv, id: string): PluginContext["realtime"] {
+	if (!env.REALTIME || process.env.NEXT_PUBLIC_MAILFLARE_REALTIME === "poll") return;
+	const plugin = findPlugin(id);
+	return plugin ? pluginContext(env, plugin).realtime : undefined;
 }
 
 export async function isPluginEnabled(env: CloudflareEnv, id: string): Promise<boolean> {
-	return !!findPlugin(id) && isEnabledIn(await getPluginStates(env), id);
+	return !!findPlugin(id) && isEnabledIn(await getPluginStates(env), resolveAlias(id));
 }
 
 /** Enabled plugins that implement the hook. Reads nothing when none does, so hot paths cost nothing. */
@@ -47,7 +54,7 @@ export async function transformOutgoingHtml(
 	const { options, ...event } = message;
 	const latest = (outcomes: { result: { html?: string } | void }[]) => outcomes.reduce((html, { result }) => (typeof result?.html === "string" ? result.html : html), event.html);
 	try {
-		const outcomes = await run(env, "email:beforeDeliver", (plugin, previous) => ({ ...event, html: latest(previous), options: { ...options?.[plugin.id] } }));
+		const outcomes = await run(env, "email:beforeDeliver", (plugin, previous) => ({ ...event, html: latest(previous), options: Object.assign({}, ...idsOf(plugin.id).map((id) => options?.[id])) }));
 		return latest(outcomes);
 	} catch (error) {
 		console.error("Plugin hooks failed before delivery", error);

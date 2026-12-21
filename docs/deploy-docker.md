@@ -204,6 +204,18 @@ Migrations run at startup. If one fails, the container exits; see the logs. To r
 | `INBOUND_WEBHOOK_SECRET` | unset | Enables `/api/inbound` for the relay |
 | `INBOUND_REQUIRE_SIGNED_HEADERS` | unset | `1` refuses old relays that do not sign headers with a timestamp (their requests can be replayed). Redeploy the relay first. |
 
+### Sign-in
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `COWORKINC_OIDC_ISSUER` | unset | OpenID Connect issuer URL, such as `https://tenant.auth0.com` (`https`, or `http` on `localhost`, `127.0.0.1` or `[::1]`; a bare host gets `https://`). Unset turns single sign-on off; a half-set or malformed configuration also turns it off, with a warning in the log. |
+| `COWORKINC_OIDC_CLIENT_ID`, `COWORKINC_OIDC_CLIENT_SECRET` | unset | Credentials of the client registered at the provider (both required) |
+| `COWORKINC_OIDC_LABEL` | `SSO` | Text on the sign-in button (at most 40 characters) |
+| `COWORKINC_OIDC_REQUIRED_CLAIMS` | unset | JSON object of claims an ID token must carry with exactly these values, such as `{"idp":"github"}` |
+| `COWORKINC_PASSWORD_LOGIN` | unset | `off` refuses password sign-in, step-up by password, password change and reset; passkeys and single sign-on still work. Keep a passkey first. |
+
+Setup steps are in [single sign-on](single-sign-on.md). `APP_URL` must be set for single sign-on: the redirect URI to register at the provider is `<APP_URL>/api/auth/oidc/callback`.
+
 ### Notifications and AI
 
 | Variable | Default | Purpose |
