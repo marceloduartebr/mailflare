@@ -2,7 +2,7 @@
 
 This repository is Marcelo's install of [hieunc229/mailflare](https://github.com/hieunc229/mailflare). It differs from upstream on purpose:
 
-- `wrangler.jsonc`: no `database_id`, a `custom_domain` route for `mail.mdapps.com.br`, `APP_URL`, `workers_dev` and `preview_urls` off.
+- `wrangler.jsonc`: no `database_id`, `custom_domain` routes for `mail.duarte.top` and `mail.mdapps.com.br`, `APP_URL` (the main address; passkeys and MCP work only there), `workers_dev` and `preview_urls` off.
 - `worker.ts` and `wrangler.jsonc`: one `*/5` cron trigger instead of two (Workers Free allows 5 cron triggers per account).
 - `wrangler.jsonc`: `GITHUB_UPDATE_REPO` names this repository, for plugin changes (see below).
 - `wrangler.jsonc`: `SYSTEM_EMAIL_FROM` is the sender of password reset mail, on a domain that sends through Resend.
@@ -53,7 +53,7 @@ The workflow it starts by name, `deploy-update.yml`, is this fork's own in this 
 
 ### 3. Turn on automatic migrations
 
-1. Sign in to <https://mail.mdapps.com.br/admin> as the primary admin and find the **Application update** card.
+1. Sign in to <https://mail.duarte.top/admin> as the primary admin and find the **Application update** card.
 2. Turn **Auto-update** on and leave **Channel** on **Release**.
 
 This applies pending migrations from the 5-minute cron. With `GITHUB_UPDATE_TOKEN` on the Worker, it may also start this fork's update workflow when upstream publishes a release, which opens the usual pull request.
