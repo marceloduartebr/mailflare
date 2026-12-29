@@ -17,7 +17,9 @@ A backup holds database records. Mail files and attachments stay in [file storag
 3. Optional: delete old backups after a number of days.
 4. Select **Save settings**.
 
-Keep all table groups selected. **Only a backup with every group can be restored.**
+### Choose what to back up
+
+In the actions menu (⋮), open **Settings**. **System** (accounts, domains, settings) is always included. Each app with data has its own switch, all on by default; Email stays on because other data depends on it. Your choice is used by manual and automatic backups.
 
 ## Restore
 
@@ -32,6 +34,8 @@ Keep all table groups selected. **Only a backup with every group can be restored
 | Conflict | Options |
 | --- | --- |
 | The backup has data for an app that is not installed, is off, or had its data removed | Install or switch on the app first, then restore again · skip the app (only when it has no data tables here) · restore its data too, leaving the app off · cancel |
+| The backup holds data for an app this installation does not have | Install the app first, then restore again · restore the rest without it · cancel |
+| The backup leaves out an app that has data here | Restore anyway (that app's data here may be removed) · cancel |
 | The backup was made on a newer version | Update first, then restore · restore anyway and drop the fields this version does not have · cancel |
 | The backup was made on an older version | Restore, then run the pending migrations (automatic) · cancel |
 | Plugin on/off states differ | This installation's states are kept. Tick a plugin to take the backup's state instead |

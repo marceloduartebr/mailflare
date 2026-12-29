@@ -14,11 +14,15 @@ export type StorageConnector = {
 	open(env: Readonly<Record<string, unknown>>): R2Bucket | null;
 	/**
 	 * For a storage connector plugin: whether its variables are set, so Mailflare uses it without being told. Without
-	 * it, the connector is used only when `MAILFLARE_STORAGE` names its id. When `MAILFLARE_STORAGE` is unset, Backblaze B2 and AWS S3 (`B2_*`, `S3_*`) win over any plugin; when it names a storage, that one is used and nothing else.
+	 * it, the connector is used only when `COWORKINC_STORAGE` names its id. When `COWORKINC_STORAGE` is unset, the S3-compatible plugin (`B2_*`, `S3_*`) wins over other plugins; when it names a storage, that one is used and nothing else.
 	 */
 	configured?(env: Readonly<Record<string, unknown>>): boolean;
 	/** What is half set up, in plain words, for the storage status of Admin → System; null when nothing is wrong. */
 	problem?(env: Readonly<Record<string, unknown>>): string | null;
+	/** The bucket in use, for the storage status. Never credentials. */
+	status?(env: Readonly<Record<string, unknown>>): { provider: string; bucket: string; endpoint: string } | null;
+	/** A URL that lets a browser PUT exactly `size` bytes to `key`; without it, uploads go through Mailflare. */
+	presignPut?(env: Readonly<Record<string, unknown>>, key: string, size: number, expiresSeconds: number): Promise<string>;
 };
 
 /** The D1 database behind `env.DB`, also the shape the self-hosted SQLite file imitates. */

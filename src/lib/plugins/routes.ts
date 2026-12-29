@@ -1,3 +1,4 @@
+import { recordAccessDenied } from "@/lib/activity/record";
 import type { PluginDefinition, PluginRoute, PluginUser } from "@mailflare/plugin-sdk";
 import { authenticateApiKey, requireScope } from "@/lib/api/auth";
 import { canManageDomains, isPrimaryAdmin } from "@/lib/auth/admin";
@@ -18,16 +19,24 @@ async function authorize(env: CloudflareEnv, request: Request, route: PluginRout
 	let user: SessionUser | null = null;
 	const key = await authenticateApiKey(env, request.headers.get("authorization"));
 	if (key) {
-		if (!requireScope(key.scopes, "plugins")) return { error: failure("This API key lacks the plugins scope", 403) };
 		user = key.user as unknown as SessionUser;
-		if (!isPrimaryAdmin(user)) return { error: failure("Forbidden", 403) };
+		if (!requireScope(key.scopes, "plugins")) {
+			await recordAccessDenied(env, user.id, "plugin_route", request);
+			return { error: failure("This API key lacks the plugins scope", 403) };
+		}
+		if (!isPrimaryAdmin(user)) {
+			await recordAccessDenied(env, user.id, "plugin_route", request);
+			return { error: failure("Forbidden", 403) };
+		}
 	} else {
 		user = await getCurrentUser(env, request);
 		if (!user) return { error: failure("Unauthorized", 401) };
 		if (request.method !== "GET" && request.method !== "HEAD" && !hasValidSessionMutationOrigin(request)) return { error: failure("Invalid origin", 403) };
 	}
-	if (route.permission === "domains" && !canManageDomains(user)) return { error: failure("Forbidden", 403) };
-	if (route.permission === "primary" && !isPrimaryAdmin(user)) return { error: failure("Forbidden", 403) };
+	if ((route.permission === "domains" && !canManageDomains(user)) || (route.permission === "primary" && !isPrimaryAdmin(user))) {
+		await recordAccessDenied(env, user.id, "plugin_route", request);
+		return { error: failure("Forbidden", 403) };
+	}
 	return { user: Object.freeze({ id: user.id, email: user.email, role: user.role }) };
 }
 

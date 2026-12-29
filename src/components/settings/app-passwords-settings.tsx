@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, Checkbox, confirmDestructive, Input, SettingRow, Skeleton, Switch, Table, TableAction } from "@/design-system";
+import { Button, Checkbox, confirmDestructive, Input, SettingRow, Skeleton, Switch, Table, TableAction, EmptyState, Panel } from "@/design-system";
 import { useCallback, useEffect, useState } from "react";
 import QRCode from "qrcode";
 import { Download, KeyRound, Plus, Trash2 } from "@/components/icons";
@@ -11,7 +11,7 @@ import { SettingsPage, settingsTableClass } from "@/components/settings/settings
 import { mobilePrimaryActionAboveNavClass } from "@/components/page-header-utils";
 import { buildAppleProfile, APPLE_PROFILE_FILE_NAME } from "@/lib/dav/apple-profile-utils";
 import { ClientRequestError } from "@/lib/http/client-error";
-import { formatUserDate } from "@/lib/time/utils";
+import { formatTableDate } from "@/lib/time/utils";
 import type { AppPasswordList, AppPasswordSummary, CreatedAppPassword } from "./app-passwords-types";
 import { Field } from "./app-password-field";
 import { DavSyncPanel } from "./dav-sync-panel";
@@ -262,7 +262,7 @@ export function AppPasswordsSettings() {
 						) : !list ? (
 							<SectionRowSkeleton />
 						) : list.appPasswords.length === 0 ? (
-							<p className="text-sm text-fg-muted">{t("appPasswords.empty")}</p>
+							<Panel><EmptyState className="text-sm">{t("appPasswords.empty")}</EmptyState></Panel>
 						) : (
 							<Table className={settingsTableClass}>
 								<thead>
@@ -273,9 +273,9 @@ export function AppPasswordsSettings() {
 										<tr key={item.id}>
 											<td className="font-semibold text-fg">{item.name}</td>
 											<td className="text-fg-muted">{item.legacy ? t("appPasswords.legacyJmap") : item.protocols.map(protocolLabel).join(", ")}</td>
-											<td className="whitespace-nowrap text-fg-muted">{formatUserDate(item.createdAt, { dateStyle: "short" })}</td>
+											<td className="whitespace-nowrap text-fg-muted">{formatTableDate(item.createdAt)}</td>
 											<td className="text-fg-muted">
-												<span className="block">{item.lastUsedAt ? formatUserDate(item.lastUsedAt, { dateStyle: "short" }) : t("apiKeys.neverUsed")}</span>
+												<span className="block">{item.lastUsedAt ? formatTableDate(item.lastUsedAt) : t("apiKeys.neverUsed")}</span>
 												{item.lastUsedAt && item.lastUsedProtocol && <span className="block text-xs">{t("appPasswords.usedVia", { protocol: appPasswordProtocolName(item.lastUsedProtocol), ip: item.lastUsedIp ?? t("appPasswords.unknownIp") })}</span>}
 											</td>
 											<td className="text-right">

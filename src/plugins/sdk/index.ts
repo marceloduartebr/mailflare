@@ -12,6 +12,15 @@ export function definePlugin(plugin: PluginDefinition): PluginDefinition {
 	if (plugin.hooks?.["email:beforeDeliver"] && !plugin.capabilities.includes("email:transformHtml")) {
 		throw new Error(`Plugin ${plugin.id}: email:beforeDeliver needs the email:transformHtml capability`);
 	}
+	if (plugin.hooks?.["email:spamSignals"] && !plugin.capabilities.includes("messages:content")) {
+		throw new Error(`Plugin ${plugin.id}: email:spamSignals needs the messages:content capability`);
+	}
+	if (plugin.hooks?.["email:spamFeedback"] && !plugin.capabilities.includes("messages:content")) {
+		throw new Error(`Plugin ${plugin.id}: email:spamFeedback needs the messages:content capability`);
+	}
+	if (plugin.hooks?.["email:spamEngine"] && !plugin.capabilities.includes("messages:content")) {
+		throw new Error(`Plugin ${plugin.id}: email:spamEngine needs the messages:content capability`);
+	}
 	return plugin;
 }
 

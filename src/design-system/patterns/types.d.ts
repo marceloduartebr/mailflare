@@ -40,6 +40,17 @@ export type SettingRowProps = {
 	className?: string;
 };
 
+export type SwitchRowProps = {
+	id: string;
+	label: ReactNode;
+	/** Detail behind an info icon beside the label. */
+	info?: string;
+	checked: boolean;
+	onCheckedChange: (checked: boolean) => void;
+	disabled?: boolean;
+	className?: string;
+};
+
 export type FieldProps = {
 	label: ReactNode;
 	htmlFor: string;
@@ -167,7 +178,31 @@ export type ToolbarGroupsProps = {
 export type TableProps = ComponentPropsWithoutRef<"table"> & {
 	/** Keep the header row at the top of the scrolling page, below whatever sticks above it (set the CSS variable `--sticky-top` on a parent). The table then no longer scrolls sideways on its own. */
 	stickyHeader?: boolean;
+	/** Plain rows split by a line, with no background or border, for a table inside a card. */
+	divided?: boolean;
 };
+
+export type TableColumn<Row> = {
+	key: string;
+	label: string;
+	cell: (row: Row) => ReactNode;
+	right?: boolean;
+	className?: string;
+	/** Not shown until picked in the menu. */
+	hidden?: boolean;
+};
+
+export type ColumnTableProps<Row> = {
+	/** Names the table and its column menu for screen readers. */
+	label: string;
+	menuLabel: string;
+	columns: TableColumn<Row>[];
+	rows: Row[];
+	rowKey: (row: Row) => string;
+	empty: ReactNode;
+};
+
+export type StickyActionsProps = { children: ReactNode; className?: string };
 
 export type TableActionProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "name"> & { label: string; name?: string };
 

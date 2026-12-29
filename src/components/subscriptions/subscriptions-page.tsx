@@ -10,7 +10,7 @@ import { useSettingsModal } from "@/components/settings/settings-modal-context";
 import { getMailboxAddress } from "@/components/messages/utils";
 import { blockMessageContact, openUnsubscribeUrl } from "@/components/message-actions/utils";
 import { requestUnsubscribe } from "@/components/messages/unsubscribe-button-utils";
-import { Table } from "@/design-system";
+import { Table, EmptyState, Panel } from "@/design-system";
 import { Button } from "@/components/ui/button";
 import { confirmDestructive, confirmDialog } from "@/components/ui/confirm-dialog";
 import { Select } from "@/components/ui/select";
@@ -227,8 +227,10 @@ export function SubscriptionsPage() {
 	if (choices.length === 0) {
 		return (
 			<PageShell>
-				<p className="text-sm font-medium text-fg">{t("subscriptions.empty")}</p>
-				<p className="mt-1 text-sm text-fg-muted">{t("subscriptions.noInboxEnabled")}</p>
+				<Panel><EmptyState className="text-sm">
+					<p className="font-medium text-fg">{t("subscriptions.empty")}</p>
+					<p className="mt-1">{t("subscriptions.noInboxEnabled")}</p>
+				</EmptyState></Panel>
 			</PageShell>
 		);
 	}
@@ -392,5 +394,5 @@ function ListMessage({ state, onRetry }: { state: ListState["status"]; onRetry: 
 			</div>
 		);
 	}
-	return <p className="rounded-xl bg-neutral-50 p-6 text-sm text-neutral-700">{t("subscriptions.empty")}</p>;
+	return <Panel><EmptyState className="text-sm">{t("subscriptions.empty")}</EmptyState></Panel>;
 }

@@ -5,7 +5,7 @@ import test, { after } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { build } from "esbuild";
 import { gateSource, ownedRoutes } from "../scripts/gate-app-routes.mjs";
-import { validateApps, validateCatalog } from "../scripts/resolve-plugins-utils.mjs";
+import { DEFAULT_PLUGINS, validateApps, validateCatalog } from "../scripts/resolve-plugins-utils.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const outDir = mkdtempSync(join(root, "tests", ".tmp-app-gate-"));
@@ -93,7 +93,7 @@ test("a menu entry without a translation key shows the plugin's own name", () =>
 test("the real catalog is valid", () => {
 	const real = JSON.parse(readFileSync(join(root, "src/plugins/catalog.json"), "utf8")).available;
 	assert.doesNotThrow(() => validateCatalog(real));
-	assert.deepEqual(real.filter((plugin) => plugin.kind === "app").map((plugin) => plugin.id).sort(), ["app-booking", "app-calendar", "app-calls", "app-contacts", "app-drive", "app-email", "app-launcher", "email-client"]);
+	assert.deepEqual(real.filter((plugin) => plugin.kind === "app" && plugin.id in DEFAULT_PLUGINS).map((plugin) => plugin.id).sort(), ["app-booking", "app-calendar", "app-calls", "app-contacts", "app-drive", "app-email", "app-launcher", "email-client"]);
 });
 
 test("core reaches an app's code only through the generated registry, and a thin entry that exists hands over to its app", () => {
@@ -101,8 +101,8 @@ test("core reaches an app's code only through the generated registry, and a thin
 	for (const file of walk(join(root, "src")).filter((path) => /\.(ts|tsx)$/.test(path) && !path.includes(`${join("src", "plugins")}${"/"}generated`))) {
 		assert.doesNotMatch(readFileSync(file, "utf8"), /["']@mailflare\/plugin-app-[a-z-]+(\/[a-z]+)?["']/, `${file} imports an app package`);
 	}
-	for (const directory of readdirSync(join(root, "packages")).filter((name) => name.startsWith("plugin-app-"))) {
-		const routes = join(root, "packages", directory, "src", "routes.ts");
+	for (const directory of readdirSync(join(root, "extensions")).filter((name) => name.startsWith("plugin-app-") && !name.includes("@"))) {
+		const routes = join(root, "extensions", directory, "src", "routes.ts");
 		if (!existsSync(routes)) continue;
 		for (const [, key] of readFileSync(routes, "utf8").matchAll(/^\t"?([^":]+)"?: r\d+,|^\t([a-zA-Z]+),$/gm)) {
 			if (!key) continue;

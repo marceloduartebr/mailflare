@@ -182,7 +182,8 @@ Migrations run at startup. If one fails, the container exits; see the logs. To r
 | `SQLITE_SYNCHRONOUS` | unset | SQLite sync mode, `NORMAL` or `OFF`. |
 | `SQLITE_TEMP_STORE` | unset | Set to `memory` to keep SQLite temporary data in memory. |
 | `B2_KEY_ID`, `B2_APPLICATION_KEY`, `B2_BUCKET`, `B2_ENDPOINT` | unset | Backblaze B2 for files (all four), instead of `/data/blobs` ([storage](deployment.md#object-storage-r2-backblaze-b2-or-aws-s3)) |
-| `S3_BUCKET`, `S3_REGION`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | unset | AWS S3 for files; keys fall back to `AWS_*`. B2 wins if both are set. |
+| `COWORKINC_S3_BUCKET`, `COWORKINC_S3_REGION`, `COWORKINC_S3_ACCESS_KEY_ID`, `COWORKINC_S3_SECRET_ACCESS_KEY` | unset | S3 storage for files; AWS unless `COWORKINC_S3_PROVIDER` says otherwise (keys then fall back to `AWS_*`). B2 wins if both are set. |
+| `COWORKINC_S3_PROVIDER`, `COWORKINC_S3_ENDPOINT` | `aws`, unset | `backblaze`, `wasabi`, `digitalocean` or `custom` (needs the endpoint) ([storage](deployment.md#object-storage-r2-backblaze-b2-or-aws-s3)) |
 
 ### Mail
 

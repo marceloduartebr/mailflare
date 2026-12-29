@@ -28,7 +28,20 @@ npx wrangler secret put B2_BUCKET
 npx wrangler secret put B2_ENDPOINT
 ```
 
-**AWS S3.** Set `S3_BUCKET`, `S3_REGION`, `S3_ACCESS_KEY_ID` and `S3_SECRET_ACCESS_KEY`. The two keys fall back to `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`, so one IAM user can serve SES and storage. The user needs `s3:GetObject`, `s3:PutObject`, `s3:DeleteObject` and `s3:AbortMultipartUpload` on `arn:aws:s3:::<bucket>/*`.
+S3 and Backblaze are served by the `storage-s3` plugin (`coworkinc/plugin-storage-s3`). Every build includes it, so there is nothing to add to `mailflare.config.json`.
+
+**AWS S3.** Set `COWORKINC_S3_BUCKET`, `COWORKINC_S3_REGION`, `COWORKINC_S3_ACCESS_KEY_ID` and `COWORKINC_S3_SECRET_ACCESS_KEY`. The two keys fall back to `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`, so one IAM user can serve SES and storage. The user needs `s3:GetObject`, `s3:PutObject`, `s3:DeleteObject` and `s3:AbortMultipartUpload` on `arn:aws:s3:::<bucket>/*`.
+
+The older names without `COWORKINC_` (`S3_*`, `MAILFLARE_S3_*`) still work; `COWORKINC_S3_*` wins when both are set.
+
+**Other S3-compatible services.** Set `COWORKINC_S3_PROVIDER` (unset means `aws`) and use the same `COWORKINC_S3_*` variables. The `AWS_*` fallback applies to AWS only.
+
+| `COWORKINC_S3_PROVIDER` | Needs, besides `COWORKINC_S3_BUCKET`, `COWORKINC_S3_ACCESS_KEY_ID`, `COWORKINC_S3_SECRET_ACCESS_KEY` |
+| --- | --- |
+| `aws`, `backblaze`, `wasabi`, `digitalocean` | `COWORKINC_S3_REGION` (for example `us-west-004` on Backblaze, `nyc3` on DigitalOcean) |
+| `custom` | `COWORKINC_S3_ENDPOINT`; `COWORKINC_S3_REGION` optional (default `us-east-1`; Cloudflare R2 takes `auto`) |
+
+`custom` puts the bucket in the path (`endpoint/bucket/key`), which MinIO and Cloudflare R2 accept. An `http://` endpoint is allowed, for a service on your own network; data then travels unencrypted. The `B2_*` variables keep working and still win.
 
 Rules:
 
@@ -39,9 +52,9 @@ Rules:
 - Set a lifecycle rule that keeps only the last version and deletes unfinished large files after a few days.
 - Drive uploads buffer one 64 MB part at a time. B2 and S3 require at least 5 MB for every part but the last.
 
-**Another storage service.** A storage plugin brings its own: list it in `mailflare.config.json` and set `MAILFLARE_STORAGE` to its id (or set the variables it names, if it detects them). The plugin replaces R2. With `MAILFLARE_STORAGE` unset, B2 and S3 still win when their variables are set, then a plugin whose variables are set.
+**Another storage service.** A storage plugin brings its own: list it in `mailflare.config.json` and set `COWORKINC_STORAGE` to its id (or set the variables it names, if it detects them). The plugin replaces R2. With `COWORKINC_STORAGE` unset, B2 and S3 still win when their variables are set, then a plugin whose variables are set.
 
-**`MAILFLARE_STORAGE` picks exactly one storage.** When set, it is used ahead of everything else, `B2_*` and `S3_*` included: `backblaze` (or `b2`), `s3`, `r2`, `files` (self-hosted), `vercel-blob` (Vercel) or a plugin's id. If that storage is not in the build, not set up or not available on this runtime, Mailflare stops with an error that names it. It never uses another one. `GET /api/v1/storage` reports the active storage. `GET /api/v1/storage` shows which one is active. See [Releasing a plugin](releasing-a-plugin.md#a-mail-service-a-database-or-file-storage).
+**`COWORKINC_STORAGE` picks exactly one storage.** When set, it is used ahead of everything else, `B2_*` and `S3_*` included: `backblaze` (or `b2`), `s3`, `r2`, `files` (self-hosted), `vercel-blob` (Vercel) or a plugin's id. If that storage is not in the build, not set up or not available on this runtime, Mailflare stops with an error that names it. It never uses another one. The older name `MAILFLARE_STORAGE` still works; `COWORKINC_STORAGE` wins when both are set. `GET /api/v1/storage` reports the active storage. `GET /api/v1/storage` shows which one is active. See [Releasing a plugin](releasing-a-plugin.md#a-mail-service-a-database-or-file-storage).
 
 Test storage with `POST /api/v1/storage` (admin key with the `storage` scope) or the `manage_storage` MCP tool with `action: "test"`. It writes, reads and deletes a small object.
 

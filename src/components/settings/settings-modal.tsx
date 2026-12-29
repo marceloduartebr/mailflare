@@ -13,9 +13,11 @@ import { InboxSwitcher } from "./inbox-switcher";
 import { SettingsModalContext } from "./settings-modal-context";
 import { canonicalSettingsValue, getSettingsHref, parseSettingsParam, SETTINGS_PARAM, type SettingsSection } from "./settings-modal-utils";
 import { SettingsNav } from "./settings-nav";
-import { settingsNavSections } from "./settings-nav-utils";
+import { settingsNavSectionsFor } from "./settings-nav-utils";
+import { AppSettingsScreen } from "@/plugins/app-settings-screen";
+import { useAppSettings } from "@/plugins/use-app-settings";
 
-const LOADERS: Record<SettingsSection, () => Promise<{ default: ComponentType }>> = {
+const LOADERS: Record<Exclude<SettingsSection, "apps">, () => Promise<{ default: ComponentType }>> = {
 	"appearance": () => import("@/app/(settings)/settings/appearance/page"),
 	"account": () => import("@/app/(settings)/settings/account/page"),
 	"inbox": () => import("@/app/(settings)/settings/inbox/page"),
@@ -29,7 +31,7 @@ const loadMailboxPage = () => import("@/app/(admin)/mailboxes/[id]/page");
 
 const PAGES = Object.fromEntries(
 	Object.entries(LOADERS).map(([section, load]) => [section, lazy(load)]),
-) as unknown as Record<SettingsSection, ComponentType>;
+) as unknown as Record<keyof typeof LOADERS, ComponentType>;
 const MailboxPage = lazy(loadMailboxPage);
 
 /** Shown while a page's code loads, so the switch is never a blank pane. */
@@ -46,13 +48,14 @@ function PageSkeleton() {
 /** One opened page. Memoized, so a tab switch re-renders only the page that appears and the one that hides. */
 const KeptPage = memo(function KeptPage({ pageKey, active, sub, mailboxesBase, setRef }: { pageKey: string; active: boolean; sub?: string; mailboxesBase: string; setRef: (node: HTMLDivElement | null) => void }) {
 	const mailboxId = pageKey.startsWith("mailbox:") ? pageKey.slice(8) : undefined;
-	const Page = PAGES[pageKey as SettingsSection];
+	const Page = PAGES[pageKey as keyof typeof LOADERS];
+	const appPath = pageKey.startsWith("apps/") ? pageKey.slice(5).split("/") : undefined;
 	const activeSub = active ? sub : undefined;
 	const context = useMemo(() => ({ mailboxesBase, mailboxId, sub: activeSub }), [mailboxesBase, mailboxId, activeSub]);
 	return (
 		<div ref={active ? setRef : undefined} hidden={!active} className={active ? "flex flex-1 flex-col" : undefined}>
 			<SettingsModalContext.Provider value={context}>
-				<Suspense fallback={<PageSkeleton />}>{mailboxId ? <MailboxPage /> : <Page />}</Suspense>
+				<Suspense fallback={<PageSkeleton />}>{appPath ? <AppSettingsScreen scope="user" path={appPath} /> : mailboxId ? <MailboxPage /> : <Page />}</Suspense>
 			</SettingsModalContext.Provider>
 		</div>
 	);
@@ -76,7 +79,7 @@ export function SettingsModal({ hideButton = false }: { hideButton?: boolean }) 
 	const value = picked ?? urlValue;
 	const open = value !== null;
 	const { section, sub, mailboxId, pluginId } = parseSettingsParam(value ?? "");
-	const pageKey = mailboxId ? `mailbox:${mailboxId}` : section;
+	const pageKey = mailboxId ? `mailbox:${mailboxId}` : section === "apps" && sub ? `apps/${sub}` : section;
 	const label = t("account.settings");
 	const { selectedMailbox } = useSelectedMailbox();
 	const [query, setQuery] = useState("");
@@ -90,7 +93,8 @@ export function SettingsModal({ hideButton = false }: { hideButton?: boolean }) 
 	const mailboxesBase = getSettingsHref(pathname, search, "mailboxes");
 	const keys = open ? [...new Set([...(visited.mailbox === mailboxKey ? visited.keys : []), pageKey])] : [];
 	const needle = query.trim().toLocaleLowerCase();
-	const pageLabelKey = settingsNavSections.flatMap((group) => group.items).find((item) => item.href === `/settings/${section}`)?.labelKey;
+	const appSettings = useAppSettings("user");
+	const pageLabelKey = settingsNavSectionsFor(appSettings).flatMap((group) => group.items).find((item) => item.href === `/settings/${pageKey === section || mailboxId ? section : pageKey}`)?.labelKey;
 	// Searching for the page's own name keeps the whole page.
 	const searchedPageName = needle !== "" && pageLabelKey !== undefined && t(pageLabelKey).toLocaleLowerCase().includes(needle);
 	const noMatch = useSettingsFilter(content, query, searchedPageName);

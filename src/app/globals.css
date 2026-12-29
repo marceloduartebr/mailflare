@@ -3,7 +3,7 @@
 
 /* Documentation holds example class strings; they must not generate CSS. */
 /* Downloaded plugins: gitignored, so Tailwind would not find their classes on its own. */
-@source "../../packages";
+@source "../../extensions";
 @source not "../../docs";
 @source not "../design-system/DESIGN_SYSTEM.md";
 
@@ -652,4 +652,17 @@ button {
 @media (prefers-reduced-motion: reduce) {
 	.launcher-grid,
 	.launcher-box { animation: none; }
+}
+
+/* `PageHeader`'s primary action: floats at the bottom right of the screen on phones. */
+@media (max-width: 767px) {
+	.page-primary-action {
+		position: fixed;
+		right: 1rem;
+		bottom: 1rem;
+		z-index: 20;
+	}
+	.page-primary-action button {
+		box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+	}
 }

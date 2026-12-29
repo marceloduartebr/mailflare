@@ -5,6 +5,10 @@ import * as SelectPrimitive from "@radix-ui/react-select";
 import { Check, ChevronDown } from "@/components/icons";
 import { cn } from "@/lib/utils";
 import type { SelectProps } from "./select-types";
+import { StickyContext } from "./sticky-context";
+
+/** `variant="pill"`. */
+const pillContainer = "rounded-xl border-0 bg-surface px-0 transition-colors hover:bg-surface-muted has-data-[state=open]:bg-accent-tint has-data-[state=open]:text-accent-strong has-[:active]:bg-accent-tint";
 
 // Radix does not allow an empty-string item value (it means "no selection"), but <option value="">
 // is common for "None" / "Choose…" rows, so those rows use this stand-in internally.
@@ -64,6 +68,8 @@ export const Select = React.forwardRef<HTMLButtonElement, SelectProps>(
       density,
       chevronClassName,
       chevronBold,
+      chevronFill,
+      variant,
       children,
       value,
       defaultValue,
@@ -83,6 +89,8 @@ export const Select = React.forwardRef<HTMLButtonElement, SelectProps>(
     },
     ref,
   ) => {
+    const pill = variant === "pill";
+    const stuck = React.useContext(StickyContext);
     const options = parseOptions(children);
     const hasEmptyOption = options.some((option) => option.value === "");
     const toInternal = (raw: string) => (raw === "" && hasEmptyOption ? EMPTY_VALUE : raw);
@@ -96,7 +104,7 @@ export const Select = React.forwardRef<HTMLButtonElement, SelectProps>(
     }
 
     return (
-      <span className={cn("relative inline-flex", plain ? "max-w-full" : "rounded-lg border border-neutral-200 px-2", density === "compact" && "rounded-md border-line", containerClassName)}>
+      <span className={cn("relative inline-flex", plain ? "max-w-full" : "rounded-lg border border-neutral-200 px-2", density === "compact" && "rounded-md border-line", pill && pillContainer, containerClassName)}>
         <SelectPrimitive.Root
           value={toInternal(current)}
           onValueChange={handleValueChange}
@@ -113,6 +121,7 @@ export const Select = React.forwardRef<HTMLButtonElement, SelectProps>(
               "flex w-full min-w-0 items-center gap-2 rounded-md bg-transparent outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue-600 disabled:cursor-not-allowed disabled:opacity-50 data-[placeholder]:text-neutral-500",
               plain ? "justify-end gap-1 text-right" : "justify-between text-left",
               density === "compact" && "min-h-7 text-sm focus-visible:outline-focus data-[placeholder]:text-fg-muted",
+              pill && cn("cursor-pointer px-3 py-2 text-sm", stuck && "md:py-1"),
               className,
             )}
           >
@@ -121,7 +130,7 @@ export const Select = React.forwardRef<HTMLButtonElement, SelectProps>(
               <SelectPrimitive.Value placeholder={placeholder} />
             </span>
             <SelectPrimitive.Icon asChild>
-              <ChevronDown aria-hidden="true" size={16} weight={chevronBold ? "bold" : undefined} className={cn("shrink-0 text-neutral-500", density === "compact" && "size-3 text-fg-muted", chevronClassName)} />
+              <ChevronDown aria-hidden="true" size={16} weight={chevronFill || pill ? "fill" : chevronBold ? "bold" : undefined} className={cn("shrink-0 text-neutral-500", density === "compact" && "size-3 text-fg-muted", pill && "size-3", chevronClassName)} />
             </SelectPrimitive.Icon>
           </SelectPrimitive.Trigger>
           <SelectPrimitive.Portal>

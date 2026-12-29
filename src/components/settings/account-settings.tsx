@@ -4,6 +4,7 @@ import { SettingRow } from "@/design-system";
 import { useEffect, useState } from "react";
 import { useLanguage } from "@/components/language-provider";
 import { LanguageSelector } from "@/components/language-selector";
+import { useShowsCoreSettings } from "@/plugins/use-app-settings";
 import { MailboxSignatureForm } from "./mailbox-signature-form";
 import { ProfileForm } from "./profile-form";
 import { SettingsPage, SettingsSection } from "./settings-page";
@@ -13,6 +14,8 @@ import { loadAccountSettings } from "./utils";
 
 export function AccountSettings() {
 	const { t } = useLanguage();
+	// The signature is a mail setting: here only while the installed Email release has no screen of its own for it.
+	const mail = useShowsCoreSettings("app-email");
 	const [user, setUser] = useState<AccountSettingsResponse["user"]>();
 	const [error, setError] = useState<string | null>(null);
 
@@ -47,9 +50,11 @@ export function AccountSettings() {
 				<div>
 					<ProfileForm initialResetEmail={user ? user.resetEmail ?? "" : undefined} />
 
-					<div>
-					<MailboxSignatureForm />
-					</div>
+					{mail && (
+						<div>
+							<MailboxSignatureForm />
+						</div>
+					)}
 				</div>
 			</SettingsSection>
 

@@ -1,5 +1,6 @@
 import { inArray } from "drizzle-orm";
 import { z } from "zod";
+import { recordActivities } from "@/lib/activity/record";
 import { getDb } from "@/db";
 import { users } from "@/db/schema";
 import { canManageUserAccount, canManageUsers, isPrimaryAdmin } from "@/lib/auth/admin";
@@ -115,6 +116,7 @@ export async function bulkDisableAccounts(env: CloudflareEnv, actor: SessionUser
 	if (targets.size) {
 		try {
 			await db.update(users).set({ disabled: true }).where(inArray(users.id, [...targets.keys()]));
+			await recordActivities(env, [...targets.keys()].map((targetUserId) => ({ type: "account.suspended", actorUserId: actor.id, targetUserId })));
 		} catch (error) {
 			for (const result of results) if (result.status === "disabled") { result.status = "failed"; result.reason = error instanceof Error ? error.message : "Could not disable"; }
 		}

@@ -100,7 +100,6 @@ export default function SendingSetupSection({ domain, platform, onChange, busy, 
 	return (
 		<ProviderSection<Option>
 			title={t("domains.sendingEmail")}
-			hint={selected ? t("domains.sendingChoose") : t("domains.sendingNoneSelected")}
 			ok={selected ? okFor(selected) : null}
 			value={domain.sendingProvider}
 			options={[
@@ -118,12 +117,12 @@ export default function SendingSetupSection({ domain, platform, onChange, busy, 
 				disabled: removing !== null,
 				onClick: () => void cleanUp(option.id, t(option.titleKey)),
 			}))}
+			inline={selected === "cloudflare" ? cloudflareConfig : undefined}
 		>
-			{selected === "cloudflare" ? cloudflareConfig
-				: selected === "resend" ? <ResendDomainSection key={domain.id} domainId={domain.id} hostname={domain.hostname} onStatus={setResendStatus} />
-				: selected === "ses" ? <SesSendingConfig key={domain.id} domainId={domain.id} hostname={domain.hostname} onStatus={setSesStatus} />
-				: selected === "smtp" ? <EnvProviderStatus key={domain.id} url={`/api/domains/${domain.id}/smtp-check`} hint={t("domains.smtpServerHint")} onStatus={setSmtpOk} />
-				: extra ? <ConnectorProviderPanel key={`${domain.id}:${extra.id}`} domainId={domain.id} provider={extra.id} direction="sending" hint={extra.description ?? extra.name} onStatus={(value) => setPluginOk((current) => current[extra.id] === value ? current : { ...current, [extra.id]: value })} />
+			{selected === "resend" ? <ResendDomainSection key={domain.id} domainId={domain.id} onStatus={setResendStatus} />
+				: selected === "ses" ? <SesSendingConfig key={domain.id} domainId={domain.id} onStatus={setSesStatus} />
+				: selected === "smtp" ? <EnvProviderStatus key={domain.id} url={`/api/domains/${domain.id}/smtp-check`} onStatus={setSmtpOk} />
+				: extra ? <ConnectorProviderPanel key={`${domain.id}:${extra.id}`} domainId={domain.id} provider={extra.id} direction="sending" onStatus={(value) => setPluginOk((current) => current[extra.id] === value ? current : { ...current, [extra.id]: value })} />
 				: null}
 		</ProviderSection>
 	);

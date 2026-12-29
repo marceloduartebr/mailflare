@@ -11,6 +11,8 @@ export type BuiltApp = {
 	account: "calendarEnabled" | "driveEnabled" | null;
 	/** `href` and the other address prefixes the app owns. */
 	paths: string[];
+	/** The settings it registers; null for a release that registers none (see legacy-app-settings.ts). */
+	settings?: import("@/lib/plugins/list-types").AppSettingDeclaration[] | null;
 };
 
 export type AppCatchAllProps = {

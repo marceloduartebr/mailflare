@@ -2,21 +2,21 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useLanguage } from "@/components/language-provider";
-import { Alert, Button } from "@/design-system";
+import { Button } from "@/design-system";
 import { requestJson } from "./api";
+import { StatusRow } from "./status-row";
 
 type Check = { ok: boolean; error?: string; detail?: string };
 
 type Props = {
 	/** Answers `{ ok, error?, detail? }`; `?recheck=true` makes it ask the server again. */
 	url: string;
-	hint: string;
 	/** Reports whether the connection works (null while unknown). */
 	onStatus?: (ok: boolean | null) => void;
 };
 
 /** Connection check for a provider configured only through environment variables (SMTP, IMAP). */
-export default function EnvProviderStatus({ url, hint, onStatus }: Props) {
+export default function EnvProviderStatus({ url, onStatus }: Props) {
 	const { t } = useLanguage();
 	const [check, setCheck] = useState<Check | null>(null);
 	const [loading, setLoading] = useState(true);
@@ -44,11 +44,14 @@ export default function EnvProviderStatus({ url, hint, onStatus }: Props) {
 	}, []);
 
 	return (
-		<div className="space-y-3">
-			<p className="text-sm text-fg-muted">{hint}</p>
-			{check?.ok ? <Alert tone="success" role="status">{t("domains.envConnected")}{check.detail ? `: ${check.detail}` : ""}</Alert> : null}
-			{check && !check.ok ? <Alert tone="danger" role="alert">{check.error}</Alert> : null}
-			<Button variant="outline" size="sm" onClick={run} disabled={loading}>{loading ? t("domains.envChecking") : t("domains.envCheck")}</Button>
-		</div>
+		<ul>
+			<StatusRow
+				ok={!!check?.ok}
+				title={t("domains.envConnection")}
+				action={<Button variant="outline" size="sm" onClick={run} disabled={loading}>{loading ? t("domains.envChecking") : t("domains.envCheck")}</Button>}
+			>
+				{check?.ok ? <span role="status">{t("domains.envConnected")}{check.detail ? `: ${check.detail}` : ""}</span> : check ? <span role="alert">{check.error}</span> : null}
+			</StatusRow>
+		</ul>
 	);
 }

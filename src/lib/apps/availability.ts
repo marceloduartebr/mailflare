@@ -16,6 +16,11 @@ export async function isAppAvailable(env: CloudflareEnv, appId: string): Promise
 	return isAppOn(catalog.available, builtIds(), await getPluginStates(env), resolveAlias(appId));
 }
 
+/** The apps this installation has on, whatever one account's own switches say. Admin settings follow this. */
+export async function getOnApps(env: CloudflareEnv): Promise<string[]> {
+	return visibleApps(catalog.available, builtIds(), await getPluginStates(env), {}).map((app) => app.id);
+}
+
 /** The apps one account can open, from the account's own switches and what the installation has on. */
 export async function getVisibleApps(env: CloudflareEnv, user: { calendarEnabled?: boolean | null; driveEnabled?: boolean | null }): Promise<MenuApp[]> {
 	return visibleApps(catalog.available, builtIds(), await getPluginStates(env), user);

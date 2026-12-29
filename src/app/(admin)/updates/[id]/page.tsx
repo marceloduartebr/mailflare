@@ -4,7 +4,7 @@ import type { TranslationKey } from "@/lib/i18n/types";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useParams, useRouter } from "next/navigation";
-import { ChevronDown, ChevronRight, Download, Link2, More01, Puzzle, Server, Settings } from "@/components/icons";
+import { ChevronDown, ChevronRight, Download, Link2, Puzzle, Settings } from "@/components/icons";
 import { useLanguage } from "@/components/language-provider";
 import { hasAppScreen } from "@/plugins/app-pages";
 import { cn } from "@/lib/utils";
@@ -17,8 +17,6 @@ import { usePluginManager } from "../plugin-manager";
 
 /** Tighter cells, with a line between rows. */
 const DENSE_TABLE = "table-fixed border-spacing-y-0 [&_th:first-child]:w-2/5 [&_th]:!px-3 [&_th]:!py-2 [&_td]:!px-3 [&_td]:!py-1.5 [&_th:first-child]:!pl-0 [&_td:first-child]:!pl-0 [&_th]:border-b [&_td]:border-b [&_th]:border-line [&_td]:border-line [&_th]:!rounded-none [&_td]:!rounded-none [&_tbody_tr:last-child_td]:border-b-0";
-
-const PLACEHOLDER_ICON = { app: More01, feature: Puzzle, provider: Server, database: Server, sending: Server, receiving: Server } as const;
 
 /**
  * One plugin, opened from a card: icon, name, version and author, the short text and the full text. The texts come
@@ -41,8 +39,6 @@ export default function PluginDetailPage() {
 	const version = listed?.version ?? item?.version ?? "";
 	const source = listed?.repository ?? item?.source ?? null;
 	const icon = listed?.icon ?? item?.icon ?? null;
-	const kind = listed?.kind ?? item?.kind ?? "feature";
-	const Placeholder = PLACEHOLDER_ICON[kind] ?? Puzzle;
 	const description = listed?.description ?? "";
 	const actions = manager.actionsFor(id);
 	const listUpdate = item?.listUpdate ?? null;
@@ -83,7 +79,7 @@ export default function PluginDetailPage() {
 					<div className="min-h-0 flex-1 overflow-y-auto">
 					<div className="flex items-start justify-between gap-4 px-6 pb-4 pt-6">
 						<div className="flex min-w-0 items-center gap-4">
-						{icon ? <img src={icon} alt="" className="size-20 shrink-0 rounded-2xl bg-neutral-100 object-contain p-2" /> : <span className="flex size-20 shrink-0 items-center justify-center rounded-2xl bg-neutral-100 text-neutral-500"><Placeholder className="size-10" /></span>}
+						{icon ? <img src={icon} alt="" className="size-20 shrink-0 rounded-2xl bg-neutral-100 object-contain p-2" /> : <span className="flex size-20 shrink-0 items-center justify-center rounded-2xl bg-neutral-100 text-neutral-500"><Puzzle className="size-10" /></span>}
 						<div className="min-w-0 space-y-1">
 							<h1 className="text-2xl font-semibold text-fg">{name}</h1>
 							<p className="flex min-w-0 items-center gap-x-1 whitespace-nowrap text-sm text-fg-muted">

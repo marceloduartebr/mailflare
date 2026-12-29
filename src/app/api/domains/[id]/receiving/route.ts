@@ -13,6 +13,7 @@ import { clearProviderStates } from "@/lib/domains/provider-state";
 import { isMailProvider } from "@/lib/mail-connectors/providers";
 import { assertMxChangeAllowed } from "@/lib/deliverability/mta-sts-guard";
 import { mtaStsBlockedResponse } from "@/lib/deliverability/mta-sts-block-response";
+import { recordActivity } from "@/lib/activity/record";
 
 type Params = { params: Promise<{ id: string }> };
 
@@ -37,6 +38,7 @@ export async function PUT(request: Request, { params }: Params) {
 		}
 	}
 	await getDb(env).update(domains).set({ receivingProvider: parsed.data.provider }).where(eq(domains.id, domain.id));
+	if (parsed.data.provider !== domain.receivingProvider) await recordActivity(env, { type: "domain.provider_changed", actorUserId: user.id, metadata: { hostname: domain.hostname, kind: "receiving", provider: parsed.data.provider }, request });
 	return NextResponse.json({ domain: await getDomainForUser(env, user.id, id) }, { headers: { "Cache-Control": "no-store" } });
 }
 

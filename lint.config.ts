@@ -11,7 +11,7 @@ const designSystemMigrated = [
   "src/design-system/patterns/**",
   "src/app/**/plugins/page.tsx",
   "src/plugins/**",
-  "packages/**"
+  "extensions/**"
 ];
 
 function designSystemRules(level: "off" | "warn" | "error") {
@@ -206,17 +206,17 @@ const lintConfig = {
     },
     {
       // Screens moved out of src/app into the app packages keep the level they had there (warnings, as before the move).
-      "files": ["packages/plugin-app-*/src/pages/**", "packages/plugin-app-*/src/components/**", "packages/plugin-app-*/src/routes/**", "packages/plugin-app-*/src/system/**"],
+      "files": ["extensions/plugin-app-*/src/pages/**", "extensions/plugin-app-*/src/components/**", "extensions/plugin-app-*/src/routes/**", "extensions/plugin-app-*/src/system/**"],
       "rules": designSystemRules("warn")
     },
     {
       // Files that were migrated before they moved into an app package stay strict.
       "files": [
-        "packages/plugin-app-email/src/system/components/messages/failed-delivery.tsx",
-        "packages/plugin-app-*/src/system/components/messages/message-source-dialog.tsx",
-        "packages/plugin-app-*/src/system/components/message-actions/message-actions.tsx",
-        "packages/plugin-app-*/src/system/components/message-actions/message-reply-bar.tsx",
-        "packages/plugin-app-*/src/system/components/messages/bulk-message-toolbar.tsx"
+        "extensions/plugin-app-email/src/system/components/messages/failed-delivery.tsx",
+        "extensions/plugin-app-*/src/system/components/messages/message-source-dialog.tsx",
+        "extensions/plugin-app-*/src/system/components/message-actions/message-actions.tsx",
+        "extensions/plugin-app-*/src/system/components/message-actions/message-reply-bar.tsx",
+        "extensions/plugin-app-*/src/system/components/messages/bulk-message-toolbar.tsx"
       ],
       "rules": designSystemRules("error")
     },

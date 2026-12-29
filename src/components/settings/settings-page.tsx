@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 export type SettingsCrumb = { label: string; onClick?: () => void };
 
 /** Look of a list inside a settings page, shared by the credential lists and the mailbox list. */
-export const settingsTableClass = "[&_th]:py-3 [&_th]:uppercase [&_td]:py-4 [&_tbody_tr]:transition-colors [&_tbody_tr:hover]:bg-accent-tint/40";
+export const settingsTableClass = "[&_th]:py-3 [&_td]:py-4 [&_tbody_tr]:transition-colors [&_tbody_tr:hover]:bg-accent-tint/40";
 
 /**
  * Frame of a settings page: a header that stays on top (title, or breadcrumb when the page opens a deeper view, plus
@@ -17,12 +17,12 @@ export const settingsTableClass = "[&_th]:py-3 [&_th]:uppercase [&_td]:py-4 [&_t
  * @example
  * <SettingsPage crumbs={[{ label: "Credentials", onClick: back }, { label: "New API key" }]}>…</SettingsPage>
  */
-export function SettingsPage({ header, crumbs, actions, headerActions, aside, children, className, sections = false, bare = false }: { /** Replaces the sticky breadcrumb header with one that scrolls with the page. */ header?: ReactNode; crumbs: SettingsCrumb[]; actions?: ReactNode; /** Shown at the right of the header, for a link to a related page. */ headerActions?: ReactNode; aside?: ReactNode; children: ReactNode; className?: string; /** The children are separate `SettingsSection` containers instead of one. */ sections?: boolean; /** No white box around the content, for a page that shows a table. */ bare?: boolean }) {
+export function SettingsPage({ header, crumbs, actions, headerActions, aside, children, className, sections = false, bare = false, headerClassName }: { /** Extra classes for the breadcrumb header. */ headerClassName?: string; /** Replaces the sticky breadcrumb header with one that scrolls with the page. */ header?: ReactNode; crumbs: SettingsCrumb[]; actions?: ReactNode; /** Shown at the right of the header, for a link to a related page. */ headerActions?: ReactNode; aside?: ReactNode; children: ReactNode; className?: string; /** The children are separate `SettingsSection` containers instead of one. */ sections?: boolean; /** No white box around the content, for a page that shows a table. */ bare?: boolean }) {
 	const last = crumbs.length - 1;
 	return (
 		<div className="flex flex-1 flex-col pb-4">
 			{header ?? (
-				<header className="z-10 flex items-center gap-4 bg-linear-to-b from-canvas from-75% to-transparent py-4 md:sticky md:top-0">
+				<header className={cn("z-10 flex items-center gap-4 bg-linear-to-b from-canvas from-75% to-transparent py-4 md:sticky md:top-0", headerClassName)}>
 					<nav aria-label="Breadcrumb" className="mr-auto flex min-w-0 items-center gap-2">
 						{crumbs.map((crumb, index) => (
 							<Fragment key={`${index}:${crumb.label}`}>

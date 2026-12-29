@@ -21,6 +21,7 @@ import { getAccountSeatError } from "@/lib/licenses/seats";
 import { ensureMailboxDomainRouting } from "@/lib/mailboxes/domain-addresses";
 import type { CreateUserAccountInput } from "./types";
 import { accountListItemFromUser, domainOwnerIdsForAdmin, getDomainForAdmin } from "./utils";
+import { recordActivity } from "@/lib/activity/record";
 
 type AccountAdminActor = {
 	id: string;
@@ -107,6 +108,7 @@ export async function createAccountResponse(env: CloudflareEnv, actor: AccountAd
 			? { emailed: await sendAccountSetupMail(env, { userId, email, requestUrl }) }
 			: undefined;
 		const outcome = setup ?? mailed;
+		await recordActivity(env, { type: "account.created", actorUserId: actor.id, targetUserId: userId, metadata: { email, role: accounts[0].role } });
 		return NextResponse.json({ account: accountListItemFromUser(accounts[0]), ...(outcome ? { setup: outcome } : {}) }, { status: 201 });
 	} catch (error) {
 		const cleanup = await Promise.allSettled([

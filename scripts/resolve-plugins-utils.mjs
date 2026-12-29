@@ -62,10 +62,46 @@ export const COMMUNITY_REPOSITORY_PREFIX = "coworkinc-";
  * Mailflare should ship.
  */
 export const DEFAULT_PLUGINS = Object.fromEntries([
-	"app-booking", "app-calendar", "app-calls", "app-contacts", "app-drive", "app-email", "app-launcher", "calls-cloudflare", "calls-jitsi", "email-client",
 	"db-d1", "db-libsql", "db-mysql", "db-neon", "db-pglite", "db-planetscale", "db-postgres", "db-postgres-js",
-	"email-cloudflare", "email-imap", "email-notes", "email-resend", "email-ses", "email-smtp", "email-unified-inbox", "storage-r2",
-].map((id) => [id, "1.0.0"]).concat([["email-tracking", "1.0.1"]]));
+	"email-cloudflare", "email-imap", "email-resend", "email-ses", "email-smtp", "email-unified-inbox", "storage-r2",
+	"calls-cloudflare", "calls-jitsi",
+].map((id) => [id, "1.0.2"]).concat([["email-notes", "1.0.0"], ["app-calls", "1.0.2"], ["app-launcher", "1.0.2"], ["app-booking", "1.1.0"], ["app-calendar", "1.1.1"], ["app-contacts", "1.1.0"], ["app-drive", "1.1.0"], ["app-email", "1.1.1"], ["email-client", "1.1.0"], ["email-tracking", "1.1.0"], ["storage-s3", "0.1.0"], ["email-spamml", "0.2.1"], ["email-spamlite", "0.1.0"]]));
+
+/**
+ * The config of an installation that has no `mailflare.config.json` of its own. A file, when there is one, replaces it
+ * whole. Writers that create the file start from this, so `entry` and the listed plugins are kept.
+ */
+export const DEFAULT_CONFIG = {
+	entry: "app-launcher",
+	plugins: {
+		"email-client": "1.1.0",
+		"app-launcher": "1.0.2",
+		"app-booking": "1.1.0",
+		"app-calendar": "1.1.1",
+		"app-calls": "1.0.2",
+		"app-contacts": "1.1.0",
+		"app-drive": "1.1.0",
+		"app-email": "1.1.1",
+		"calls-cloudflare": "1.0.2",
+		"db-d1": "1.0.2",
+		"db-libsql": "1.0.2",
+		"db-mysql": "1.0.2",
+		"db-neon": "1.0.2",
+		"db-pglite": "1.0.2",
+		"db-planetscale": "1.0.2",
+		"db-postgres": "1.0.2",
+		"db-postgres-js": "1.0.2",
+		"email-cloudflare": "1.0.2",
+		"email-notes": "1.0.0",
+		"email-spamml": "0.2.1",
+		"email-unified-inbox": "1.0.2",
+		"email-resend": "1.0.2",
+		"email-ses": "1.0.2",
+		"storage-r2": "1.0.2",
+		"email-tracking": "1.1.0",
+	},
+};
+export const DEFAULT_CONFIG_TEXT = `${JSON.stringify(DEFAULT_CONFIG, null, "\t")}\n`;
 
 /**
  * Plugins that changed their id before plugins carried `mailflare.oldNames`: a list written then still names the old
@@ -118,24 +154,37 @@ export function parseListFile(text, organization = PLUGIN_ORGANIZATION) {
 	}
 	// `entry`: the app an account opens first. A wrong type is ignored here and reported by the resolver.
 	const entry = typeof data.entry === "string" ? { entry: data.entry } : {};
+	// Features switched off: no default is added for them.
+	const off = Object.entries(data.features ?? {}).filter(([, on]) => on === false).map(([feature]) => feature);
+	if (off.length) entry.disabled = off;
 	return { plugins: entries.map((entry) => entry.id), entries, ...entry };
 }
 
-export class PluginVersionMismatch extends Error {
-	constructor(entry, checkout) {
-		super(`mailflare.config.json asks for ${entry.id} ${entry.version}, but your checkout in packages/plugin-${entry.id} is ${checkout}; set it to "${checkout}", or check out ${entry.version} there`);
-		this.entry = entry;
-		this.checkout = checkout;
-	}
+/** Development folders (`checkouts`: id to version and folder name) that differ from what the list names, as readable problems. */
+export function checkoutMismatches(entries, checkouts) {
+	return entries.flatMap((entry) => {
+		const checkout = checkouts.get(entry.id);
+		if (!checkout) return [];
+		if (entry.owner) return [`mailflare.config.json takes ${entry.id} from ${entry.repo}, but extensions/${checkout.name} is your own checkout; list it as "${entry.id}"`];
+		if (entry.version && checkout.version !== entry.version) return [`mailflare.config.json asks for ${entry.id} ${entry.version}, but your checkout in extensions/${checkout.name} is ${checkout.version}`];
+		return [];
+	});
+}
+
+/** One line for each development folder older than the newest version any of `lists` names. */
+export function outdatedCheckouts(checkouts, lists) {
+	return [...checkouts].flatMap(([id, { version, name }]) => {
+		const newest = lists.flat().filter((entry) => entry.id === id && entry.version).map((entry) => entry.version).sort(compare).at(-1);
+		return newest && compare(version, newest) < 0 ? [`extensions/${name} is ${version}, but ${newest} is out; run "npm run plugins:update"`] : [];
+	});
 }
 
 /**
  * Which plugins the build downloads: the ones the list names (each at its listed version), the whole starter set, and
  * `required` ids the environment cannot do without. The list decides what is BUILT, not what is downloaded: the
  * catalog must keep knowing the starter plugins so that their tables stay known to backups and "Remove data" after
- * they are taken out of the list. A plugin that is your own checkout in `packages/` (`local`: ids to versions) is
- * not downloaded, so the list must name it at the checkout's version and without an owner: two copies of one plugin
- * cannot be installed side by side.
+ * they are taken out of the list. A plugin that is your own checkout in `extensions/` (`local`, a map by id) is
+ * not downloaded: the checkout is used, whatever version the list names.
  */
 export function pluginDownloads(entries, local, defaults = DEFAULT_PLUGINS, organization = PLUGIN_ORGANIZATION, required = []) {
 	const downloads = {};
@@ -144,17 +193,18 @@ export function pluginDownloads(entries, local, defaults = DEFAULT_PLUGINS, orga
 	const extra = required.filter((id) => !named.has(id) && !(id in defaults) && defaults[id]).map((id) => listEntry(id, defaults[id], organization));
 	const listed = [...entries, ...starter, ...extra];
 	for (const entry of listed) {
-		const checkout = local.get(entry.id);
-		if (checkout !== undefined) {
-			if (entry.owner) throw new Error(`mailflare.config.json takes ${entry.id} from ${entry.repo}, but packages/plugin-${entry.id} is your own checkout; list it as "${entry.id}"`);
-			if (entry.version && checkout !== entry.version) throw new PluginVersionMismatch(entry, checkout);
-			continue;
-		}
+		if (local.has(entry.id)) continue;
 		const version = entry.version ?? defaults[entry.id];
 		if (version) downloads[entry.id] = { repo: entry.repo ?? officialRepository(entry.id, organization), version };
 	}
 	return downloads;
 }
+
+/**
+ * Built into every installation whatever its list says: S3 and Backblaze storage used to be part of Mailflare, their
+ * variables are usually set only at run time, and a build without them would silently store mail in R2.
+ */
+export const ALWAYS_BUILT = ["storage-s3"];
 
 /**
  * Plugin ids the build environment needs besides the list, found without loading any code: `db-d1` unless a database
@@ -163,7 +213,7 @@ export function pluginDownloads(entries, local, defaults = DEFAULT_PLUGINS, orga
  */
 export function requiredDownloads(env) {
 	const external = !!(env.DATABASE_URL?.trim() || env.DATABASE_DRIVER?.trim());
-	return [...(external ? [] : ["db-d1"]), ...[storageRequired(env)].filter(Boolean)];
+	return [...(external ? [] : ["db-d1"]), ...ALWAYS_BUILT, ...[storageRequired(env)].filter(Boolean)];
 }
 
 /** What a build needs that its catalog lacks, as readable problems (empty when nothing is missing). `needed` are plugin ids. */
@@ -278,11 +328,49 @@ export function validateApps(catalog) {
 		if (app.icon !== undefined && typeof app.icon !== "string") throw new Error(`App ${id}: icon must be a file in its package or an https address`);
 		for (const page of app.pages ?? []) if (!page.startsWith("/")) throw new Error(`App ${id}: page "${page}" must start with "/"`);
 		for (const route of app.routes ?? []) if (RESERVED_ROUTES.includes(route.split("/")[0])) throw new Error(`App ${id} claims the system route "${route}"`);
+		checkAppSettings(plugin);
 	}
 	for (const [index, a] of apps.entries()) {
 		for (const b of apps.slice(index + 1)) {
 			const [problem] = appPairProblems(a, b);
 			if (problem) throw new Error(problem);
+		}
+	}
+}
+
+const SETTING_PERMISSIONS = ["primary", "domains", "users", "mailboxes", "none"];
+
+/** `mailflare.app.settings`: the admin and user screens an app registers. */
+function checkAppSettings({ app, id }) {
+	if (app.settings === undefined) return;
+	if (!Array.isArray(app.settings)) throw new Error(`App ${id}: settings must be a list`);
+	const seen = new Set();
+	for (const entry of app.settings) {
+		const { scope, page, label, permission, address } = entry ?? {};
+		if (scope !== "admin" && scope !== "user") throw new Error(`App ${id}: a setting needs the scope "admin" or "user"`);
+		if (typeof page !== "string" || !page || typeof label !== "string" || !label) throw new Error(`App ${id}: a setting needs a page and a label`);
+		if (permission !== undefined && !SETTING_PERMISSIONS.includes(permission)) throw new Error(`App ${id}: setting "${page}" has an unknown permission "${permission}"`);
+		const prefix = scope === "admin" ? "admin/" : "settings/";
+		if (address === undefined && !page.startsWith(prefix)) throw new Error(`App ${id}: setting page "${page}" must start with "${prefix}"`);
+		if (address !== undefined && !(typeof address === "string" && (scope === "admin" ? /^\/[a-z0-9/-]+$/ : /^[a-z0-9-]+$/).test(address))) throw new Error(`App ${id}: setting "${page}" has a malformed address`);
+		const key = `${scope} ${address ?? page}`;
+		if (seen.has(key)) throw new Error(`App ${id} registers "${key}" twice`);
+		seen.add(key);
+	}
+}
+
+/**
+ * A setting may name an address only when core serves that screen for this very app (the page file names it), so an app
+ * cannot put itself on an address of core's or of another app.
+ */
+export function validateSettingAddresses(catalog, root) {
+	for (const { id, app, oldNames = [] } of catalog.filter((candidate) => candidate.kind === "app" && candidate.app)) {
+		for (const { scope, address } of app.settings ?? []) {
+			if (address === undefined) continue;
+			const segments = address.split("/").filter(Boolean);
+			const files = [join(root, "src", "app", "(admin)", ...segments, "page.tsx"), ...(scope === "user" ? [join(root, "src", "app", "(settings)", "settings", ...segments, "page.tsx")] : [])];
+			const names = [id, ...oldNames].map((name) => `app="${name}"`);
+			if (!files.some((file) => existsSync(file) && names.some((name) => readFileSync(file, "utf8").includes(name)))) throw new Error(`App ${id}: Mailflare has no screen at "${address}" for it; leave "address" out to get a general one`);
 		}
 	}
 }
@@ -545,25 +633,29 @@ export function buildDatabaseDriver(env, resolve) {
 
 /**
  * The storage connector the build cannot do without: `storage-r2` for a Worker build, unless another storage is
- * named at build time (secrets are usually only set at runtime, so MAILFLARE_STORAGE says so; `r2` itself needs it). The self-hosted
+ * named at build time (secrets are usually only set at runtime, so COWORKINC_STORAGE says so; `r2` itself needs it). The self-hosted
  * and Vercel builds bring their own bucket and need no connector.
  */
 export function storageRequired(env) {
 	if (env.MAILFLARE_RUNTIME === "node" || env.MAILFLARE_RUNTIME === "vercel" || env.VERCEL) return null;
-	const named = env.MAILFLARE_STORAGE?.trim().toLowerCase();
+	const named = (env.COWORKINC_STORAGE?.trim() || env.MAILFLARE_STORAGE?.trim())?.toLowerCase();
 	// A named storage is the only one used. R2 needs its connector; every other name is served by something else
 	// (B2, S3, or a storage plugin in the build, which fails at start-up when it is missing).
 	if (named) return named === "r2" ? "storage-r2" : null;
-	if (env.B2_BUCKET || env.S3_BUCKET) return null;
+	if (env.B2_BUCKET || env.COWORKINC_S3_BUCKET || env.MAILFLARE_S3_BUCKET || env.S3_BUCKET) return null;
 	return "storage-r2";
 }
 
-/** Every plugin the list names with a version must be present at exactly that version (shipped, or put there by the fetch step). */
-export function validateListVersions(catalog, entries) {
+/**
+ * Every plugin the list names with a version must be present at exactly that version (put there by the fetch step).
+ * With `checkoutsWin`, a development folder (`checkout`) may be at any version.
+ */
+export function validateListVersions(catalog, entries, { checkoutsWin = false } = {}) {
 	for (const entry of entries ?? []) {
 		if (!entry.version) continue;
 		const found = catalog.find((plugin) => plugin.id === entry.id);
 		if (!found) throw new Error(`mailflare.config.json asks for ${entry.id} ${entry.version} (${entry.repo}), but it was not downloaded; run "node scripts/fetch-plugins.mjs"`);
+		if (checkoutsWin && found.checkout) continue;
 		if (found.version !== entry.version) throw new Error(`mailflare.config.json asks for ${entry.id} ${entry.version}, but this build has ${entry.id} ${found.version}`);
 	}
 }
@@ -571,4 +663,85 @@ export function validateListVersions(catalog, entries) {
 /** Every plugin that states an SDK range (`mailflare.sdk`) must fit the SDK of this build. */
 export function validateSdkRanges(catalog, sdkVersion) {
 	for (const plugin of catalog) if (plugin.sdk && !satisfies(sdkVersion, plugin.sdk)) throw new Error(`Plugin ${plugin.id} needs plugin SDK ${plugin.sdk}; this build has ${sdkVersion}`);
+}
+
+
+/** Oldest releases this Mailflare can run with. A list that pins an older one is built with this version instead. */
+export const MINIMUM_PLUGIN_VERSIONS = { "app-email": "1.1.0" };
+
+/** Raises official plugins pinned below what this core needs, so updating Mailflare alone never leaves mail unreceived. */
+export function withMinimumVersions(entries, organization = PLUGIN_ORGANIZATION, minimums = MINIMUM_PLUGIN_VERSIONS) {
+	const parts = (version) => version.split(".").map(Number);
+	const older = (a, b) => {
+		const [x, y] = [parts(a), parts(b)];
+		const at = x.findIndex((value, index) => value !== y[index]);
+		return at >= 0 && x[at] < y[at];
+	};
+	return entries.map((entry) => {
+		const minimum = minimums[entry.id];
+		const official = !entry.owner || entry.owner === organization;
+		return minimum && official && entry.version && older(entry.version, minimum) ? { ...entry, version: minimum } : entry;
+	});
+}
+
+/**
+ * A plugin can ask for a feature rather than a plugin: `mailflare.needs` maps a feature to its default,
+ * `"<name>@1.2.3"`, and `mailflare.provides` says which features a plugin fills. A list that names any provider of the
+ * feature has chosen; `"features": { "<feature>": false }` in `mailflare.config.json` chooses none.
+ *
+ * Features that used to be part of something else: a list that pins the app below `before` and names no provider was
+ * written when the app (or core) did this itself, so it keeps that behaviour instead of getting today's default.
+ */
+export const KEPT_PROVIDERS = [{ feature: "spam-filter", app: "app-email", before: "1.1.0", plugin: "email-spamlite", version: "0.1.0", providers: ["email-spamlite", "email-spamml"] }];
+
+export function keepPreviousProviders(entries, disabled = [], organization = PLUGIN_ORGANIZATION) {
+	const added = KEPT_PROVIDERS.filter((kept) => {
+		const app = entries.find((entry) => entry.id === kept.app);
+		return app?.version && compare(app.version, kept.before) < 0 && !disabled.includes(kept.feature) && !entries.some((entry) => kept.providers.includes(entry.id));
+	}).map((kept) => listEntry(kept.plugin, kept.version, organization));
+	return [...entries, ...added];
+}
+
+/**
+ * The list plus what its plugins cannot do without: every `requires` the build has, then the default of each needed
+ * feature nothing listed provides. Repeats until nothing is added, so a dependency brings its own.
+ */
+export function withDependencies(entries, catalog, disabled = [], organization = PLUGIN_ORGANIZATION) {
+	const byId = new Map(catalog.map((plugin) => [plugin.id, plugin]));
+	const result = [...entries];
+	const has = (id) => result.some((entry) => entry.id === id);
+	const provided = (feature) => result.some((entry) => [byId.get(entry.id)?.provides ?? []].flat().includes(feature));
+	const manifests = () => result.map((entry) => byId.get(entry.id)).filter(Boolean);
+	for (let size = -1; size !== result.length;) {
+		size = result.length;
+		for (const plugin of manifests()) {
+			for (const id of Object.keys(plugin.requires && !Array.isArray(plugin.requires) ? plugin.requires : {})) {
+				if (!has(id) && byId.has(id)) result.push(listEntry(id, byId.get(id).version, organization));
+			}
+		}
+		// Required plugins are in before defaults are chosen: one of them may provide the feature.
+		if (size !== result.length) continue;
+		for (const plugin of manifests()) {
+			for (const [feature, spec] of Object.entries(plugin.needs ?? {})) {
+				if (disabled.includes(feature) || provided(feature)) continue;
+				const at = String(spec).lastIndexOf("@");
+				if (at < 1) throw new Error(`Plugin ${plugin.id}: needs.${feature} must be "<name>@1.2.3"`);
+				const entry = listEntry(spec.slice(0, at), spec.slice(at + 1), organization);
+				if (!has(entry.id)) result.push(entry);
+			}
+		}
+	}
+	return result;
+}
+
+/** For each plugin, the app in the build it belongs to: itself when it is an app, else the first app it requires, then uses. */
+export function pluginOwners(plugins, selected) {
+	const apps = new Set(selected.filter((plugin) => plugin.app).map((plugin) => plugin.id));
+	const ids = (needs) => (Array.isArray(needs) ? needs.map((need) => need.split("@")[0]) : Object.keys(needs ?? {}));
+	return Object.fromEntries(
+		plugins.flatMap((plugin) => {
+			const owner = [plugin.id, ...ids(plugin.requires), ...ids(plugin.uses)].find((id) => apps.has(id));
+			return owner ? [[plugin.id, owner]] : [];
+		}),
+	);
 }

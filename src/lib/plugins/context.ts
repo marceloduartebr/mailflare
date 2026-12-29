@@ -4,6 +4,7 @@ import { getDb } from "@/db";
 import { domains, messages, users } from "@/db/schema";
 import { recordSuppression } from "@/lib/deliverability/suppression";
 import { getDomainForUser } from "@/lib/domains/service";
+import { attachWorkerHost, canAttachWorkerHost } from "@/lib/domains/worker-host";
 import { isOthersDraft } from "@/lib/email/draft-access";
 import { getLicenseStatus } from "@/lib/licenses/service";
 import { getMailboxAccessLevel } from "@/lib/mailboxes/access";
@@ -82,6 +83,15 @@ function factories(env: CloudflareEnv): ServiceFactories {
 			get: async (id) => domain((await getDb(env).select({ id: domains.id, hostname: domains.hostname }).from(domains).where(eq(domains.id, id)).limit(1))[0]),
 			getByHostname: async (hostname) => domain((await getDb(env).select({ id: domains.id, hostname: domains.hostname }).from(domains).where(eq(domains.hostname, hostname.toLowerCase())).limit(1))[0]),
 			getForUser: async (userId, id) => domain(await getDomainForUser(env, userId, id)),
+		}),
+		domainHosts: () => ({
+			available: canAttachWorkerHost(env),
+			attach: async (domainId, hostname) => {
+				const [row] = await getDb(env).select({ hostname: domains.hostname }).from(domains).where(eq(domains.id, domainId)).limit(1);
+				const host = hostname.toLowerCase();
+				if (!row || (host !== row.hostname && !host.endsWith(`.${row.hostname}`))) throw new Error("The hostname is not part of this domain");
+				await attachWorkerHost(env, host);
+			},
 		}),
 		suppressions: (plugin) => ({
 			// A plugin cannot pose as an admin; its entries are signed-provider-level evidence.

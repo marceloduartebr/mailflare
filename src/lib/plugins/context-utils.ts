@@ -13,6 +13,7 @@ const MEMBERS: Record<keyof Services, Capability> = {
 	http: "http",
 	messages: "messages:read",
 	domains: "domains:read",
+	domainHosts: "domains:hosts",
 	suppressions: "suppressions",
 	license: "license:read",
 	realtime: "realtime",

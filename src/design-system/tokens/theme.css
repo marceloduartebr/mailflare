@@ -18,6 +18,9 @@
 }
 
 @theme inline {
+	/* The admin pages' content column and search bar. */
+	--container-admin: 1180px;
+
 	/* Small labels in dense interfaces. */
 	--text-2xs: 0.625rem;
 	--text-2xs--line-height: 1.25;

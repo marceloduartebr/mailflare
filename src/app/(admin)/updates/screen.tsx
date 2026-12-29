@@ -3,20 +3,21 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLanguage } from "@/components/language-provider";
 import { useRouter } from "next/navigation";
-import { Check, ChevronDown, Download, Link2, ListFilter, More01, Settings, Puzzle, Server } from "@/components/icons";
+import { Check, ChevronDown, Download, Link2, ListFilter, Settings, Puzzle } from "@/components/icons";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { hasAppScreen } from "@/plugins/app-pages";
-import { Alert, Badge, Button, Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, EmptyState, IconButton, PageHeader, SkeletonRows, Tooltip } from "@/design-system";
+import { Alert, Badge, Button, Checkbox, Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, EmptyState, IconButton, PageHeader, Panel, SkeletonRows, Table, Tooltip } from "@/design-system";
 import { ConflictScreen } from "@/components/conflicts/conflict-screen";
 import type { ListedPlugin, SystemItem } from "@/lib/system/types";
 import { PluginSlot } from "@/plugins/plugin-slot";
 import { useUpdatesSearch } from "@/components/admin-search-scope";
 import type { TranslationKey } from "@/lib/i18n/types";
 import { UpdatesMenu, VIEW_PATHS, type MenuView } from "./updates-menu";
-import { AdminUpdateCard, Row, UpdateSection } from "@/components/admin-update-card";
+import { AdminUpdateCard, Row } from "@/components/admin-update-card";
 import { usePluginManager, type QueuedChange } from "./plugin-manager";
 import { chooseRelease, fetchSystem, loadOlderReleases, KIND_ORDER, STATUS_VARIANT, type ReleaseResult } from "./utils";
+import { ArrowSquareOutIcon } from "@phosphor-icons/react/dist/ssr";
 
 type Choosing = { item: SystemItem; release: NonNullable<SystemItem["releases"]>["items"][number] };
 const RELEASE_STOPS = ["cancel", "stay", "restore-backup", "update-core-first", "update-dependency-first"];
@@ -24,12 +25,9 @@ const RELEASE_STOPS = ["cancel", "stay", "restore-backup", "update-core-first", 
 type PluginManager = ReturnType<typeof usePluginManager>;
 type CardProps = { item: SystemItem; description: string; author: string | null; onChoose: (choice: Choosing) => void; onOlder: (id: string) => void; loadingOlder: string | null; manager: PluginManager };
 
-const PLACEHOLDER_ICON = { app: More01, feature: Puzzle, provider: Server, database: Server, sending: Server, receiving: Server } as const;
-
-function CardIcon({ icon, kind }: { icon: string | null; kind: SystemItem["kind"] }) {
-	if (icon) return <img src={icon} alt="" className="size-12 shrink-0 rounded-xl bg-neutral-100 object-contain p-1.5" />;
-	const Placeholder = PLACEHOLDER_ICON[kind] ?? Puzzle;
-	return <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-neutral-100 text-neutral-500"><Placeholder className="size-6" /></span>;
+function CardIcon({ icon, small }: { icon: string | null; small?: boolean }) {
+	if (icon) return <img src={icon} alt="" className={cn("size-12 shrink-0 rounded-xl bg-neutral-100 object-contain p-1.5", small && "size-8 rounded-lg p-1")} />;
+	return <span className={cn("flex size-12 shrink-0 items-center justify-center rounded-xl bg-neutral-100 text-neutral-500", small && "size-8 rounded-lg")}><Puzzle className={cn("size-6", small && "size-4")} /></span>;
 }
 
 /** One plugin: icon, name, description; version and source link on the left, "installed" on the right. Actions show on hover. */
@@ -43,23 +41,23 @@ function PluginCard({ icon, kind, name, description, version, source, installed,
 			onKeyDown={onOpen ? (event) => { if (event.key === "Enter" && event.target === event.currentTarget) onOpen(); } : undefined}
 			className={cn("group relative flex flex-col gap-3 rounded-2xl bg-white p-4 shadow-md shadow-black/5", onOpen && "cursor-pointer", queuedLabel && "ring-2 ring-blue-200")}
 		>
-			<div className="flex items-start justify-between gap-2">
-				<CardIcon icon={icon} kind={kind} />
+			<div className="flex items-start gap-3">
+				<CardIcon icon={icon} />
+				<div className="min-w-0 flex-1">
+					<div className="flex flex-wrap items-center gap-2">
+						<p className="font-medium text-fg">{name}</p>
+						{badges}
+						{queuedLabel && <Badge variant="outline">{queuedLabel}</Badge>}
+					</div>
+					<p className="flex min-w-0 items-center gap-x-1 whitespace-nowrap text-sm text-fg-muted">
+						<span className="shrink-0">{version}</span>
+						{author && <span className="shrink-0">- {author}</span>}
+						{source && <><Tooltip label={source} className="min-w-0"><a href={`https://github.com/${source}`} target="_blank" rel="noreferrer" aria-label={source} className="hover:text-fg flex flex-row items-center gap-1"> - {source.split("/")[0]} <ArrowSquareOutIcon weight="bold" size={12} /></a></Tooltip></>}
+					</p>
+				</div>
 				{corner}
 			</div>
-			<div className="min-w-0 space-y-1">
-				<div className="flex flex-wrap items-center gap-2">
-					<p className="font-medium text-fg">{name}</p>
-					{badges}
-					{queuedLabel && <Badge variant="outline">{queuedLabel}</Badge>}
-				</div>
-				<p className="flex min-w-0 items-center gap-x-1 whitespace-nowrap text-sm text-fg-muted">
-					<span className="shrink-0">{version}</span>
-					{author && <span className="shrink-0">- {author}</span>}
-					{source && <><Tooltip label={source} className="min-w-0"><span className="min-w-0 truncate">- {source.split("/")[0]}</span></Tooltip><a href={`https://github.com/${source}`} target="_blank" rel="noreferrer" aria-label={source} className="shrink-0 hover:text-fg"><Link2 size={14} /></a></>}
-				</p>
-				{description && <p className="line-clamp-3 text-sm text-fg-muted">{description}</p>}
-			</div>
+			{description && <p className="line-clamp-3 text-sm text-fg-muted">{description}</p>}
 			{children}
 			{/* <div className="mt-auto flex h-9 items-center gap-2 text-fg-muted">
 				<div className="relative h-full min-w-0 flex-1 overflow-hidden">
@@ -168,28 +166,51 @@ function ExtensionUpdates({ items, manager }: { items: SystemItem[]; manager: Pl
 	const { t } = useLanguage();
 	const router = useRouter();
 	const blocked = manager.busy || manager.saving || (!!manager.queuedListChange && manager.queuedListChange !== "update");
+	const selectable = items.filter((item) => item.listUpdate);
+	const selected = selectable.filter((item) => manager.queue[item.id] === "update");
+	const allSelected = selectable.length > 0 && selected.length === selectable.length;
+	// queueChange toggles, so only the rows that differ from the wanted state are flipped.
+	const selectAll = () => selectable.filter((item) => (manager.queue[item.id] === "update") === allSelected).forEach((item) => manager.queueChange(item.id, "update"));
 	return (
-		<UpdateSection label={t("update.extensions")}>
-			{items.length === 0 && <Row title={t("system.empty.updates")} />}
-			{items.map((item) => {
-				const version = item.listUpdate?.version ?? item.update?.available ?? "";
-				const queued = manager.queue[item.id] === "update";
-				const note = item.listUpdate?.renamed
-					? t("system.renamedTo", { name: item.listUpdate.name, version })
-					: !item.listUpdate && item.update?.after.length ? t("system.updateAfter", { items: item.update.after.join(", ") }) : null;
-				return (
-					<Row
-						key={item.id}
-						title={<Button variant="ghost" size="sm" className="-ml-3 text-sm font-medium" onClick={() => router.push(`/updates/${item.id}`)}>{item.name} <span className="font-normal text-fg-muted">{item.version}</span></Button>}
-						description={note}
-					>
-						{item.listUpdate
-							? <Button size="sm" variant="outline" disabled={blocked} aria-pressed={queued} className={cn("shrink-0 text-sm", queued && "bg-blue-100 text-blue-700")} onClick={() => manager.queueChange(item.id, "update")}>{t("system.updateTo", { version })}</Button>
-							: <span className="shrink-0 text-fg-muted">{t("system.versionAvailable", { version })}</span>}
-					</Row>
-				);
-			})}
-		</UpdateSection>
+		<section className="space-y-2">
+			<h2 className="text-sm font-medium text-fg">{t("update.extensions")}</h2>
+			{items.length === 0 ? (
+				<Panel padding="none"><Row title={t("system.empty.updates")} /></Panel>
+			) : (
+				<Table>
+					<thead>
+						<tr>
+							<th className="w-px"><Checkbox aria-label={t("system.selectAll")} checked={allSelected} disabled={blocked || selectable.length === 0} onChange={selectAll} /></th>
+							<th>{t("system.col.name")}</th>
+							<th>{t("system.col.version")}</th>
+						</tr>
+					</thead>
+					<tbody>
+						{items.map((item) => {
+							const version = item.listUpdate?.version ?? item.update?.available ?? "";
+							const note = item.listUpdate?.renamed
+								? t("system.renamedTo", { name: item.listUpdate.name, version })
+								: !item.listUpdate && item.update?.after.length ? t("system.updateAfter", { items: item.update.after.join(", ") }) : null;
+							return (
+								<tr key={item.id}>
+									<td><Checkbox aria-label={t("system.select", { name: item.name })} checked={manager.queue[item.id] === "update"} disabled={blocked || !item.listUpdate} onChange={() => manager.queueChange(item.id, "update")} /></td>
+									<td>
+										<div className="flex items-center gap-2">
+											<CardIcon icon={item.icon} small />
+											<div className="min-w-0">
+												<Button variant="ghost" size="sm" className="px-0 text-sm font-medium hover:bg-transparent hover:underline" onClick={() => router.push(`/updates/${item.id}`)}>{item.name}</Button>
+												{note && <p className="text-xs text-fg-muted">{note}</p>}
+											</div>
+										</div>
+									</td>
+									<td className="whitespace-nowrap"><span className="text-fg-muted">{item.version} → </span><span className="font-medium text-fg">{version}</span></td>
+								</tr>
+							);
+						})}
+					</tbody>
+				</Table>
+			)}
+		</section>
 	);
 }
 
@@ -277,79 +298,79 @@ export function SystemScreen({ view }: { view: MenuView }) {
 
 	return (
 		<div className="flex flex-col gap-6">
-		<div className="min-w-0 flex-1 space-y-6">
-			<div ref={titleRef} className="flow-root">
-				<PageHeader title={t(`system.menu.${view}`)} description={isSystemView ? t("system.description") : t(`system.menu.${view}Description`)} actions={manager.queuedCount > 0 && (
-				<>
-						<Button size="sm" variant="ghost" disabled={manager.busy} onClick={manager.cancelQueue}>{t("system.cancelChanges")}</Button>
-						<Button size="sm" disabled={manager.busy || manager.saving} onClick={() => void manager.applyQueue()}>{t("system.applyChanges", { count: manager.queuedCount })}</Button>
-				</>
-				)} />
+			<div className="min-w-0 flex-1">
+				<div ref={titleRef} className="flow-root">
+					<PageHeader
+						title={t(`system.menu.${view}`)}
+						description={isSystemView ? t("system.description") : t(`system.menu.${view}Description`)}
+						primaryAction={(isSystemView || manager.queuedCount > 0) && <Button disabled={manager.busy || manager.saving || manager.queuedCount === 0} onClick={() => void manager.applyQueue()}>{t(isSystemView ? "system.updateSelected" : "system.applyChanges", { count: manager.queuedCount })}</Button>}
+						actions={!isSystemView && manager.queuedCount > 0 && <Button size="sm" variant="ghost" disabled={manager.busy} onClick={manager.cancelQueue}>{t("system.cancelChanges")}</Button>}
+					/>
+				</div>
+				{error && <Alert tone="danger" role="alert">{error}</Alert>}
+				{manager.notices}
+				{system.data?.listStale && <Alert tone="warning" role="status">{t("system.listStale", { time: system.data.listCheckedAt ? new Date(system.data.listCheckedAt).toLocaleString() : "" })}</Alert>}
+				{result && <Alert tone="success" role="status">{result.state === "started" ? t("system.pinned", { version: result.pinned.version }) : `${result.detail ?? ""}`}</Alert>}
+				<Dialog open={!!choosing} onOpenChange={(open) => !open && !choose.isPending && setChoosing(null)}>
+					<DialogContent>
+						<DialogHeader>
+							<DialogTitle>{choosing ? t("system.releaseTitle", { name: choosing.item.name, version: choosing.release.version }) : ""}</DialogTitle>
+							<DialogDescription>{t("plugins.conflict.description")}</DialogDescription>
+						</DialogHeader>
+						{choosing && (
+							<div className="space-y-3">
+								{choosing.release.notes && <p className="whitespace-pre-wrap text-sm text-fg-body">{choosing.release.notes}</p>}
+								{choosing.release.problems.map((problem) => <p key={problem} className="text-sm text-fg-muted">{problem}</p>)}
+								{choosing.release.warning && <Alert tone="warning">{choosing.release.warning}</Alert>}
+								<ConflictScreen
+									conflicts={[{ id: "release", message: t("system.releaseChoose", { name: choosing.item.name, version: choosing.release.version }), options: choosing.release.options }]}
+									confirmLabel={t("plugins.conflict.go")}
+									busy={choose.isPending}
+									stops={RELEASE_STOPS}
+									onCancel={() => setChoosing(null)}
+									onConfirm={(decisions) => { setChooseError(null); choose.mutate({ id: choosing.item.id, version: choosing.release.version, decision: decisions.release }); }}
+								/>
+							</div>
+						)}
+					</DialogContent>
+				</Dialog>
+				{manager.dialog}
+				{isSystemView && <AdminUpdateCard checks={system.data?.system.checks ?? []} />}
+				{system.isPending && <SkeletonRows />}
+				{system.data && (
+					<>
+						{isSystemView && (
+							<>
+								<ExtensionUpdates items={needUpdates.filter((item) => item.id !== system.data.system.id)} manager={manager} />
+							</>
+						)}
+						{view === "installed" && showItems(installed)}
+						{view === "available" && (
+							<>
+								{missing.length > 0 && showItems(missing)}
+								{listed.length > 0 && <CardGrid>{listed.map((entry) => <ListedCard key={entry.id} entry={entry} manager={manager} />)}</CardGrid>}
+								{missing.length === 0 && listed.length === 0 && emptyNote()}
+							</>
+						)}
+					</>
+				)}
+				<PluginSlot name="admin.page" />
 			</div>
-			{error && <Alert tone="danger" role="alert">{error}</Alert>}
-			{manager.notices}
-			{system.data?.listStale && <Alert tone="warning" role="status">{t("system.listStale", { time: system.data.listCheckedAt ? new Date(system.data.listCheckedAt).toLocaleString() : "" })}</Alert>}
-			{result && <Alert tone="success" role="status">{result.state === "started" ? t("system.pinned", { version: result.pinned.version }) : `${result.detail ?? ""}`}</Alert>}
-			<Dialog open={!!choosing} onOpenChange={(open) => !open && !choose.isPending && setChoosing(null)}>
-				<DialogContent>
-					<DialogHeader>
-						<DialogTitle>{choosing ? t("system.releaseTitle", { name: choosing.item.name, version: choosing.release.version }) : ""}</DialogTitle>
-						<DialogDescription>{t("plugins.conflict.description")}</DialogDescription>
-					</DialogHeader>
-					{choosing && (
-						<div className="space-y-3">
-							{choosing.release.notes && <p className="whitespace-pre-wrap text-sm text-fg-body">{choosing.release.notes}</p>}
-							{choosing.release.problems.map((problem) => <p key={problem} className="text-sm text-fg-muted">{problem}</p>)}
-							{choosing.release.warning && <Alert tone="warning">{choosing.release.warning}</Alert>}
-							<ConflictScreen
-								conflicts={[{ id: "release", message: t("system.releaseChoose", { name: choosing.item.name, version: choosing.release.version }), options: choosing.release.options }]}
-								confirmLabel={t("plugins.conflict.go")}
-								busy={choose.isPending}
-								stops={RELEASE_STOPS}
-								onCancel={() => setChoosing(null)}
-								onConfirm={(decisions) => { setChooseError(null); choose.mutate({ id: choosing.item.id, version: choosing.release.version, decision: decisions.release }); }}
-							/>
-						</div>
-					)}
-				</DialogContent>
-			</Dialog>
-			{manager.dialog}
-			{isSystemView && <AdminUpdateCard checks={system.data?.system.checks ?? []} />}
-			{system.isPending && <SkeletonRows />}
-			{system.data && (
-				<>
-					{isSystemView && (
-						<>
-							<ExtensionUpdates items={needUpdates.filter((item) => item.id !== system.data.system.id)} manager={manager} />
-						</>
-					)}
-					{view === "installed" && showItems(installed)}
-					{view === "available" && (
-						<>
-							{missing.length > 0 && showItems(missing)}
-							{listed.length > 0 && <CardGrid>{listed.map((entry) => <ListedCard key={entry.id} entry={entry} manager={manager} />)}</CardGrid>}
-							{missing.length === 0 && listed.length === 0 && emptyNote()}
-						</>
-					)}
-				</>
-			)}
-			<PluginSlot name="admin.page" />
-		</div>
-		<UpdatesMenu view={view} counts={counts} onSelect={(next) => router.push(VIEW_PATHS[next])} contentTop={titleHeight}>
-			{!isSystemView && (
-				<DropdownMenu>
-					<DropdownMenuTrigger asChild>
-						<Button variant="ghost" size="sm" className="h-8 w-full justify-between rounded-full px-3.5 text-[13.6px] font-[450] text-neutral-700 hover:bg-neutral-200/60 lg:border lg:border-line">
-							<span className="flex items-center gap-2"><ListFilter className="size-4" />{t("system.filter.label")}</span>
-							<span className="truncate text-fg-muted">{t(`system.filter.${filter}`)}</span>
-						</Button>
-					</DropdownMenuTrigger>
-					<DropdownMenuContent align="end">
-						{KIND_FILTERS.map((kind) => <DropdownMenuItem key={kind} icon={kind === filter ? <Check className="h-4 w-4" /> : <span className="h-4 w-4" />} onSelect={() => setFilter(kind)}>{t(`system.filter.${kind}`)}</DropdownMenuItem>)}
-					</DropdownMenuContent>
-				</DropdownMenu>
-			)}
-		</UpdatesMenu>
+			<UpdatesMenu view={view} counts={counts} onSelect={(next) => router.push(VIEW_PATHS[next])} contentTop={titleHeight}>
+				{!isSystemView && (
+					<DropdownMenu>
+						<DropdownMenuTrigger asChild>
+							<Button variant="ghost" size="sm" className="h-8 w-full justify-between rounded-full px-3.5 text-[13.6px] font-[450] text-neutral-700 hover:bg-neutral-200/60 lg:border lg:border-line">
+								<span className="flex items-center gap-2"><ListFilter className="size-4" />{t("system.filter.label")}</span>
+								<span className="truncate text-fg-muted">{t(`system.filter.${filter}`)}</span>
+							</Button>
+						</DropdownMenuTrigger>
+						<DropdownMenuContent align="end">
+							{KIND_FILTERS.map((kind) => <DropdownMenuItem key={kind} icon={kind === filter ? <Check className="h-4 w-4" /> : <span className="h-4 w-4" />} onSelect={() => setFilter(kind)}>{t(`system.filter.${kind}`)}</DropdownMenuItem>)}
+						</DropdownMenuContent>
+					</DropdownMenu>
+				)}
+			</UpdatesMenu>
 		</div>
 	);
 }

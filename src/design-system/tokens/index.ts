@@ -26,7 +26,7 @@ export const zLayer = {
 	menu: "z-50",
 	menuRaised: "z-[130]",
 	menuTop: "z-[200]",
-	tooltip: "z-[100]",
+	tooltip: "z-[250]",
 	select: "z-[300]",
 	confirm: "z-[400]",
 } as const;

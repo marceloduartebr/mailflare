@@ -47,6 +47,8 @@ import {
 	CurrencyCircleDollarIcon,
 	DatabaseIcon,
 	DeviceMobileIcon,
+	DeviceTabletIcon,
+	DesktopIcon,
 	PhoneIcon,
 	DotsNineIcon,
 	DotsThreeIcon,
@@ -75,6 +77,7 @@ import {
 	FunnelSimpleIcon,
 	GearIcon,
 	GlobeIcon,
+	HouseIcon,
 	HardDriveIcon,
 	HardDrivesIcon,
 	ImageIcon,
@@ -244,6 +247,7 @@ export const Copy = createIcon(CopyIcon, "Copy");
 export const CornerDownLeft = createIcon(ArrowElbowDownLeftIcon, "CornerDownLeft");
 export const CornerDownRight = createIcon(ArrowElbowDownRightIcon, "CornerDownRight");
 export const Database = createIcon(DatabaseIcon, "Database");
+export const Home = createIcon(HouseIcon, "Home");
 export const DatabaseBackup = createIcon(FileSqlIcon, "DatabaseBackup");
 export const Download = createIcon(DownloadSimpleIcon, "Download");
 export const ExternalLink = createIcon(ArrowSquareOutIcon, "ExternalLink");
@@ -336,6 +340,8 @@ export const ShieldCheck = createIcon(ShieldCheckIcon, "ShieldCheck");
 export const ShieldOff = createIcon(ShieldSlashIcon, "ShieldOff");
 export const Phone = createIcon(PhoneIcon, "Phone");
 export const Smartphone = createIcon(DeviceMobileIcon, "Smartphone");
+export const Tablet = createIcon(DeviceTabletIcon, "Tablet");
+export const Monitor = createIcon(DesktopIcon, "Monitor");
 export const Sparkles = createIcon(SparkleIcon, "Sparkles");
 export const Square = createIcon(SquareIcon, "Square");
 export const Star = createIcon(StarIcon, "Star");

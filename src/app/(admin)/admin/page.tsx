@@ -1,12 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { BadgeDollarSign, Bot, Globe2, KeyRound, Mail, Palette, Users } from "@/components/icons";
+import { BadgeDollarSign, Bot, Globe2, KeyRound, Palette, Users } from "@/components/icons";
 import { useLanguage } from "@/components/language-provider";
 import type { TranslationKey } from "@/lib/i18n/types";
 import { AdminUpdateBanner } from "@/components/admin-update-banner";
 import { Card, CardHeader } from "@/components/ui/card";
 import { useCurrentUser } from "@/hooks/use-current-user";
+import { appSettingIcon } from "@/components/app-setting-icons";
+import { maySee, useAppSettings } from "@/plugins/use-app-settings";
 import { PageHeader, Skeleton } from "@/design-system";
 
 type AdminSection = {
@@ -14,7 +16,7 @@ type AdminSection = {
 	titleKey: TranslationKey;
 	descriptionKey: TranslationKey;
 	icon: typeof Bot;
-	permission?: "primary" | "domains" | "users";
+	permission?: "primary" | "domains" | "users" | "mailboxes" | "none";
 };
 
 const sections: AdminSection[] = [
@@ -24,12 +26,6 @@ const sections: AdminSection[] = [
 		descriptionKey: "admin.section.agent",
 		icon: Bot,
 		permission: "primary",
-	},
-	{
-		href: "/mailboxes",
-		titleKey: "admin.nav.mailboxes",
-		descriptionKey: "admin.section.mailboxes",
-		icon: Mail,
 	},
 	{
 		href: "/domains",
@@ -83,13 +79,12 @@ export default function AdminSettingsPage() {
 	const { t } = useLanguage();
 	const user = useCurrentUser();
 
-	function canSee(section: AdminSection): boolean {
-		if (!section.permission) return true;
-		if (!user) return false;
-		if (section.permission === "primary") return user.isPrimaryAdmin;
-		if (section.permission === "domains") return user.isPrimaryAdmin || user.canManageDomains;
-		return user.isPrimaryAdmin || user.canManageUsers;
-	}
+	const canSee = (section: AdminSection) => maySee({ permission: section.permission ?? "none" }, user);
+	// An app's setting with a description gets a card, after the assistant's.
+	const appCards: AdminSection[] = useAppSettings("admin")
+		.filter((entry) => entry.description)
+		.map((entry) => ({ href: entry.target, titleKey: entry.label as TranslationKey, descriptionKey: entry.description as TranslationKey, icon: appSettingIcon(entry.icon), permission: entry.permission }));
+	const [first, ...rest] = sections;
 
 	return (
 		<div>
@@ -97,7 +92,7 @@ export default function AdminSettingsPage() {
 			<div className="grid lg:grid-cols-2 gap-4">
 				{user?.isPrimaryAdmin && <AdminUpdateBanner />}
 				{!user && <Skeleton className="h-28 w-full rounded-3xl" />}
-				{sections.filter(canSee).map((section) => {
+				{[first, ...appCards, ...rest].filter(canSee).map((section) => {
 					const Icon = section.icon;
 
 					return (

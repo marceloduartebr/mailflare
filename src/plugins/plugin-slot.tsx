@@ -2,14 +2,21 @@
 
 import type { ComponentType, ReactNode } from "react";
 import type { PluginSlotName, PluginSlotProps } from "@mailflare/plugin-sdk/ui";
-import { pluginUis } from "./generated-ui";
+import { pluginApps, pluginUis } from "./generated-ui";
 import { useEnabledPlugins } from "./use-enabled-plugins";
 
 /** The enabled plugins that have their own page under Plugins in Settings. */
-export function usePluginSettingsPages(): { id: string; title: string; description?: string; bare?: boolean }[] {
+export function usePluginSettingsPages(): { id: string; title: string; description?: string; bare?: boolean; app?: string }[] {
 	const filled = pluginUis.filter((ui) => ui.slots["settings.plugins"]);
 	const enabled = useEnabledPlugins(filled.length > 0);
-	return filled.filter((ui) => enabled.has(ui.id)).map((ui) => ({ id: ui.id, title: ui.settings?.title ?? ui.id, description: ui.settings?.description, bare: ui.settings?.bare }));
+	return filled.filter((ui) => enabled.has(ui.id)).map((ui) => ({ id: ui.id, title: ui.settings?.title ?? ui.id, description: ui.settings?.description, bare: ui.settings?.bare, app: pluginApps[ui.id] }));
+}
+
+/** The enabled plugins that have their own admin settings page. */
+export function useAdminPluginPages(): { id: string; title: string; app?: string }[] {
+	const filled = pluginUis.filter((ui) => ui.slots["admin.plugins"]);
+	const enabled = useEnabledPlugins(filled.length > 0);
+	return filled.filter((ui) => enabled.has(ui.id)).map((ui) => ({ id: ui.id, title: ui.settings?.title ?? ui.id, app: pluginApps[ui.id] }));
 }
 
 /**

@@ -3,7 +3,7 @@ import type { PluginUi } from "./ui-types";
 
 export type { ConversationNotesControls, PluginSlotName, PluginSlotProps, PluginUi } from "./ui-types";
 export * from "../../design-system";
-export { Eye, EyeOff, Info, Link2, Puzzle } from "../../components/icons";
+export { Eye, EyeOff, Info, Link2, Puzzle, Trash2 } from "../../components/icons";
 export { cn } from "../../lib/utils";
 export { authFetch as apiFetch } from "../../lib/auth/client";
 export { getCachedComposePreferences, loadComposePreferences, updateComposePreferences } from "../../components/compose/compose-preferences-utils";

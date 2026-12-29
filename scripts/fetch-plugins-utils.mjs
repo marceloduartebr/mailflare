@@ -1,91 +1,108 @@
 import { execFileSync } from "node:child_process";
-import { cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, symlinkSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, readlinkSync, renameSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from "node:fs";
+import { basename, dirname, join } from "node:path";
+import { downloadFolder, pluginFolders } from "./plugin-dirs.mjs";
 import { parsePinnedPlugins } from "./resolve-plugins-utils.mjs";
 
 /** Where a pinned plugin's repository is cloned from. `owner/name` is GitHub; a local path or URL is for tests and mirrors. */
 export const repositoryUrl = (repo, base = process.env.MAILFLARE_PLUGIN_REPOSITORY_BASE) => `${(base || "https://github.com").replace(/\/$/, "")}/${repo}.git`;
 
 /**
- * Makes sure `packages/plugin-<id>` holds each plugin of `pins` at its release tag `v<version>`, judged by the folder's
- * own package.json (its version, and `mailflare.repository` when it names one): clones what is missing or differs, and
- * leaves what matches. A folder with `.git` is kept unless the interactive caller confirms a replacement, in which
- * case it is moved to a backup only after the release is ready. Returns what changed.
+ * Makes sure each plugin of `pins` is at its release tag `v<version>` in `extensions/plugin-<id>@<version>`, judged by the
+ * folder's own package.json (its version, and `mailflare.repository` when it names one), and that the link
+ * `extensions/plugin-<id>` points to it: everything else reads the plugin through that link. Other versions stay beside
+ * it. A development folder (`extensions/plugin-<id>` with `.git`) is never touched. Returns what changed.
  */
-export function fetchPinnedPlugins({ root, pins, clone = defaultClone, base, checkoutOverrides = new Map() }) {
-	const packagesDir = join(root, "packages");
+export function fetchPinnedPlugins({ root, pins, clone = defaultClone, base }) {
+	const extensionsDir = join(root, "extensions");
 	const changed = { added: [], updated: [] };
-	mkdirSync(packagesDir, { recursive: true });
+	mkdirSync(extensionsDir, { recursive: true });
 	for (const [id, pin] of Object.entries(parsePinnedPlugins(pins))) {
-		const target = join(packagesDir, `plugin-${id}`);
-		const checkout = checkoutOverrides.get(id);
-		if (!checkout && existsSync(join(target, ".git"))) continue;
-		const file = join(target, "package.json");
-		const have = !checkout && existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : null;
-		if (have && have.version === pin.version && (have.mailflare?.repository ?? pin.repo) === pin.repo) continue;
-		const staging = mkdtempSync(checkout ? join(packagesDir, ".mailflare-checkout-") : join(tmpdir(), "mailflare-plugin-"));
-		const release = checkout ? join(staging, "release") : staging;
-		const backup = join(staging, "checkout");
-		try {
-			clone(repositoryUrl(pin.repo, base), `v${pin.version}`, release);
-			if (!existsSync(join(release, "package.json"))) throw new Error(`${pin.repo} v${pin.version} has no package.json at its root`);
-			rmSync(join(release, ".git"), { recursive: true, force: true });
-			const manifest = JSON.parse(readFileSync(join(release, "package.json"), "utf8"));
-			if (manifest.mailflare?.id !== id) throw new Error(`${pin.repo} v${pin.version} is plugin "${manifest.mailflare?.id}", not "${id}"`);
-			if (manifest.version !== pin.version) throw new Error(`${pin.repo} tag v${pin.version} holds version ${manifest.version}`);
-			if (checkout) {
-				const source = join(packagesDir, checkout.directory);
-				replaceCheckout({ id, checkout, source, target, release, backup });
-				console.log(`Saved the ${id} checkout to ${backup}`);
-			} else {
-				if (existsSync(join(target, ".git"))) throw new Error(`${target} became a Git checkout during the download`);
+		const active = join(extensionsDir, `plugin-${id}`);
+		if (isCheckout(active)) continue;
+		const before = readManifest(active);
+		adoptPlainFolder(extensionsDir, id, active, before);
+		const folder = downloadFolder(id, pin.version);
+		const target = join(extensionsDir, folder);
+		const have = readManifest(target);
+		const matches = have?.version === pin.version && (have.mailflare?.repository ?? pin.repo) === pin.repo;
+		if (!matches) {
+			// The `@` keeps an interrupted download out of the build; it is renamed only when complete.
+			const staging = mkdtempSync(join(extensionsDir, ".download@"));
+			const release = join(staging, "release");
+			try {
+				clone(repositoryUrl(pin.repo, base), `v${pin.version}`, release);
+				const manifest = readManifest(release);
+				if (!manifest) throw new Error(`${pin.repo} v${pin.version} has no package.json at its root`);
+				rmSync(join(release, ".git"), { recursive: true, force: true });
+				if (manifest.mailflare?.id !== id) throw new Error(`${pin.repo} v${pin.version} is plugin "${manifest.mailflare?.id}", not "${id}"`);
+				if (manifest.version !== pin.version) throw new Error(`${pin.repo} tag v${pin.version} holds version ${manifest.version}`);
+				if (isCheckout(target)) throw new Error(`${target} is a Git checkout; move it to extensions/plugin-${id} to develop the plugin`);
+				rewriteTestPaths(join(release, "tests"));
 				rmSync(target, { recursive: true, force: true });
-				cpSync(release, target, { recursive: true });
+				renameSync(release, target);
+			} finally {
+				rmSync(staging, { recursive: true, force: true });
 			}
-			(have || checkout ? changed.updated : changed.added).push(id);
-		} finally {
-			if (!checkout || !lstatSync(backup, { throwIfNoEntry: false })) rmSync(staging, { recursive: true, force: true });
 		}
+		pointLink(active, folder);
+		if (!before) changed.added.push(id);
+		else if (!matches || before.version !== pin.version) changed.updated.push(id);
 	}
 	return changed;
 }
 
-function replaceCheckout({ id, checkout, source, target, release, backup }) {
-	const file = join(source, "package.json");
-	const current = existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : null;
-	if (!existsSync(join(source, ".git")) || current?.mailflare?.id !== id || current.version !== checkout.version) {
-		throw new Error(`${source} changed during the download. Run the command again.`);
-	}
-	if (source !== target && lstatSync(target, { throwIfNoEntry: false })) throw new Error(`${target} already exists; the checkout is still at ${source}`);
-	renameSync(source, backup);
-	try {
-		renameSync(release, target);
-	} catch (error) {
-		try {
-			renameSync(backup, source);
-		} catch {
-			throw new Error(`Could not restore ${source}. The checkout is saved at ${backup}. ${error.message}`);
+const isLink = (path) => !!lstatSync(path, { throwIfNoEntry: false })?.isSymbolicLink();
+const isCheckout = (path) => !isLink(path) && existsSync(join(path, ".git"));
+
+/** Tests of releases made before the rename name their own files as packages/plugin-<id>. */
+function rewriteTestPaths(tests) {
+	if (!existsSync(tests)) return;
+	for (const entry of readdirSync(tests, { withFileTypes: true })) {
+		const path = join(tests, entry.name);
+		if (entry.isDirectory()) rewriteTestPaths(path);
+		else if (entry.isFile() && /\.(mjs|ts|tsx|js)$/.test(entry.name)) {
+			const text = readFileSync(path, "utf8");
+			const next = text.replaceAll("packages/plugin-", "extensions/plugin-");
+			if (next !== text) writeFileSync(path, next);
 		}
-		throw error;
 	}
 }
 
+function readManifest(directory) {
+	const file = join(directory, "package.json");
+	return existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : null;
+}
+
+/** Older Mailflare downloaded into `extensions/plugin-<id>` itself: that folder takes its versioned name, so nothing is downloaded twice. */
+function adoptPlainFolder(extensionsDir, id, active, manifest) {
+	if (isLink(active) || !existsSync(active)) return;
+	const target = manifest?.version ? join(extensionsDir, downloadFolder(id, manifest.version)) : null;
+	if (target && !existsSync(target)) renameSync(active, target);
+	else rmSync(active, { recursive: true, force: true });
+}
+
+function pointLink(link, folder) {
+	if (isLink(link)) {
+		if (basename(readlinkSync(link)) === folder) return;
+		unlinkSync(link);
+	}
+	// Relative, so the link survives a copy of the whole folder (the Docker image).
+	symlinkSync(folder, link, "junction");
+}
+
 /**
- * Links every folder of `packages/` into `node_modules` under its package name, under `node_modules/@mailflare`.
+ * Links every plugin in use into `node_modules` under its package name, under `node_modules/@mailflare`.
  * Plugins are not npm workspaces (the lock file would list them), so without this they could not be imported.
  */
 export function linkPlugins(root) {
-	const packagesDir = join(root, "packages");
-	for (const name of existsSync(packagesDir) ? readdirSync(packagesDir) : []) {
-		const manifest = join(packagesDir, name, "package.json");
-		if (!existsSync(manifest)) continue;
-		const link = join(root, "node_modules", ...JSON.parse(readFileSync(manifest, "utf8")).name.split("/"));
+	for (const { directory, manifest } of pluginFolders(root)) {
+		const link = join(root, "node_modules", ...manifest.name.split("/"));
 		if (existsSync(link)) continue;
 		// A link left pointing at a removed folder.
 		if (lstatSync(link, { throwIfNoEntry: false })) rmSync(link, { force: true });
 		mkdirSync(dirname(link), { recursive: true });
-		symlinkSync(join(packagesDir, name), link, "junction");
+		symlinkSync(directory, link, "junction");
 	}
 }
 

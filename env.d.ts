@@ -67,13 +67,29 @@ interface CloudflareEnv {
 	B2_BUCKET?: string;
 	B2_ENDPOINT?: string;
 	/**
-	 * AWS S3 storage, used when B2 is not configured. Credentials fall back to AWS_ACCESS_KEY_ID /
-	 * AWS_SECRET_ACCESS_KEY (read from the environment), so an existing SES key can serve both.
+	 * S3 storage, used when B2 is not configured. AWS unless COWORKINC_S3_PROVIDER says otherwise. For AWS,
+	 * credentials fall back to AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY, so an existing SES key can serve both.
 	 */
+	/** PROVIDER is aws (default), backblaze, wasabi, digitalocean or custom; ENDPOINT is for custom. */
+	COWORKINC_S3_BUCKET?: string;
+	COWORKINC_S3_REGION?: string;
+	COWORKINC_S3_ACCESS_KEY_ID?: string;
+	COWORKINC_S3_SECRET_ACCESS_KEY?: string;
+	COWORKINC_S3_PROVIDER?: string;
+	COWORKINC_S3_ENDPOINT?: string;
+	/** Older names, still read when the COWORKINC_ one is unset. */
+	MAILFLARE_S3_BUCKET?: string;
+	MAILFLARE_S3_REGION?: string;
+	MAILFLARE_S3_ACCESS_KEY_ID?: string;
+	MAILFLARE_S3_SECRET_ACCESS_KEY?: string;
+	MAILFLARE_S3_PROVIDER?: string;
+	MAILFLARE_S3_ENDPOINT?: string;
 	S3_BUCKET?: string;
 	S3_REGION?: string;
 	S3_ACCESS_KEY_ID?: string;
 	S3_SECRET_ACCESS_KEY?: string;
+	S3_PROVIDER?: string;
+	S3_ENDPOINT?: string;
 	CF_TOKEN?: string;
 	/** Deployed Worker name Email Routing rules target; defaults to "mailflare". */
 	CF_EMAIL_WORKER_NAME?: string;

@@ -1,6 +1,6 @@
 "use client";
 
-import { Skeleton, Table } from "@/design-system";
+import { Skeleton, Table, EmptyState, Panel } from "@/design-system";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLanguage } from "@/components/language-provider";
@@ -108,7 +108,7 @@ export function PromotionsSettings() {
 		}
 	}
 
-	if (!isLoading && mailboxes.length === 0) return <p className="text-sm text-neutral-500">{t("settings.promotions.noMailboxes")}</p>;
+	if (!isLoading && mailboxes.length === 0) return <Panel><EmptyState className="text-sm">{t("settings.promotions.noMailboxes")}</EmptyState></Panel>;
 
 	return (
 		<Table>

@@ -1,3 +1,4 @@
+import { recordAccessDenied, recordActivity } from "@/lib/activity/record";
 import { z } from "zod";
 import { getDb } from "@/db";
 import { appSettings } from "@/db/schema";
@@ -56,7 +57,10 @@ export async function GET(request: Request) {
 	const env = getEnv();
 	const auth = await requireSessionUser(env, request);
 	if (auth.error) return auth.error;
-	if (!isPrimaryAdmin(auth.user)) return Response.json({ error: "Forbidden" }, { status: 403 });
+	if (!isPrimaryAdmin(auth.user)) {
+		await recordAccessDenied(env, auth.user.id, "settings", request);
+		return Response.json({ error: "Forbidden" }, { status: 403 });
+	}
 	return Response.json(await readSettings(env), { headers: { "Cache-Control": "no-store" } });
 }
 
@@ -64,7 +68,10 @@ export async function PUT(request: Request) {
 	const env = getEnv();
 	const auth = await requireSessionUser(env, request);
 	if (auth.error) return auth.error;
-	if (!isPrimaryAdmin(auth.user)) return Response.json({ error: "Forbidden" }, { status: 403 });
+	if (!isPrimaryAdmin(auth.user)) {
+		await recordAccessDenied(env, auth.user.id, "settings", request);
+		return Response.json({ error: "Forbidden" }, { status: 403 });
+	}
 	if (!hasValidSessionMutationOrigin(request)) return Response.json({ error: "Invalid origin" }, { status: 403 });
 	const parsed = schema.safeParse(await request.json().catch(() => null));
 	const data = parsed.success ? parsed.data : null;
@@ -89,5 +96,7 @@ export async function PUT(request: Request) {
 		if (!isMissingColumnError(error)) throw error;
 		return Response.json({ error: "Apply pending database migrations first." }, { status: 500 });
 	}
+	// Setting names only, never their values.
+	await recordActivity(env, { type: "workspace.settings_changed", actorUserId: auth.user.id, metadata: { names: Object.entries(data).filter(([, value]) => value !== undefined).map(([key]) => key) }, request });
 	return Response.json(await readSettings(env), { headers: { "Cache-Control": "no-store" } });
 }

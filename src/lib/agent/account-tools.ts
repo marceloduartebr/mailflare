@@ -2,6 +2,7 @@ import { inArray } from "drizzle-orm";
 import type { ToolSet } from "ai";
 import { z } from "zod";
 import { accountListItemFromUser, listAccountsForAdmin } from "@/app/api/accounts/utils";
+import { recordActivities } from "@/lib/activity/record";
 import { getDb } from "@/db";
 import { users } from "@/db/schema";
 import { createAccountsFromRows, managedDomainsByHostname } from "@/lib/accounts/bulk-create";
@@ -98,6 +99,7 @@ export async function applyAccountChange(context: AccountContext, name: AccountT
 	if (name === "disable_accounts") {
 		const { targets } = await planDisable(context, (input as Input<"disable_accounts">).emails);
 		await getDb(context.env).update(users).set({ disabled: true }).where(inArray(users.id, targets.map((target) => target.id)));
+		await recordActivities(context.env, targets.map((target) => ({ type: "account.suspended", actorUserId: context.user.id, targetUserId: target.id })));
 		return { summary: `${targets.length} account(s) disabled` };
 	}
 	const { rows } = await planCreate(context, (input as Input<"create_accounts">).accounts);

@@ -8,7 +8,7 @@ Package, manifest and `definePlugin` are as in build.md. Differences below.
 
 ## A mail service
 
-Simplest example: `packages/plugin-email-smtp`. With webhooks and DNS: `packages/plugin-email-resend`.
+Simplest example: `extensions/plugin-email-smtp`. With webhooks and DNS: `extensions/plugin-email-resend`.
 
 - `kind` is `provider`, `sends: true` when it sends, `uses: { "app-email": "^1.0.0" }`.
 - Provider id = the plugin id without `email-` (`email-example` gives `example`). Set `"provider": "example"` in the manifest to use another one. It is saved on each domain, so it never changes.
@@ -72,7 +72,7 @@ Tell the person: add `"<owner>/coworkinc-email-example": "1.0.0"` to `mailflare.
 
 ## A database
 
-Examples: `packages/plugin-db-neon` (library only), `packages/plugin-db-postgres` (own executor).
+Examples: `extensions/plugin-db-neon` (library only), `extensions/plugin-db-postgres` (own executor).
 
 - `kind` is `database`, manifest has `"driver": "example"`.
 - `exports` has `"./driver": "./src/driver.ts"`. The npm library goes in `dependencies`.
@@ -106,7 +106,7 @@ export default defineDatabaseDriver({
 
 ## File storage
 
-Example: `packages/plugin-storage-r2`.
+Example: `extensions/plugin-storage-r2`.
 
 - `kind` is `provider`. `exports` has `"./platform": "./src/platform.ts"`.
 - `open(env)` returns an object with the R2 bucket calls Mailflare uses: `get` (with `range`), `head`, `put`, `delete` (one key or several), `list` (`prefix`, `cursor`, `limit`), and the multipart calls. `src/lib/storage/b2-bucket.ts` is the smallest full example: copy its shape.
@@ -125,6 +125,6 @@ export default defineStorageConnector({
 });
 ```
 
-- `MAILFLARE_STORAGE=example` makes it the only storage used, ahead of everything (`B2_*` and `S3_*` included). If it is not set up, Mailflare stops with an error that names it; it never falls back.
-- With `MAILFLARE_STORAGE` unset, it is used when `configured(env)` is true, but Backblaze B2 and AWS S3 (`B2_*`, `S3_*`) come first.
+- `COWORKINC_STORAGE=example` makes it the only storage used, ahead of everything (`B2_*` and `S3_*` included). If it is not set up, Mailflare stops with an error that names it; it never falls back.
+- With `COWORKINC_STORAGE` unset, it is used when `configured(env)` is true, but Backblaze B2 and AWS S3 (`B2_*`, `S3_*`) come first.
 - Test it with `POST /api/v1/storage` (admin key with scope `storage`): it writes, reads and deletes a small object.

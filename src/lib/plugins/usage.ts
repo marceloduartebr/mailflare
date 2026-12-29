@@ -72,6 +72,8 @@ export const usageDetectors: Record<string, UsageDetector> = {
 	"email-cloudflare": providerUsage("cloudflare", [], []),
 	// The R2 binding holds the objects of a Worker unless an S3-compatible bucket is configured.
 	"storage-r2": async (env) => { const choice = activeStorage(env); return choice.source === "platform" && choice.provider === "r2" ? "Objects are stored in the R2 bucket" : null; },
+	// Always built; in use while its variables or COWORKINC_STORAGE pick it.
+	"storage-s3": async (env) => { const choice = activeStorage(env); return choice.source === "plugin" && choice.provider === "s3" ? "Objects are stored in an S3-compatible bucket" : null; },
 	// Every database that is not an external one runs through the D1 connector.
 	"db-d1": async (env) => (isExternalDatabase(env.DB) ? null : "This installation's database is D1 or a SQLite file"),
 	"email-resend": providerUsage("resend", ["RESEND_API_KEY"], ["resendApiKey"]),

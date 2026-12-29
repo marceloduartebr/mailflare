@@ -58,7 +58,7 @@ export const SETUP_ROWS: Record<string, { name?: string; description: string }> 
 	"setup:Cloudflare API credentials": { name: "CF_TOKEN", description: "Cloudflare API token for domains and mail routing; CF_API_KEY with CF_EMAIL also works." },
 	"setup:D1 database": { name: "DB", description: "The Worker's D1 database binding, set in wrangler.jsonc." },
 	"setup:Database": { name: "DATABASE_URL", description: "Address of the database where Mailflare stores its data." },
-	"setup:Object storage": { name: "S3_BUCKET", description: "Storage for mail and files; Vercel Blob or B2 variables also work." },
+	"setup:Object storage": { name: "COWORKINC_S3_BUCKET", description: "Storage for mail and files; Vercel Blob or B2 variables also work." },
 	"setup:Outbound mail": { name: "SMTP_URL", description: "Server used to send mail; CF_ACCOUNT_ID with CF_TOKEN also works." },
 	"system-mail": { name: "SYSTEM_EMAIL_FROM", description: "Sender address for password reset mail, on a domain that can send." },
 	"account-cleanup": { description: "Some cleanup failed after an account change; check the app's logs." },

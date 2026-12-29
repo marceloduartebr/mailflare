@@ -776,6 +776,23 @@ export const emailSuppressions = sqliteTable(
 	],
 );
 
+/** Outgoing recipients, bounces and complaints per sending domain and UTC day, for the Deliverability graph. `id` is `<domain_id>:<day>`. */
+export const deliveryDailyStats = sqliteTable(
+	"delivery_daily_stats",
+	{
+		id: text("id").primaryKey(),
+		domainId: text("domain_id").notNull().references(() => domains.id, { onDelete: "cascade" }),
+		day: text("day").notNull(),
+		sent: integer("sent").notNull().default(0),
+		bounced: integer("bounced").notNull().default(0),
+		complained: integer("complained").notNull().default(0),
+	},
+	(t) => [
+		index("delivery_daily_stats_domain_day_idx").on(t.domainId, t.day),
+		index("delivery_daily_stats_day_idx").on(t.day),
+	],
+);
+
 /** DMARC reporting per sending domain. No row means off. */
 export const domainDeliverability = sqliteTable("domain_deliverability", {
 	domainId: text("domain_id").primaryKey().references(() => domains.id, { onDelete: "cascade" }),
@@ -1811,7 +1828,7 @@ export const appSettings = sqliteTable("app_settings", {
 	/** Per-user Drive storage cap in bytes; null means unlimited. */
 	driveStorageLimitBytes: integer("drive_storage_limit_bytes"),
 	resendApiKey: text("resend_api_key"),
-	/** JSON: AWS access key, secret and region (see packages/plugin-email-ses/src/config.ts). */
+	/** JSON: AWS access key, secret and region (see extensions/plugin-email-ses/src/config.ts). */
 	awsConfig: text("aws_config"),
 	/** JSON: the shared SES inbound resources Mailflare created (bucket, topic, rule set, webhook token). */
 	sesReceiving: text("ses_receiving"),
@@ -1856,7 +1873,7 @@ export const appSettings = sqliteTable("app_settings", {
 	/** Resend webhook for email.bounced and email.complained; separate from the receiving webhook above. */
 	resendEventsWebhookId: text("resend_events_webhook_id"),
 	resendEventsWebhookSecret: text("resend_events_webhook_secret"),
-	/** JSON: the SNS topic, URL token and SES identities that feed bounces and complaints (see packages/plugin-email-ses/src/feed.ts). */
+	/** JSON: the SNS topic, URL token and SES identities that feed bounces and complaints (see extensions/plugin-email-ses/src/feed.ts). */
 	sesFeedback: text("ses_feedback"),
 	updatedAt: timestamp("updated_at")
 		.notNull()

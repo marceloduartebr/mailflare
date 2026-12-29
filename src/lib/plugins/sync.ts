@@ -2,6 +2,7 @@ import { isMissingTableError } from "@/lib/database-errors";
 import { isOffWorkers, isVercelRuntime } from "@/lib/runtime";
 import { catalog } from "./catalog";
 import { readListFile, repositoryTarget, writeListFile } from "./github-list";
+import { DEFAULT_CONFIG_TEXT } from "../../../scripts/resolve-plugins-utils.mjs";
 import type { PluginSyncStatus } from "./list-types";
 import { addMissingPlugins, listKeyId, parseListText, PLUGIN_ORGANIZATION, serializeListFile, usedConnectors } from "./list-utils";
 import { getPluginStates } from "./state";
@@ -65,18 +66,18 @@ export async function syncPluginList(env: CloudflareEnv, now: Date = new Date(),
 	try {
 		const existing = await readListFile(target, fetcher);
 		let current: Record<string, string | null> | null = null;
-		if (existing) {
-			try {
-				current = parseListText(existing.text);
-			} catch {
-				// Overwriting would lose the admin's own list.
-				throw new Error("mailflare.config.json in the repository is not valid; fix or delete it");
-			}
+		// No file in the repository: the build came from the default config, so that is what a new file starts from.
+		const text = existing?.text ?? DEFAULT_CONFIG_TEXT;
+		try {
+			current = parseListText(text);
+		} catch {
+			// Overwriting would lose the admin's own list.
+			throw new Error("mailflare.config.json in the repository is not valid; fix or delete it");
 		}
 		// A file that names plugins this build does not have is a change waiting for its build: leave it alone.
 		const ahead = Object.keys(current ?? {}).some((key) => !catalog.included.includes(listKeyId(key)));
 		const next = ahead ? null : addMissingPlugins(current, wanted, catalog.available, catalog.organization ?? PLUGIN_ORGANIZATION, catalog.included);
-		if (next) await writeListFile(target, serializeListFile(next, existing?.text), existing?.sha ?? null, fetcher);
+		if (next) await writeListFile(target, serializeListFile(next, text), existing?.sha ?? null, fetcher);
 		await save("synced", null);
 	} catch (error) {
 		await save("failed", error instanceof Error ? error.message : "The plugin list could not be updated");

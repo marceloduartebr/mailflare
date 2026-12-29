@@ -47,12 +47,13 @@ Choose one:
 | Option | Setup |
 | --- | --- |
 | Vercel Blob | **Storage** tab → create a store with **Private** access → connect with the default prefix. Mailflare reads `BLOB_STORE_ID` or `BLOB_READ_WRITE_TOKEN`. No CORS needed. A public store does not work. |
-| AWS S3 | `S3_BUCKET`, `S3_REGION`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, then [CORS](#bucket-cors) |
+| AWS S3 | `COWORKINC_S3_BUCKET`, `COWORKINC_S3_REGION`, `COWORKINC_S3_ACCESS_KEY_ID`, `COWORKINC_S3_SECRET_ACCESS_KEY`, then [CORS](#bucket-cors) |
+| Other S3-compatible | The same plus `COWORKINC_S3_PROVIDER` (and `COWORKINC_S3_ENDPOINT` for `custom`), see [storage](deployment.md#object-storage-r2-backblaze-b2-or-aws-s3), then [CORS](#bucket-cors) |
 | Backblaze B2 | The four `B2_*` variables, then [CORS](#bucket-cors) |
 
 > **Warning: check the [Blob Hobby limits](https://vercel.com/docs/vercel-blob/usage-and-pricing).** 1 GB, 10,000 simple and 2,000 advanced operations a month. Each stored file is an advanced operation and each message stores several, so a few hundred messages can use the month. Over a limit, you lose Blob for 30 days and mail stops.
 
-Unless `MAILFLARE_STORAGE` names one (`vercel-blob`, `s3`, `backblaze` or a plugin), an S3 or B2 bucket wins over Blob. Changing storage does not move existing files.
+Unless `COWORKINC_STORAGE` names one (`vercel-blob`, `s3`, `backblaze` or a plugin), an S3 or B2 bucket wins over Blob. Changing storage does not move existing files.
 
 ### Bucket CORS
 

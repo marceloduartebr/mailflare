@@ -1,6 +1,6 @@
 import { processAgentDraftJob } from "@/lib/agent/jobs/utils";
 import { createBatchBudget } from "@/lib/deliverability/ingest";
-import { processInboundMessage } from "@/lib/email/inbound";
+import { processInboundMessage } from "@/lib/email/incoming-service";
 import { processOutboundQueue, type OutboundQueueMessage } from "@/lib/email/send";
 import { processWebhookRetry, type WebhookRetryMessage } from "@/lib/email/webhooks";
 import { processImportJob } from "@/lib/import/jobs";

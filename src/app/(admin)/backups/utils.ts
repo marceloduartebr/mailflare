@@ -1,5 +1,4 @@
 import { authFetch } from "@/lib/auth/client";
-import { formatUserDate } from "@/lib/time/utils";
 import type { BackupItem, BackupsResponse, BackupSettings } from "./types";
 import { prepareUpload } from "@/lib/uploads/client";
 import type { RestorePreview } from "@/lib/backups/preview";
@@ -82,14 +81,6 @@ export async function downloadBackup(backup: BackupItem): Promise<void> {
 	link.click();
 	link.remove();
 	URL.revokeObjectURL(url);
-}
-
-export function formatBackupDate(value: string | null): string {
-	if (!value) return "-";
-	return formatUserDate(value, {
-		dateStyle: "medium",
-		timeStyle: "short",
-	});
 }
 
 export function formatBackupSize(value: number | null): string {

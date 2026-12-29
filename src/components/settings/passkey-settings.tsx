@@ -1,5 +1,6 @@
 "use client";
 
+import { formatTableDate } from "@/lib/time/utils";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useRef, useState } from "react";
 import { AlertTriangle, Cloud, Pencil, Plus, Trash2 } from "@/components/icons";
@@ -8,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { SectionHeading, Table, TableAction, Tooltip } from "@/design-system";
+import { SectionHeading, Table, TableAction, Tooltip, EmptyState, Panel } from "@/design-system";
 import { settingsTableClass } from "./settings-page";
 import type { PasskeySummary } from "./passkey-settings-types";
 import { addPasskey, passkeyProvider, removePasskey, renamePasskey, removePassword, setSecondFactorRequirement } from "./passkey-settings-utils";
@@ -175,7 +176,7 @@ export function PasskeySettings() {
 
 			{notice && <p role="status" className="text-sm text-neutral-500">{notice}</p>}
 
-			{status.passkeys.length === 0 && <p className="px-1 text-sm text-fg-muted">{t("passkey.none")}</p>}
+			{status.passkeys.length === 0 && <Panel><EmptyState className="text-sm">{t("passkey.none")}</EmptyState></Panel>}
 
 			{status.passkeys.length > 0 && (
 				<Table className={settingsTableClass}>
@@ -200,8 +201,8 @@ export function PasskeySettings() {
 										)}
 									</span>
 								</td>
-								<td className="whitespace-nowrap text-fg-muted">{new Date(passkey.createdAt).toLocaleDateString()}</td>
-								<td className="whitespace-nowrap text-fg-muted">{passkey.lastUsedAt ? new Date(passkey.lastUsedAt).toLocaleString() : t("passkey.neverUsedShort")}</td>
+								<td className="whitespace-nowrap text-fg-muted">{formatTableDate(passkey.createdAt)}</td>
+								<td className="whitespace-nowrap text-fg-muted">{passkey.lastUsedAt ? formatTableDate(passkey.lastUsedAt) : t("passkey.neverUsedShort")}</td>
 								<td className="whitespace-nowrap text-right">
 									<TableAction
 										label={t("common.edit")}

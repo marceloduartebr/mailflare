@@ -61,19 +61,76 @@ An app is found by Mailflare from its own `package.json` and `mailflare.config.j
 
 **Screens.** `exports["./pages"]` is a file with `"use client"` whose default export maps an address to a screen. The key is the address without its first slash: `notes` is `/notes`, `notes/[id]` is `/notes/5`, `notes/[...rest]` is any depth. The values of `[id]` arrive in the `params` prop. A key `layout` is the frame around every screen: put `AuthGuard` in it (from `@mailflare/plugin-sdk/host/components/auth/auth-guard`; `mode="public"` for pages anyone may open), the header, the sidebar. Without a `layout` the screens are shown to signed-in accounts only, on a plain page. `settings` is the app's settings screen in Admin → System, not an address. An address with no screen shows "not found".
 
+**Settings.** An app owns its settings and registers them in `mailflare.app.settings`; Mailflare only draws the menu and frame around them, and shows them while the app is on.
+
+```json
+"settings": [
+	{ "scope": "admin", "page": "admin/general", "label": "General", "icon": "settings", "permission": "primary" },
+	{ "scope": "user", "page": "settings/general", "label": "General", "icon": "settings" }
+]
+```
+
+| Field | Meaning |
+|---|---|
+| `scope` | `admin` (listed in Admin) or `user` (listed in Settings), under the app's name |
+| `page` | Key of the screen in `exports["./pages"]`, starting `admin/` or `settings/`. Pages below it (`admin/general/[id]`) come with it |
+| `label` | A translation key or a plain name |
+| `icon` | `bell`, `calendar`, `drive`, `inbox`, `key`, `mail`, `route`, `settings`, `shield-alert`, `shield-check`, `users`, `webhook`; otherwise the plugin icon |
+| `permission` | `primary`, `domains`, `users`, `mailboxes` or `none`. Default: `primary` for admin, `none` for user. The screen's own API must check too |
+| `description` | Admin only: adds a card on the admin overview |
+| `search` | Translation key prefixes the settings search looks through |
+| `children`, `mainPage` | User only: sub pages of the entry |
+| `address` | Only for an address Mailflare already serves for this app. Leave it out: the screen is then at `/admin/apps/<id>/general`, or `?settings=apps/<id>/general` |
+
+**Admin page of a plugin that is not an app.** `exports["./ui"]` fills the `admin.plugins` slot and names the page in `settings.title`. It is listed under the app the plugin requires, at `/admin/plugins/<id>`, for the primary admin. Set `sdk` to `^1.3.0`.
+
+An app's `admin/…` and `settings/…` screens are drawn inside Mailflare's admin page and settings window, without the app's `layout`. An older Mailflare ignores the field, so set `mailflare` in the manifest to a version that has it if the app needs these screens.
+
 **API.** `exports["./routes"]` is a file whose default export maps a path below `/api` to a module of handlers (`GET`, `POST`, …): `"notes-api/items/[id]": itemRoute`. The path must be inside one of the `routes` folders. Each handler checks who is asking itself, like any Mailflare route; a switched-off app answers 404 for all of them.
 
 **Addresses: first in, first served.** The app that is already there keeps its address; the newcomer is refused with a message that names who has it. An address is taken when Mailflare serves it itself (`/login`, `/settings/…`, `/admin`, `/api`, a file in `public`, …), when another app claims it or a page inside it, or when another app uses the same first word for its API routes (a page `/jmap` while Email serves `/jmap`). The same rule is applied three times: `npm run db:bundle` stops with the message; Admin → System lists a release that takes a used address as "does not fit" with the reason, and the only option is to cancel; and Admin → System refuses to install such an app. Admin → System also keeps a health line, "App addresses are free", for apps waiting to be installed. Official releases listed in `coworkinc/extensions` carry no address list, so they are only checked at build time. The app is shown to an account only while it is on (`Admin → System`).
 
 Mailflare's own apps keep small files in `src/app` that open their screens; they are not needed for a new app.
 
+## Activity types
+
+A plugin can add kinds of activity to Admin → Activity (needs `"sdk": "^1.4.0"`). Each one is **off** until the primary administrator switches it on.
+
+Register them:
+
+```ts
+registers: {
+	activities: [{ type: "drive.link_created", label: "Public link created" }],
+}
+```
+
+`type` is dotted and lower case, and starts with your plugin's area. A name already used by Mailflare or another plugin is ignored. `label` is plain text or a core translation key; `description` is optional.
+
+Record one after the action succeeded:
+
+```ts
+import { recordActivity } from "@mailflare/plugin-sdk/host/lib/activity/record";
+
+await recordActivity(env, { type: "drive.link_created", actorUserId: user.id, metadata: { fileName: item.name }, request });
+```
+
+Nothing is written while the switch is off, and the call never throws. `request` adds the location and device. Metadata may hold ids, counts, file names, domain names, mailbox addresses, account emails, key or webhook names and role names. Never subjects or bodies, file contents, event titles, contact details, secrets, tokens, key values or link addresses.
+
+To show your switches on your settings screen, render `<ActivitySwitches app="<your id>" />` from `@mailflare/plugin-sdk/host/components/activity/activity-switches`. They are also all listed under Admin → Activity → Activity settings.
+
+## Judging incoming mail
+
+A plugin with the `messages:content` capability may implement `email:spamSignals`. It is given the subject, From, Reply-To, text, HTML and the attachment names and types of an incoming message, and returns a list of `{ id, score, reason, metadata? }`. Mailflare prefixes each id with the plugin id, reads at most 10 signals, and keeps a plugin's total between -10 and +40. It waits at most 5 seconds; a plugin that fails or is slow adds nothing, and mail is delivered either way. The hook is not called when the account has spam protection off or the sender is blocked. Added in plugin SDK 1.1.0; `mailboxId` in 1.2.0.
+
+The same capability allows `email:spamFeedback`, called after someone marks a received message "Spam" or "Not spam" (once per change, not per click). It is given the message and mailbox ids, the choice, subject, From, text, HTML and the ids and points of the signals the message arrived with. Added in plugin SDK 1.2.0.
+
 ## A mail service, a database or file storage
 
 None of these needs a change to Mailflare. The plugin is listed in `mailflare.config.json` like any other and found by what it exports.
 
-- **Mail service.** `kind: "provider"`, `sends: true`, and `exports` has `"./mail"` with `defineMailConnector` from `@mailflare/plugin-sdk/mail`. The provider id is the plugin id without `email-`, or `mailflare.provider`. Domains save that id as their sending or receiving provider. The connector sets its name, `check`, `setup`, `send` and the `inbound` and `events` routes; settings are environment variables. Example: `packages/plugin-email-smtp`.
-- **Database.** `kind: "database"`, `mailflare.driver` and `exports` `"./driver"` with `defineDatabaseDriver`. Besides `load` (the library) it gives `open(options, library)`, which returns a `SqlExecutor`: run one statement with its parameters and return rows. Selected with `DATABASE_DRIVER`. Check it with `npm run db:smoke -- <DATABASE_URL> <driver>`. Example: `packages/plugin-db-neon`.
-- **File storage.** `exports` `"./platform"` with `defineStorageConnector`: `id`, `name`, `open(env)` returning a bucket (`get`, `head`, `put`, `delete`, `list`, multipart; `src/lib/storage/b2-bucket.ts` shows the shape) and optionally `configured(env)`. Selected with `MAILFLARE_STORAGE=<id>`. Example: `packages/plugin-storage-r2`.
+- **Mail service.** `kind: "provider"`, `sends: true`, and `exports` has `"./mail"` with `defineMailConnector` from `@mailflare/plugin-sdk/mail`. The provider id is the plugin id without `email-`, or `mailflare.provider`. Domains save that id as their sending or receiving provider. The connector sets its name, `check`, `setup`, `send` and the `inbound` and `events` routes; settings are environment variables. Example: `extensions/plugin-email-smtp`.
+- **Database.** `kind: "database"`, `mailflare.driver` and `exports` `"./driver"` with `defineDatabaseDriver`. Besides `load` (the library) it gives `open(options, library)`, which returns a `SqlExecutor`: run one statement with its parameters and return rows. Selected with `DATABASE_DRIVER`. Check it with `npm run db:smoke -- <DATABASE_URL> <driver>`. Example: `extensions/plugin-db-neon`.
+- **File storage.** `exports` `"./platform"` with `defineStorageConnector`: `id`, `name`, `open(env)` returning a bucket (`get`, `head`, `put`, `delete`, `list`, multipart; `src/lib/storage/b2-bucket.ts` shows the shape) and optionally `configured(env)`. Selected with `COWORKINC_STORAGE=<id>`. Example: `extensions/plugin-storage-r2`.
 
 ## Publish a release
 
@@ -98,19 +155,26 @@ None of these needs a change to Mailflare. The plugin is listed in `mailflare.co
 - A name without an owner (`app-example`) is the repository of that name in the main organization (`coworkinc`).
 - `owner/name` (`acme/app-other`) is the repository `name` on that GitHub account. The plugin id is `name`.
 - Versions are exact (`1.2.0`), never a range or `latest`.
-- An empty list (`{}`) or no file builds the starter set: the official plugins at the default version of this Mailflare release (`DEFAULT_PLUGINS` in `scripts/resolve-plugins-utils.mjs`). That set is only a starting point; once a list names plugins, the list is final.
+- Without the file, the build uses the default config (`DEFAULT_CONFIG` in `scripts/resolve-plugins-utils.mjs`); a file replaces it. An empty list (`{}`) builds the starter set: the official plugins at the default version of this Mailflare release (`DEFAULT_PLUGINS` in `scripts/resolve-plugins-utils.mjs`). That set is only a starting point; once a list names plugins, the list is final.
 
-The build runs `node scripts/fetch-plugins.mjs`, which downloads the plugins the list names plus the whole starter set (so a backup of any starter app can always be read), and the plugins the environment needs: it clones tag `v<version>` into `packages/plugin-<id>` (gitignored). A folder whose `package.json` already has that version (and repository) is left as it is. Replacing a folder with `.git` requires confirmation. If the source cannot be reached or the release is not there, the build stops.
+The build runs `node scripts/fetch-plugins.mjs`, which downloads the plugins the list names plus the whole starter set (so a backup of any starter app can always be read), and the plugins the environment needs: it clones tag `v<version>` into `extensions/plugin-<id>@<version>` (gitignored), so several versions can lie side by side, and points the link `extensions/plugin-<id>` to the one in use. A folder whose `package.json` already has that version (and repository) is left as it is. A folder with `.git` is never touched. If the source cannot be reached or the release is not there, the build stops.
 
-The list decides what is built, not what is downloaded: a starter plugin the list leaves out is downloaded but not built. A plugin that is not in the starter set and owns tables can only be removed together with its data, because Mailflare could not find that data afterwards. Besides the list, the build adds what its environment cannot do without: `db-d1` unless `DATABASE_URL` or `DATABASE_DRIVER` names a database, and the storage plugin `MAILFLARE_STORAGE` or the storage variables name (`storage-r2` on Workers). A connector for a database you name is not guessed: if it is not in the list, the build stops and says which plugin to add (for example `db-postgres`). A plugin that `requires` another one that the list lacks stops the build the same way. `npm run db:bundle` does the download, and the dev, build and test commands run it first.
+The list decides what is built, not what is downloaded: a starter plugin the list leaves out is downloaded but not built. A plugin that is not in the starter set and owns tables can only be removed together with its data, because Mailflare could not find that data afterwards. Besides the list, the build adds what its environment cannot do without: `db-d1` unless `DATABASE_URL` or `DATABASE_DRIVER` names a database, and the storage plugin `COWORKINC_STORAGE` or the storage variables name (`storage-r2` on Workers). A connector for a database you name is not guessed: if it is not in the list, the build stops and says which plugin to add (for example `db-postgres`). A plugin that `requires` another one that the list lacks stops the build the same way. `npm run db:bundle` does the download, and the dev, build and test commands run it first.
 
 ## Change a plugin
 
-Clone its repository into `packages/plugin-<id>` and list the plugin without an owner. If the pinned version differs from the checkout during an interactive dev or deploy run, use ↑/↓ to choose. **Do nothing** is the default and stops the run. Choosing the installed version updates the pin in `mailflare.config.json`. Choosing the config version asks for confirmation, downloads the pinned release, and prints where the old checkout was backed up. In CI or without a terminal, a mismatch stops the build with both versions named. Commit and publish your release from the checkout.
+Clone its repository into `extensions/plugin-<id>`, without a version in the name. If a link of that name is there, remove the link first (`rm extensions/plugin-<id>`). Do not edit a folder with a version in its name: those are downloads.
+
+- The build uses your folder, whatever version `mailflare.config.json` names, and prints which plugins came from your folders. This includes a deploy from your computer.
+- When your folder is older than the version Mailflare lists, the build warns you. `npm run plugins:update` runs `git pull` in all your plugin folders and skips those with uncommitted changes.
+- In CI, a folder that differs from the list stops the build with both versions named.
+- To go back to the downloaded release, move your folder out of `extensions/`.
+
+Commit and publish your release from your folder.
 
 ### Docker
 
-`docker build` downloads the listed plugins itself, so the list file is all you change. The image build installs `git`, downloads the plugins into `packages/`, installs whatever they need, and ships `packages/` in the final image. `packages/` on your computer is not copied into the image (`.dockerignore`): the image always follows the list, so local changes to a plugin are not in it. If a build cannot reach GitHub, point it at a mirror that holds `<owner>/<repository>.git`:
+`docker build` downloads the listed plugins itself, so the list file is all you change. The image build installs `git`, downloads the plugins into `extensions/`, installs whatever they need, and ships `extensions/` in the final image. `extensions/` on your computer is not copied into the image (`.dockerignore`): the image always follows the list, so local changes to a plugin are not in it. If a build cannot reach GitHub, point it at a mirror that holds `<owner>/<repository>.git`:
 
 ```bash
 docker build --build-arg MAILFLARE_PLUGIN_REPOSITORY_BASE=https://git.example.com .

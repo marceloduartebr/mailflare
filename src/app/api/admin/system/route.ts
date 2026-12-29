@@ -1,3 +1,4 @@
+import { recordAccessDenied } from "@/lib/activity/record";
 import { requireSessionUser } from "@/lib/api/auth";
 import { isPrimaryAdmin } from "@/lib/auth/admin";
 import { hasValidSessionMutationOrigin } from "@/lib/auth/origin";
@@ -8,7 +9,10 @@ async function authorize(request: Request) {
 	const env = getEnv();
 	const auth = await requireSessionUser(env, request);
 	if (auth.error) return { env, error: auth.error } as const;
-	if (!isPrimaryAdmin(auth.user)) return { env, error: Response.json({ error: "Only the primary administrator can see the system page" }, { status: 403 }) } as const;
+	if (!isPrimaryAdmin(auth.user)) {
+		await recordAccessDenied(env, auth.user.id, "system", request);
+		return { env, error: Response.json({ error: "Only the primary administrator can see the system page" }, { status: 403 }) } as const;
+	}
 	return { env, error: null } as const;
 }
 

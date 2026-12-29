@@ -12,9 +12,9 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Switch, Table, TableAction } from "@/design-system";
+import { Switch, Table, TableAction, EmptyState, Panel } from "@/design-system";
 import { SectionRowSkeleton } from "@/components/page-skeletons";
-import { formatUserDate } from "@/lib/time/utils";
+import { formatTableDate } from "@/lib/time/utils";
 import { McpAgentInstructions } from "@/components/settings/mcp-agent-instructions";
 import type { ApiKeyScope } from "@/lib/api/scopes";
 import { ClientRequestError } from "@/lib/http/client-error";
@@ -171,7 +171,7 @@ export function ApiKeysSettings() {
 		{error && <p role="alert" className="text-sm text-red-600">{error}</p>}
 		<section className="space-y-3">
 			{loading && <SectionRowSkeleton />}
-			{!loading && keys.length === 0 && <p className="text-sm text-fg-muted">{t("apiKeys.none")}</p>}
+			{!loading && keys.length === 0 && <Panel><EmptyState className="text-sm">{t("apiKeys.none")}</EmptyState></Panel>}
 			{keys.length > 0 && <Table className={settingsTableClass}>
 				<thead><tr><th>{t("common.name")}</th><th>{t("appPasswords.colAccess")}</th><th>{t("common.activity")}</th><th><span className="sr-only">{t("common.actions")}</span></th></tr></thead>
 				<tbody>
@@ -198,8 +198,8 @@ export function ApiKeysSettings() {
 							</span>}
 						</td>
 						<td className="whitespace-nowrap text-fg-muted">
-							<span className="block">{t("apiKeys.createdOn", { date: formatUserDate(key.createdAt, { dateStyle: "short" }) })}</span>
-							<span className="block">{key.lastUsedAt ? t("apiKeys.lastUsed", { date: formatUserDate(key.lastUsedAt, { dateStyle: "short" }) }) : t("apiKeys.neverUsed")}</span>
+							<span className="block">{t("apiKeys.createdOn", { date: formatTableDate(key.createdAt) })}</span>
+							<span className="block">{key.lastUsedAt ? t("apiKeys.lastUsed", { date: formatTableDate(key.lastUsedAt) }) : t("apiKeys.neverUsed")}</span>
 						</td>
 						<td className="text-right">
 							<TableAction label={t("common.revoke")} name={key.name} disabled={revokingId === key.id} onClick={() => void revoke(key)}><Trash2 className="h-4 w-4" /></TableAction>

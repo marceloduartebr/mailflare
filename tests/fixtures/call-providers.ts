@@ -1,5 +1,5 @@
 // Stands in for src/plugins/generated-video.ts in tests: the real Jitsi provider and one that can be made to fail.
-import jitsi from "../../packages/plugin-calls-jitsi/src/video";
+import jitsi from "../../extensions/plugin-calls-jitsi/src/video";
 import type { VideoProvider } from "@mailflare/plugin-sdk/video";
 
 export const control = { fail: false, created: 0, cancelled: [] as string[] };

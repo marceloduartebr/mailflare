@@ -6,7 +6,7 @@ import { catalog } from "@/lib/plugins/sync";
 import { isAppOn } from "./availability-utils";
 
 /*
- * System side of the registers an app can add to (packages/plugin-sdk "PluginRegisters"). The system decides when
+ * System side of the registers an app can add to (extensions/plugin-sdk "PluginRegisters"). The system decides when
  * something happens (a user is deleted, a timer fires); the apps built in say what they do about it. Nothing here is
  * called for an app that is off, so a switched-off Calendar sends no reminders and keeps no phone sync.
  */

@@ -1,8 +1,8 @@
 # Repository agent instructions
 
-## Protect the Mailflare config template
+## Protect the Mailflare config file
 
-`mailflare.config.json` is a committed template. Treat it as read-only in every agent task, including plugin installs, version bumps, and release work.
+`mailflare.config.json` is an installation's own config, not in Git here (the default is `DEFAULT_CONFIG` in `scripts/resolve-plugins-utils.mjs`; a file, when present, replaces it). Treat it as read-only in every agent task, including plugin installs, version bumps, and release work.
 
 - Preserve the user's local copy and any existing edits. Never edit, regenerate, reset, or overwrite the file, and leave its Git index flags alone.
 - Keep local config changes out of commits, patches, and pull requests. When staging, name the intended files explicitly and exclude `mailflare.config.json`.

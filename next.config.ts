@@ -7,6 +7,24 @@ import { getGuestCallHeaders, getSecurityHeaders, GUEST_CALL_PREFIX } from "./sr
 const runtime = process.env.MAILFLARE_RUNTIME || (process.env.VERCEL ? "vercel" : undefined);
 const isVercel = runtime === "vercel";
 
+/** Where the browser reaches the S3 bucket; the same addresses as getS3Config in src/lib/storage/b2-config.ts. */
+function s3Origin(env: NodeJS.ProcessEnv): string | null {
+	const setting = (name: string) => env[`COWORKINC_S3_${name}`]?.trim() || env[`MAILFLARE_S3_${name}`]?.trim() || env[`S3_${name}`]?.trim();
+	const provider = setting("PROVIDER")?.toLowerCase() || "aws";
+	const bucket = setting("BUCKET");
+	if (!bucket) return null;
+	if (provider === "custom") {
+		const endpoint = setting("ENDPOINT");
+		if (!endpoint) return null;
+		try { return new URL(endpoint.includes("://") ? endpoint : `https://${endpoint}`).origin; }
+		catch { return null; }
+	}
+	const region = setting("REGION") || (provider === "aws" ? (env.AWS_REGION || env.AWS_DEFAULT_REGION)?.trim() : "");
+	if (!region) return null;
+	const host = { aws: `s3.${region}.amazonaws.com`, backblaze: `s3.${region}.backblazeb2.com`, wasabi: `s3.${region}.wasabisys.com`, digitalocean: `${region}.digitaloceanspaces.com` }[provider];
+	return host ? `https://${bucket}.${host}` : null;
+}
+
 /**
  * On Vercel the browser PUTs large uploads straight to storage, which the content security policy must allow:
  * the configured S3 or Backblaze bucket, and the Vercel Blob API. Read at build time, like the variables
@@ -14,8 +32,8 @@ const isVercel = runtime === "vercel";
  */
 function uploadSources(env = process.env): string[] {
 	const sources = ["https://vercel.com/api/blob/"];
-	const region = env.S3_REGION || env.AWS_REGION || env.AWS_DEFAULT_REGION;
-	if (env.S3_BUCKET && region) sources.push(`https://${env.S3_BUCKET.trim()}.s3.${region.trim()}.amazonaws.com`);
+	const s3 = s3Origin(env);
+	if (s3) sources.push(s3);
 	const endpoint = env.B2_ENDPOINT?.trim().replace(/^https?:\/\//i, "").replace(/\/+$/, "").toLowerCase();
 	if (env.B2_BUCKET && endpoint) sources.push(`https://${env.B2_BUCKET.trim()}.${endpoint}`);
 	return sources;

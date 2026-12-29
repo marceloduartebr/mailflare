@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Writes `0000_baseline.sql` for apps with tables inherited from the core migrations, once per
- * dialect, into `packages/<app>/migrations/{sqlite,pg,mysql}/`.
+ * dialect, into `extensions/<app>/migrations/{sqlite,pg,mysql}/`.
  *
  * - SQLite: a fresh in-memory database after every core migration; the final DDL of the owned tables, their indexes
  *   and triggers (and rows an owned table starts with) is read from `sqlite_master`.
