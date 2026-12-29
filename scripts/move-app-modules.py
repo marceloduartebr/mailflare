@@ -5,7 +5,7 @@ import json,os,re,sys,subprocess
 own=json.load(open(sys.argv[1]))
 root='.'
 HOST='@mailflare/plugin-sdk/host/'
-def dest(f): return f"packages/plugin-app-{own[f]}/src/system/{f[4:]}"
+def dest(f): return f"extensions/plugin-app-{own[f]}/src/system/{f[4:]}"
 moved={f:dest(f) for f in own}
 S=set()
 for dp,dn,fn in os.walk('src'):
@@ -36,11 +36,11 @@ def rewrite(text,old_file,new_file):
         t=src_of(spec,old_file)
         if not t: return m.group(0)
         if t in moved:
-            if moved[t].split('/')[1]==new_file.split('/')[1] if new_file.startswith('packages/') else False:
+            if moved[t].split('/')[1]==new_file.split('/')[1] if new_file.startswith('extensions/') else False:
                 return f"{lead}{q}{rel(new_file,moved[t])}{q}"
             return m.group(0)
         # target stays in core
-        if new_file.startswith('packages/'):
+        if new_file.startswith('extensions/'):
             return f"{lead}{q}{host_spec(t)}{q}"
         return m.group(0)
     return IMP.sub(sub,text)
@@ -52,7 +52,7 @@ for old,new in moved.items():
     open(new,'w').write(out)
     subprocess.check_call(['git','rm','-q','-f',old])
 # 2. rewrite importers in app packages (host specifiers pointing at moved modules, and sibling relatives unchanged)
-for dp,dn,fn in os.walk('packages'):
+for dp,dn,fn in os.walk('extensions'):
     dn[:]=[d for d in dn if d not in('node_modules','host')]
     for f in fn:
         if not f.endswith(('.ts','.tsx')): continue

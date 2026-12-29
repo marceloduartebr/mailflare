@@ -14,7 +14,7 @@ The library is `extensions.json` in `coworkinc/extensions`. Admin → System →
 
 ## Choose the release
 
-1. **Find the plugin.** Use the current folder if its `package.json` has a `mailflare` block, else `packages/plugin-*` in the Mailflare folder. If several, ask which.
+1. **Find the plugin.** Use the current folder if its `package.json` has a `mailflare` block, else `extensions/plugin-*` in the Mailflare folder. If several, ask which.
 2. **Check the library.** Read `extensions.json` from `coworkinc/extensions` (`gh api repos/coworkinc/extensions/contents/extensions.json --jq .content | base64 -d`). If another repository already uses the same id, stop and say which repository uses it.
 3. **Select the workflow.**
    - **Publish an existing extension.** Follow [A new version](../create/references/publish.md#a-new-version) to choose the next SemVer version and publish its GitHub release. Continue with the library pull request below. If the release was already published for this same update, use it and finish the pull request.

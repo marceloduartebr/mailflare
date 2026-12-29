@@ -24,13 +24,15 @@ export {
 	DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuSub, DropdownMenuSubTrigger, DropdownMenuSubContent,
 } from "./patterns/dropdown-menu";
 export { Alert, InfoRow, EmptyState, Spinner, ProgressBar } from "./patterns/feedback";
-export { Field, SettingRow } from "./patterns/field";
+export { Field, SettingRow, SwitchRow } from "./patterns/field";
 export { EditableRow } from "./patterns/editable-row";
 export { StickyPageTitle } from "./patterns/sticky-page-title";
 export { PageHeader, SectionHeading, PanelSection, Section, SectionGroup } from "./patterns/heading";
 export { IconButton } from "./patterns/icon-button";
 export { Panel } from "./patterns/panel";
-export { Table, TableAction } from "./patterns/table";
+export { Table, TableAction, TableDate } from "./patterns/table";
+export { ColumnTable } from "./patterns/column-table";
+export { StickyActions } from "./patterns/sticky-actions";
 export { ChoicePicker, Preview } from "./patterns/choice-picker";
 export { InfoHint } from "./patterns/info-hint";
 export { Toolbar, ToolbarButton, ToolbarDivider, ToolbarOverflow } from "./patterns/toolbar";

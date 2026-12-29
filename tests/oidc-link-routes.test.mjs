@@ -20,7 +20,7 @@ const mocks = {
 	"@/lib/api/auth":
 		"import {getCurrentUser} from '@/lib/auth/cookies';export async function requireSessionUser(env,request){const user=await getCurrentUser(env,request);return user?{user,error:null}:{user:null,error:Response.json({error:'Unauthorized'},{status:401})}}",
 	"@/lib/auth/webauthn/config": "export function getPublicOrigin(env){return env.APP_URL}",
-	"@/lib/auth/activity": "export async function recordAuthActivity(env,input){globalThis.oidcRoute.audit.push(input.action+':'+input.userId)}",
+	"@/lib/auth/activity": "export function getAuthActivityMetadata(){return {}} export async function recordAuthActivity(env,input){globalThis.oidcRoute.audit.push(input.action+':'+input.userId)}",
 	"@/lib/auth/login-response":
 		"export async function completeLogin(env,request,userId,options){globalThis.oidcRoute.logins.push({userId,options});return Response.json({ok:true,token:'tok-'+userId,redirect:'/inbox',...options.body})}",
 };
@@ -39,7 +39,7 @@ const fixtures = {
 			"export const NextResponse={json:(data,init)=>{const r=Response.json(data,init);r.cookies={set(name,value,options){globalThis.oidcCookieSets.push({name,value,options})}};return r}};",
 		"next/headers": "export async function cookies(){return {get(){return undefined}}}",
 		"@/lib/auth/session": "export const SESSION_COOKIE='ep_session';export async function createSession(){return 'tok-session'}",
-		"@/lib/auth/activity": "export async function recordAuthActivity(){}",
+		"@/lib/auth/activity": "export function getAuthActivityMetadata(){return {}} export async function recordAuthActivity(){}",
 		"@/lib/auth/accounts": "export const ACCOUNTS_COOKIE='ep_accounts';export async function rememberLogin(){}",
 	}),
 };

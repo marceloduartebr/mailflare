@@ -7,6 +7,7 @@ import type { McpPrincipal } from "@/lib/mcp/types";
 import { activePlugins } from "@/lib/apps/registers";
 import { ToolFailure } from "./errors";
 import type { ToolRunContext } from "./types";
+import { recordToolActivity, recordToolCall } from "@/lib/activity/ai";
 
 /*
  * Tools belong to the plugins that offer them (`registers.tools`). This is the one place that turns them into what the
@@ -27,7 +28,11 @@ export async function assistantPluginTools(env: CloudflareEnv, context: ToolRunC
 	const out: ToolSet = {};
 	for (const tool of await activeTools(env, context.user)) {
 		if (tool.assistant === false) continue;
-		out[tool.name] = { description: tool.description, inputSchema: tool.inputSchema as z.ZodType, execute: async (input: unknown) => run(tool)(context, input) } as ToolSet[string];
+		out[tool.name] = { description: tool.description, inputSchema: tool.inputSchema as z.ZodType, execute: async (input: unknown) => {
+			const result = await run(tool)(context, input);
+			await recordToolActivity(env, context.user.id, "chat", tool.name, input, result);
+			return result;
+		} } as ToolSet[string];
 	}
 	return out;
 }
@@ -67,6 +72,8 @@ export async function registerPluginMcpTools(server: McpServer, env: CloudflareE
 			};
 			try {
 				const result = await run(tool)(context, args);
+				await recordToolCall(env, principal.user.id, "mcp", name);
+				await recordToolActivity(env, principal.user.id, "mcp", name, args, result);
 				return output(mcp.untrusted ? untrusted(result) : result);
 			} catch (error) {
 				if (error instanceof ToolFailure) return output({ error: error.message, ...error.data }, true);

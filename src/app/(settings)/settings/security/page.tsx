@@ -20,7 +20,7 @@ export default function SecuritySettingsPage() {
 	const showPassword = !passkeyOnly || addingPassword;
 	// A passkey sign-in is already two factors, so a passkey-only account has no second step to set, unless an authenticator app is still on.
 	const showTwoStep = status === null || status.passwordSet || status.totpEnabled;
-	return <SettingsPage sections crumbs={[{ label: t("settings.nav.credentials") }, { label: t("settings.nav.password") }]}>
+	return <SettingsPage sections crumbs={[{ label: t("settings.nav.password") }]}>
 		<SettingsSection id="sign-in" title={t("signIn.passwordTitle")}>
 			{showPassword ? <PasswordSettings /> : (
 				<div className="flex items-center justify-between gap-4">

@@ -9,6 +9,7 @@ import { upsertContactsFromAddresses } from "@/lib/contacts/service";
 import { getAuthorizedSenderAddress } from "@/lib/email/sender";
 import { getEmailAddress, getEmailAddressList, joinEmailAddressList, splitEmailAddressList } from "@/lib/email/address";
 import { formatMessageIdHeader, normalizeMessageId, parseMessageIdList } from "@/lib/email/threading";
+import { recordActivity } from "@/lib/activity/record";
 import { createAuditLog } from "@/lib/mailboxes/audit";
 import { hydrateOutboundAttachmentContents, loadMessageAttachmentRefs, storeMessageAttachments, validateAttachments } from "@/lib/email/attachments";
 import type { AttachmentContent } from "@/lib/email/attachment-types";
@@ -24,7 +25,8 @@ import { setFollowUp } from "@/lib/follow-ups/service";
 import { getComposePreferences } from "@/lib/compose/preferences";
 import { getMailboxDomainAddresses } from "@/lib/mailboxes/domain-addresses";
 import { findVerifiedSendAs, resolveSendAsRoute } from "@/lib/send-as/service";
-import { assertNoSuppressedRecipients, dropSuppressedRecipients } from "@/lib/deliverability/suppression";
+import { assertNoSuppressedRecipients, domainIdForAddress, dropSuppressedRecipients } from "@/lib/deliverability/suppression";
+import { countDelivery } from "@/lib/deliverability/delivery-stats";
 import { createOutboundFailure } from "@/lib/email/outbound-failure";
 import { rollbackUnqueuedOutbound } from "@/lib/email/outbound-rollback";
 
@@ -323,6 +325,10 @@ export async function deliverEmail(env: CloudflareEnv, delivery: PreparedDeliver
 		providerStarted = true;
 		const response = customSender ? await customSender(outgoing) : await sendThroughProvider(env, provider, outgoing, jobId);
 		accepted = true;
+		// Counted per recipient, like bounces and complaints, so their shares are comparable.
+		await domainIdForAddress(env, getEmailAddress(from))
+			.then((domainId) => domainId ? countDelivery(env, domainId, { sent: to.length + cc.length + bcc.length }) : undefined)
+			.catch((error) => console.error("Delivery count skipped", error));
 
 		// A fresh message starts its own conversation; Cloudflare's Message-ID is what
 		// any reply will name in In-Reply-To, so key the thread by it.
@@ -381,6 +387,7 @@ export async function deliverEmail(env: CloudflareEnv, delivery: PreparedDeliver
 			db.update(messages).set({ status: "failed" }).where(eq(messages.id, messageId)),
 		]);
 		await dispatchWebhooks(env, input.userId, "message.failed", { messageId, error: failure.detail });
+		await recordActivity(env, { type: "email.delivery_failed", actorUserId: input.userId, mailboxId, metadata: { kind: failure.kind } });
 		throw err;
 	}
 }

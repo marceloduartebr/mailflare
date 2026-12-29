@@ -27,6 +27,7 @@ import { normalizeHostname } from "@/lib/domains/utils";
 import { hasCloudflareCredentials } from "@/lib/runtime";
 import { createAuditLog } from "@/lib/mailboxes/audit";
 import { assertDomainRemovable, assertMxChangeAllowed, ForceDeleteConfirmError, forceCleanupMtaSts, type ForceCleanup, republishMtaStsAfterMxChange } from "@/lib/deliverability/mta-sts-guard";
+import { recordActivity } from "@/lib/activity/record";
 
 export type DomainDnsView = {
 	routing: { records: CfDnsRecord[]; missing: CfDnsRecord[]; status?: string };
@@ -166,6 +167,7 @@ export async function addDomainForUser(
 			sendingEnabled: provisioned.sendingEnabled,
 		};
 	}
+	if (insertedDomainId) await recordActivity(env, { type: "domain.added", actorUserId: userId, metadata: { hostname: domain.hostname } });
 	return { domain, dns, changes: provisioned.changes };
 }
 

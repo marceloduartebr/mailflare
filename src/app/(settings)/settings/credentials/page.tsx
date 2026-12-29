@@ -15,7 +15,7 @@ const SECTIONS: { id: string; Section: () => React.ReactNode }[] = [
 	{ id: "devices", Section: DevicesPage },
 ];
 
-/** Password, API keys, app passwords, MCP credentials and devices: the left menu picks which one shows (Password first). */
+/** Password, API keys, app passwords, MCP credentials and devices: the left menu picks which one shows (Password first, the address it has always had). */
 export default function CredentialsSettingsPage() {
 	const sub = useSettingsModal()?.sub;
 	const { id, Section } = SECTIONS.find((section) => section.id === sub) ?? SECTIONS[0];

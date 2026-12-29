@@ -745,6 +745,15 @@
         "CREATE UNIQUE INDEX \"user_identities_subject_idx\" ON \"user_identities\" USING btree (\"issuer\",\"subject\");",
         "CREATE UNIQUE INDEX \"user_identities_user_issuer_idx\" ON \"user_identities\" USING btree (\"user_id\",\"issuer\");"
       ]
+    },
+    {
+      "name": "0049_delivery_daily_stats.sql",
+      "statements": [
+        "CREATE TABLE \"delivery_daily_stats\" (\n\t\"id\" text PRIMARY KEY NOT NULL,\n\t\"domain_id\" text NOT NULL,\n\t\"day\" text NOT NULL,\n\t\"sent\" bigint DEFAULT 0 NOT NULL,\n\t\"bounced\" bigint DEFAULT 0 NOT NULL,\n\t\"complained\" bigint DEFAULT 0 NOT NULL\n);",
+        "ALTER TABLE \"delivery_daily_stats\" ADD CONSTRAINT \"delivery_daily_stats_domain_id_domains_id_fk\" FOREIGN KEY (\"domain_id\") REFERENCES \"public\".\"domains\"(\"id\") ON DELETE cascade ON UPDATE no action;",
+        "CREATE INDEX \"delivery_daily_stats_domain_day_idx\" ON \"delivery_daily_stats\" USING btree (\"domain_id\",\"day\");",
+        "CREATE INDEX \"delivery_daily_stats_day_idx\" ON \"delivery_daily_stats\" USING btree (\"day\");"
+      ]
     }
   ]
 }

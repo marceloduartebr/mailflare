@@ -11,16 +11,15 @@ Mailflare is a self-hosted alternative to Google Workspace, deploy to Cloudflare
 
 **Don't want to manage a deployment?** Try [Cowork.inc](https://cowork.inc?ref=github), official managed Mailflare platform with high-deliverability email.
 
+<img src="screenshots/cover.png" alt="Mail">
+
 <table>
   <tr>
-    <td align="center"><img src="screenshots/1.png" alt="Inbox" width="320"><br>Inbox</td>
-    <td align="center"><img src="screenshots/2.png" alt="Manage domains" width="320"><br>Domains</td>
-    <td align="center"><img src="screenshots/3.png" alt="Manage inboxes" width="320"><br>Mailboxes</td>
-  </tr>
-  <tr>
-    <td align="center"><img src="screenshots/4.png" alt="Calendar" width="320"><br>Calendar</td>
-    <td align="center"><img src="screenshots/5.png" alt="Booking" width="320"><br>Booking</td>
-    <td align="center"><img src="screenshots/6.png" alt="Drive" width="320"><br>Drive</td>
+    <td align="center" valign="top"><img src="screenshots/inbox.png" alt="Inbox" width="320"><br>Inbox</td>
+    <td align="center" valign="top"><img src="screenshots/assistant.png" alt="Manage domains" width="320"><br>Assistant</td>
+    <td align="center" valign="top"><img src="screenshots/user-settings.png" alt="Calendar" width="320"><br>Settings</td>
+    <td align="center" valign="top"><img src="screenshots/admin.png" alt="Calendar" width="320"><br>Admin</td>
+    <td align="center" valign="top"><img src="screenshots/extensions.png" alt="Booking" width="320"><br>Extensions</td>
   </tr>
 </table>
 
@@ -41,6 +40,8 @@ npx skills add coworkinc/skills
 ## Features
 
 Mailflare has a built-in AI agent and MCP (Model Context Protocol) support to work with your AI Agents
+
+Admins get an activity log, with a switch for each type of activity.
 
 It is modular. The default apps are Email, Calendar, Contacts, Booking, Drive and Video calls. Add or remove apps, or ask your AI agent to build a new one with [skills](#skills).
 
@@ -70,14 +71,47 @@ Plugins add to Mailflare. Turn them on or off in Admin.
 | Type | Available |
 | --- | --- |
 | Send and receive mail | [Cloudflare Email](https://github.com/coworkinc/plugin-email-cloudflare), [Resend](https://github.com/coworkinc/plugin-email-resend), [Amazon SES](https://github.com/coworkinc/plugin-email-ses), [SMTP](https://github.com/coworkinc/plugin-email-smtp), [IMAP](https://github.com/coworkinc/plugin-email-imap) |
-| Email extras | [Read receipts](https://github.com/coworkinc/plugin-email-tracking), [conversation notes](https://github.com/coworkinc/plugin-email-notes), [unified inbox](https://github.com/coworkinc/plugin-email-unified-inbox) |
+| Email extras | [Spam filter](https://github.com/coworkinc/plugin-email-spamml) (default, learns from your mail), [Read receipts](https://github.com/coworkinc/plugin-email-tracking), [conversation notes](https://github.com/coworkinc/plugin-email-notes), [unified inbox](https://github.com/coworkinc/plugin-email-unified-inbox) |
 | Databases | [Cloudflare D1](https://github.com/coworkinc/plugin-db-d1) (default), [PostgreSQL](https://github.com/coworkinc/plugin-db-postgres) ([postgres.js](https://github.com/coworkinc/plugin-db-postgres-js)), [MySQL](https://github.com/coworkinc/plugin-db-mysql), [Neon](https://github.com/coworkinc/plugin-db-neon), [PlanetScale](https://github.com/coworkinc/plugin-db-planetscale), [Turso / libSQL](https://github.com/coworkinc/plugin-db-libsql), [PGlite](https://github.com/coworkinc/plugin-db-pglite). Works with Supabase, TiDB and more ([databases](docs/databases.md)). |
-| File storage | [Cloudflare R2](https://github.com/coworkinc/plugin-storage-r2) (default), [Backblaze B2](docs/deployment.md#object-storage-r2-backblaze-b2-or-aws-s3), [AWS S3](docs/deployment.md#object-storage-r2-backblaze-b2-or-aws-s3) |
+| File storage | [Cloudflare R2](https://github.com/coworkinc/plugin-storage-r2) (default), [Backblaze B2](docs/deployment.md#object-storage-r2-backblaze-b2-or-aws-s3), [AWS S3 and S3-compatible services](#file-storage) |
 | Video calls | [Cloudflare Realtime](https://github.com/coworkinc/plugin-calls-cloudflare), [Jitsi Meet](https://github.com/coworkinc/plugin-calls-jitsi) |
 
 </details>
 
 Mailflare supports 34 languages: English, Português (Brasil), Português (Portugal), Español, Français, Deutsch, Italiano, Nederlands, Polski, Українська, Русский, Türkçe, 中文（简体）, 日本語, 한국어, Bahasa Indonesia, Bahasa Melayu, Tiếng Việt, ไทย, हिन्दी, বাংলা, मराठी, తెలుగు, தமிழ், ગુજરાતી, ಕನ್ನಡ, മലയാളം, ਪੰਜਾਬੀ, සිංහල, Kiswahili, Hausa, plus العربية, اردو and فارسی (right-to-left).
+
+## File storage
+
+Mail and files are stored in Cloudflare R2 by default. You can use AWS S3 or an S3-compatible service instead, through the [S3 storage plugin](https://github.com/coworkinc/plugin-storage-s3), which is always included:
+
+<table>
+  <tr>
+    <td align="center" width="120"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/storage/aws-dark.svg"><img src="screenshots/storage/aws.svg" alt="AWS S3" width="48" height="48"></picture><br>AWS S3</td>
+    <td align="center" width="120"><img src="screenshots/storage/backblaze.svg" alt="Backblaze B2" width="48" height="48"><br>Backblaze B2</td>
+    <td align="center" width="120"><img src="screenshots/storage/wasabi.svg" alt="Wasabi" width="48" height="48"><br>Wasabi</td>
+    <td align="center" width="120"><img src="screenshots/storage/digitalocean.svg" alt="DigitalOcean Spaces" width="48" height="48"><br>DigitalOcean Spaces</td>
+    <td align="center" width="120"><img src="screenshots/storage/cloudflare.svg" alt="Cloudflare R2" width="48" height="48"><br>Cloudflare R2</td>
+    <td align="center" width="120"><img src="screenshots/storage/minio.svg" alt="MinIO" width="48" height="48"><br>MinIO</td>
+  </tr>
+</table>
+
+| Service | `COWORKINC_S3_PROVIDER` | Also set |
+| --- | --- | --- |
+| AWS S3 | `aws` (default) | `COWORKINC_S3_REGION` |
+| Backblaze B2 | `backblaze` | `COWORKINC_S3_REGION` |
+| Wasabi | `wasabi` | `COWORKINC_S3_REGION` |
+| DigitalOcean Spaces | `digitalocean` | `COWORKINC_S3_REGION` |
+| Cloudflare R2 (over its S3 address), MinIO and others | `custom` | `COWORKINC_S3_ENDPOINT` |
+
+Every service also needs:
+
+```bash
+COWORKINC_S3_BUCKET=mailflare
+COWORKINC_S3_ACCESS_KEY_ID=your_key_id
+COWORKINC_S3_SECRET_ACCESS_KEY=your_secret_key
+```
+
+Changing storage does not move existing files; copy them first. Details: [storage guide](docs/deployment.md#object-storage-r2-backblaze-b2-or-aws-s3).
 
 ## Deployment
 
@@ -113,7 +147,7 @@ Details: [Cloudflare guide](docs/deploy-cloudflare.md). Problems: [troubleshooti
 | Need | Options |
 | --- | --- |
 | Database | A hosted one, such as Turso from the Vercel Marketplace |
-| Storage | Vercel Blob (**must be private**; check the [free limits](docs/deploy-vercel.md#storage)), AWS S3 or Backblaze B2 |
+| Storage | Vercel Blob (**must be private**; check the [free limits](docs/deploy-vercel.md#storage)), AWS S3 or an [S3-compatible service](#file-storage) |
 | Queues | Vercel Queues (beta) |
 | Receiving mail | [Email relay Worker](deploy/cloudflare-email-relay/README.md), Resend or Amazon SES |
 
@@ -152,7 +186,7 @@ Install Mailflare for me from https://github.com/coworkinc/mailflare.
 2. Ask me these, one at a time. Offer the default (first option) and let me choose:
    - Where to deploy: Cloudflare (default), Docker or Vercel.
    - Database: Cloudflare D1 (default), PostgreSQL, MySQL, Turso or SQLite.
-   - File storage: Cloudflare R2 (default), Backblaze B2 or AWS S3.
+   - File storage: Cloudflare R2 (default), AWS S3 or an S3-compatible service.
    - Receiving mail: Cloudflare Email (default), Resend or Amazon SES.
    - Sending mail: Resend (default), Amazon SES or Cloudflare Email.
    - Apps and plugins to keep. Default is all.

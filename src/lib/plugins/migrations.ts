@@ -12,7 +12,7 @@ import type { PluginMigrationStep } from "./migrations-types";
  * Plugins that ship their own tables have their own ledger, `plugin_migrations`, so removing a plugin from a
  * build never looks like an unknown core migration. Names read `plugin:<id>/<name>` where they are shown.
  *
- * Two sources feed it: the numbered SQL files of a plugin that owns tables (`packages/<plugin>/migrations/<dialect>`,
+ * Two sources feed it: the numbered SQL files of a plugin that owns tables (`extensions/<plugin>/migrations/<dialect>`,
  * bundled by the resolver into `generated-migrations.json`) and the `migrations` of a plugin definition.
  * A baseline can create new tables or recreate tables inherited from core. If its tables already exist, the
  * runner records the baseline in the ledger. After "Remove data", its DDL creates them again.

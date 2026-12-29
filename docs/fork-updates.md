@@ -74,7 +74,7 @@ It needs, besides the `MAILFLARE_UPDATE_TOKEN` Actions secret above:
 | Worker `mailflare` | `GITHUB_UPDATE_REPO` | Set in `wrangler.jsonc` |
 | Worker `mailflare` | `GITHUB_UPDATE_TOKEN` (secret) | Fine-grained token for this repository only: **Actions** and **Contents**, read and write |
 
-When an upstream update changes the same plugins, `merge-plugin-list.mjs` merges the list plugin by plugin: your removals stay, and of two versions the newer one is kept.
+Since 0.7.1 upstream no longer ships `mailflare.config.json`: this copy's file is the whole list, and upstream updates leave it alone. New plugin versions are installed from Admin → System. The list keeps `email-spamlite`, the rule-based spam filter Mailflare had before 0.7; upstream's new default is `email-spamml`.
 
 ## Installing a specific upstream version
 

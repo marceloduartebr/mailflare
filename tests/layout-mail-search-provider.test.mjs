@@ -18,7 +18,7 @@ const navComponents = componentDirs.flatMap((dir) => readdirSync(dir).filter((fi
 	.filter((source) => /import\s*\{[^}]*\bNavItem\b[^}]*\}\s*from\s*"(?:\.\/|[^"]*\/)components-nav"/.test(source))
 	.flatMap((source) => [...source.matchAll(/export function (\w+)/g)].map((match) => match[1]));
 
-// Route group layouts live in src/app, or in an app's package (packages/plugin-app-*/src/pages).
+// Route group layouts live in src/app, or in an app's package (extensions/plugin-app-*/src/pages).
 const groupRoots = [app, ...[...pluginDirectories(root)].filter(([id]) => id.startsWith("app-")).map(([, directory]) => join(directory, "src", "pages"))].filter((dir) => { try { readdirSync(dir); return true; } catch { return false; } });
 const layouts = groupRoots.flatMap((dir) => readdirSync(dir, { withFileTypes: true })
 	.filter((entry) => entry.isDirectory() && /^\(.+\)$/.test(entry.name))

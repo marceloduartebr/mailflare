@@ -1,7 +1,7 @@
 import { resolveDatabaseConfig } from "@/db/dialect";
 import { withDatabase } from "@/db/with-database";
-import { describeB2Problem, getB2Config, getS3Config } from "@/lib/storage/b2-config";
-import { requestedStorage } from "@/lib/storage/selection";
+import { findStorageConnector } from "@/lib/platform/registry";
+import { requestedStorage, S3_CONNECTOR } from "@/lib/storage/selection";
 import { mailerConfigFromEnv, openMailer } from "./mailer";
 import { openVercelAssets } from "./vercel-assets";
 import { readBlobCredentials, VercelBlobBucket } from "./vercel-blob";
@@ -50,20 +50,20 @@ export function vercelConfigProblems(input: Vars): string[] {
 	if (database && (!vars.DATABASE_URL?.trim() || LOCAL_DRIVERS.includes(database.driver) || database.url?.startsWith("file:"))) {
 		problems.push("DATABASE_URL must point at a hosted PostgreSQL, MySQL or libSQL (Turso) database, or connect Turso to the project (TURSO_DATABASE_URL, TURSO_AUTH_TOKEN)");
 	}
-	const storageVars = vars as Parameters<typeof getB2Config>[0];
+	const s3 = findStorageConnector(S3_CONNECTOR);
+	const bucketSet = !!s3?.configured?.(vars);
 	const named = requestedStorage(vars);
 	if (named) {
 		// A named storage is the only one used; it must be one Vercel can serve.
-		if (named === "vercel-blob" && !readBlobCredentials(vars)) problems.push("MAILFLARE_STORAGE=vercel-blob, but no Vercel Blob store is connected (BLOB_STORE_ID or BLOB_READ_WRITE_TOKEN)");
-		else if (named === "backblaze" && !getB2Config(storageVars)) problems.push(`MAILFLARE_STORAGE=backblaze, but Backblaze B2 is not set up. ${describeB2Problem({ ...storageVars, S3_BUCKET: undefined }) ?? "Set B2_KEY_ID, B2_APPLICATION_KEY, B2_BUCKET and B2_ENDPOINT."}`);
-		else if (named === "s3" && !getS3Config(storageVars)) problems.push("MAILFLARE_STORAGE=s3, but AWS S3 is not set up. Set S3_BUCKET, S3_REGION and credentials");
-		else if (named === "r2" || named === "files") problems.push(`MAILFLARE_STORAGE=${named} is not available on Vercel`);
-	} else if (!getB2Config(storageVars) && !getS3Config(storageVars)) {
+		if (named === "vercel-blob" && !readBlobCredentials(vars)) problems.push("COWORKINC_STORAGE=vercel-blob, but no Vercel Blob store is connected (BLOB_STORE_ID or BLOB_READ_WRITE_TOKEN)");
+		else if ((named === "backblaze" || named === "s3") && !bucketSet) problems.push(`COWORKINC_STORAGE=${named}, but ${named === "s3" ? "S3" : "Backblaze B2"} is not set up. ${s3?.problem?.(vars) ?? 'The "storage-s3" plugin is not in this build.'}`);
+		else if (named === "r2" || named === "files") problems.push(`COWORKINC_STORAGE=${named} is not available on Vercel`);
+	} else if (!bucketSet) {
 		// A half-set S3 or Backblaze bucket must not silently fall through to Blob.
-		const partial = describeB2Problem(storageVars);
+		const partial = s3?.problem?.(vars);
 		if (partial) problems.push(partial);
 		else if (!readBlobCredentials(vars)) {
-			problems.push("Object storage is required: connect a private Vercel Blob store (BLOB_STORE_ID or BLOB_READ_WRITE_TOKEN), or set S3_BUCKET, S3_REGION and credentials, or B2_KEY_ID, B2_APPLICATION_KEY, B2_BUCKET and B2_ENDPOINT");
+			problems.push("Object storage is required: connect a private Vercel Blob store (BLOB_STORE_ID or BLOB_READ_WRITE_TOKEN), or set COWORKINC_S3_BUCKET, COWORKINC_S3_REGION and credentials, or B2_KEY_ID, B2_APPLICATION_KEY, B2_BUCKET and B2_ENDPOINT");
 		}
 	}
 	if (!readQStashConfig(vars) && QSTASH_VARS.some((name) => vars[name]?.trim())) {
@@ -92,11 +92,10 @@ export function createVercelEnv(input: Vars = process.env): CloudflareEnv {
 	const store: RateLimitStore = { db: () => withDatabase(databaseEnv).DB, dialect: resolveDatabaseConfig(databaseVars).dialect };
 	const rateLimit = (name: string, limit: number, period: number) =>
 		upstash ? openUpstashRateLimiter(upstash, name, limit, period) : openDatabaseRateLimiter(store, name, limit, period);
-	// The Blob store serves `BUCKET` when `MAILFLARE_STORAGE=vercel-blob`, or when nothing is named and no S3 or
+	// The Blob store serves `BUCKET` when `COWORKINC_STORAGE=vercel-blob`, or when nothing is named and no S3 or
 	// Backblaze bucket is set (`withStorage` serves those). Another named storage (or a plugin) leaves `BUCKET` to it.
 	const named = requestedStorage(vars);
-	const storageVars = vars as Parameters<typeof getB2Config>[0];
-	const useBlob = named ? named === "vercel-blob" : !getB2Config(storageVars) && !getS3Config(storageVars);
+	const useBlob = named ? named === "vercel-blob" : !findStorageConnector(S3_CONNECTOR)?.configured?.(vars);
 	const blobCredentials = useBlob ? readBlobCredentials(vars) : null;
 	const blob = blobCredentials ? new VercelBlobBucket(blobCredentials) : undefined;
 	const queue = (name: QueueName) => (qstash ? openQStashQueue(name, qstash, appUrl) : openVercelQueue(name));

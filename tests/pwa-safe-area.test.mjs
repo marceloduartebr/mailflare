@@ -39,9 +39,9 @@ test("the safe-area utility pads all four sides from env(safe-area-inset-*)", ()
 test("layout-less pages, auth shell, skeletons and the mobile drawer clear the safe areas", () => {
 	const files = [
 		["src/app/page.tsx", /safe-area min-h-dvh/, /safe-area min-h-dvh/],
-		["packages/plugin-app-drive/src/pages/d/[token]/page.tsx", /safe-area-inset-top/, /safe-area-inset-bottom/],
-		["packages/plugin-app-booking/src/pages/book/[userId]/page.tsx", /safe-area-inset-top/, /safe-area-inset-bottom/],
-		["packages/plugin-app-booking/src/pages/book/[userId]/[eventId]/page.tsx", /safe-area-inset-top/, /safe-area-inset-bottom/],
+		["extensions/plugin-app-drive/src/pages/d/[token]/page.tsx", /safe-area-inset-top/, /safe-area-inset-bottom/],
+		["extensions/plugin-app-booking/src/pages/book/[userId]/page.tsx", /safe-area-inset-top/, /safe-area-inset-bottom/],
+		["extensions/plugin-app-booking/src/pages/book/[userId]/[eventId]/page.tsx", /safe-area-inset-top/, /safe-area-inset-bottom/],
 		["src/components/auth/auth-shell.tsx", /pt-\[env\(safe-area-inset-top\)\]/, /pl-\[env\(safe-area-inset-left\)\]/],
 		["src/components/route-skeleton.tsx", /safe-area flex h-dvh/, /safe-area flex h-dvh/],
 		["src/components/sidebar-aside.tsx", /pb-\[env\(safe-area-inset-bottom\)\]/, /md:pb-0/],

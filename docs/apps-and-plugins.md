@@ -26,6 +26,10 @@ Removing an app takes it out of `mailflare.config.json`. An app with data asks w
 
 Lists every app and plugin with its version, whether it fits this Mailflare, whether an update exists, and the checks it runs (what is missing and how to fix it). A release of an app that wants an address another app or Mailflare already uses shows as "does not fit", with the address named.
 
+## Settings belong to apps
+
+Each app's admin and user settings are listed under its name, and only while it is on. Email has mailboxes, deliverability, routing, webhooks, spam filter, attachment limits and Send as; Drive its storage limit; Calendar and Contacts their sync switch. With an app release that does not yet register its settings, they stay where they were before (the switches under Admin → General).
+
 ## Email app and mail providers are different
 
 - A **mail provider** (Cloudflare, Resend, Amazon SES, SMTP) sends mail. Every build has at least one that can send.

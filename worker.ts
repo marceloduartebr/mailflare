@@ -3,8 +3,8 @@
 import { withDatabase } from "./src/db/with-database";
 import { withStorage } from "./src/lib/storage";
 import vinextHandler from "vinext/server/fetch-handler";
-import { processInboundMessage } from "./src/lib/email/inbound";
-import { handleIncomingMail } from "./src/lib/email/incoming-handler";
+import { processInboundMessage } from "./src/lib/email/incoming-service";
+import { handleIncomingMail } from "./src/lib/email/incoming-service";
 import { findMailConnector } from "./src/lib/mail-connectors/registry";
 import { processOutboundQueue, type OutboundQueueMessage } from "./src/lib/email/send";
 import {

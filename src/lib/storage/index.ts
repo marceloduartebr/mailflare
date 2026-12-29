@@ -1,6 +1,5 @@
 import { activeStorage } from "@/lib/storage/active";
 import { StorageSelectionError } from "@/lib/storage/selection";
-import { openB2Bucket } from "@/lib/storage/b2-bucket";
 import { findStorageConnector, MissingPlatformConnectorError, storagePlugins } from "@/lib/platform/registry";
 import { isOffWorkers } from "@/lib/runtime";
 
@@ -8,8 +7,8 @@ const wrapped = new WeakMap<object, CloudflareEnv>();
 const proxies = new WeakSet<object>();
 
 /**
- * Returns env with BUCKET served by the storage `activeStorage` picks: `MAILFLARE_STORAGE` when set, else Backblaze B2
- * (B2_*), AWS S3 (S3_*), a storage plugin whose variables are set, or the platform's own (R2 on Workers, files on
+ * Returns env with BUCKET served by the storage `activeStorage` picks: `COWORKINC_STORAGE` when set, else the S3-compatible
+ * plugin (B2_*, S3_*), another storage plugin whose variables are set, or the platform's own (R2 on Workers, files on
  * Node, Vercel Blob on Vercel). Every caller reads `env.BUCKET`, so this one place decides where objects live.
  * Proxied rather than spread because Worker bindings are not enumerable. Throws when the named storage cannot be used.
  */
@@ -18,7 +17,6 @@ export function withStorage(env: CloudflareEnv): CloudflareEnv {
 	const cached = wrapped.get(env);
 	if (cached) return cached;
 	const choice = activeStorage(env);
-	if (choice.source === "bucket") return serveWith(env, openB2Bucket(choice.config));
 	if (choice.source === "plugin") return withPluginStorage(env, choice.provider);
 	return withBindingStorage(env);
 }

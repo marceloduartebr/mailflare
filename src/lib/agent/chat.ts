@@ -16,6 +16,8 @@ import { docsTools } from "./docs-tool";
 import { pluginTools } from "./plugin-tools";
 import { accountTools } from "./account-tools";
 import { assistantPluginTools } from "@/lib/tools/registry";
+import { recordToolCall } from "@/lib/activity/ai";
+import { recordActivity } from "@/lib/activity/record";
 import { hideSecrets, parseMcpText } from "./mcp/parse-utils";
 import { MAX_RESULT_CHARS } from "./mcp/client";
 import { listUsableMcpServers } from "./mcp/service";
@@ -205,6 +207,7 @@ export async function createAgentChatStream(context: AgentToolContext, text: str
 						const recordId = newId("chat");
 						await db.insert(agentChatMessages).values({ id: recordId, conversationId: id, role: "tool", toolName: part.toolName, content: storedToolOutput(part.output) });
 						if ((part.output as { status?: unknown } | null)?.status === "pending_approval") proposed = true;
+						await recordToolCall(context.env, context.user.id, "chat", part.toolName);
 						emit({ type: "tool", id: part.toolCallId, name: part.toolName, state: "complete", result: part.output, recordId });
 					} else if (part.type === "tool-error") {
 						const message = agentProviderErrorMessage(part.error);
@@ -227,6 +230,7 @@ export async function createAgentChatStream(context: AgentToolContext, text: str
 				}
 				if (response.trim()) await db.insert(agentChatMessages).values({ id: newId("chat"), conversationId: id, role: "assistant", content: response });
 				await db.update(agentConversations).set({ updatedAt: new Date() }).where(eq(agentConversations.id, id));
+				await recordActivity(context.env, { type: "ai.agent_run", actorUserId: context.user.id, mailboxId: context.mailboxId, metadata: { kind: "chat" } });
 				emit({ type: "done" });
 			} catch (error) {
 				await saveReasoning();

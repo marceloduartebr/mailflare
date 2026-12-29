@@ -10,7 +10,7 @@ import { removeMailboxDomainRouting } from "@/lib/mailboxes/domain-addresses";
 
 /*
  * What each app does about an account event. The apps register these through `account.events`
- * (packages/plugin-app-*), the system only fires the event (src/lib/apps/registers.ts).
+ * (extensions/plugin-app-*), the system only fires the event (src/lib/apps/registers.ts).
  */
 
 const CHUNK = 50;

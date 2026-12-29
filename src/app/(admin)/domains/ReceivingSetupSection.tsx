@@ -73,7 +73,6 @@ export default function ReceivingSetupSection({ domain, platform, onChange, busy
 	return (
 		<ProviderSection<Option>
 			title={t("domains.receivingEmail")}
-			hint={selected ? t("domains.setupReceivingDescription") : t("domains.noReceiving")}
 			ok={!selected ? null : selected === "cloudflare" ? cloudflareOk : ready[selected]}
 			value={domain.receivingProvider}
 			options={[
@@ -94,10 +93,10 @@ export default function ReceivingSetupSection({ domain, platform, onChange, busy
 				disabled: removing !== null,
 				onClick: () => void cleanUp(option.id, option.title),
 			}))}
+			inline={selected === "cloudflare" ? cloudflareConfig : undefined}
 		>
-			{selected === "cloudflare" ? cloudflareConfig
-				: selected === "imap" ? <EnvProviderStatus key="imap" url={`/api/domains/${domain.id}/imap-check`} hint={t("domains.imapHint")} onStatus={(value) => setReady((current) => current.imap === value ? current : { ...current, imap: value })} />
-				: extra ? <ConnectorProviderPanel key={`${domain.id}:${extra.id}`} domainId={domain.id} provider={extra.id} direction="receiving" hint={extra.description ?? extra.name} onStatus={(value) => setReady((current) => current[extra.id] === value ? current : { ...current, [extra.id]: value })} />
+			{selected === "imap" ? <EnvProviderStatus key="imap" url={`/api/domains/${domain.id}/imap-check`} onStatus={(value) => setReady((current) => current.imap === value ? current : { ...current, imap: value })} />
+				: extra ? <ConnectorProviderPanel key={`${domain.id}:${extra.id}`} domainId={domain.id} provider={extra.id} direction="receiving" onStatus={(value) => setReady((current) => current[extra.id] === value ? current : { ...current, [extra.id]: value })} />
 				: selected === "resend" || selected === "ses" ? <ReceivingProviderConfig key={selected} domainId={domain.id} provider={selected} onReady={(value) => setReady((current) => current[selected] === value ? current : { ...current, [selected]: value })} />
 				: null}
 		</ProviderSection>

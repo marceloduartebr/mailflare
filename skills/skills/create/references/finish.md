@@ -19,7 +19,7 @@ import test from "node:test";
 import { bundle } from "../../../tests/helpers/plugin-bundle.mjs";
 
 const { plugin } = await bundle("email-example", `
-	export { default as plugin } from "./packages/plugin-email-example/src/index.ts";
+	export { default as plugin } from "./extensions/plugin-email-example/src/index.ts";
 `);
 
 test("is declared", () => {
@@ -38,7 +38,7 @@ test("a hook skips spam", async () => {
 });
 ```
 
-- `bundle(name, source)` compiles the TypeScript for the test. Real examples: `packages/plugin-calls-jitsi/tests/`, `packages/plugin-email-smtp/tests/`.
+- `bundle(name, source)` compiles the TypeScript for the test. Real examples: `extensions/plugin-calls-jitsi/tests/`, `extensions/plugin-email-smtp/tests/`.
 - Tests must not need a database or the network.
 - For a video provider, test `ensureRoom` with a fake `host.fetch`: the same `requestId` gives the same room, and a refused request throws.
 
@@ -59,7 +59,7 @@ npm run lint
 ```
 
 ```bash
-node --test packages/plugin-<id>/tests/*.test.mjs
+node --test extensions/plugin-<id>/tests/*.test.mjs
 ```
 
 - `db:bundle` applies the build rules. Your id must appear under "Plugins in this build". Report errors in files you did not touch; do not fix them.
@@ -92,7 +92,7 @@ For apps, put screenshots in rows of up to four images. When there are more than
 
 Under **Install**, give both paths in this order.
 
-1. **Install as the only app.** Show how to deploy a fresh Mailflare Core instance from source with a complete `mailflare.config.json` example. Pin the app and its required plugins, include the connectors the deployment needs (including a mail sender), and set `entry` to the app's id. Give the compatible Mailflare version, build and setup steps, and the URL to open. For Docker, clear `MAILFLARE_PLUGINS_PRESET` when building so the image follows the app's plugin list. See `packages/plugin-sheets/README.md` for an example.
+1. **Install as the only app.** Show how to deploy a fresh Mailflare Core instance from source with a complete `mailflare.config.json` example. Pin the app and its required plugins, include the connectors the deployment needs (including a mail sender), and set `entry` to the app's id. Give the compatible Mailflare version, build and setup steps, and the URL to open. For Docker, clear `MAILFLARE_PLUGINS_PRESET` when building so the image follows the app's plugin list. See `extensions/plugin-sheets/README.md` for an example.
 2. **Add to an existing Mailflare installation.** Show the exact versioned entry to add and how to rebuild or redeploy and open the app. Keep the existing apps and landing page. If the current list is empty or missing, tell the reader to list the plugins they already use before adding the new entry.
 
 ### Feature plugin template

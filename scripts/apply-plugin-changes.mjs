@@ -15,6 +15,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fetchPinnedPlugins } from "./fetch-plugins-utils.mjs";
 import { applyChanges, changedEntries, parseChanges } from "./plugin-changes-utils.mjs";
+import { DEFAULT_CONFIG_TEXT } from "./resolve-plugins-utils.mjs";
 
 const fail = (message) => {
 	console.error(`::error::${message.replace(/\r?\n/g, " ")}`);
@@ -30,7 +31,7 @@ try {
 	const current = present ? execFileSync("git", ["hash-object", file], { encoding: "utf8" }).trim() : "none";
 	if (current !== base) fail("mailflare.config.json changed after the admin opened it; open the plugin screen again and repeat the change");
 	const before = present ? readFileSync(file, "utf8") : null;
-	const beforePlugins = before ? (JSON.parse(before).plugins ?? {}) : {};
+	const beforePlugins = JSON.parse(before ?? DEFAULT_CONFIG_TEXT).plugins ?? {};
 	const { text, plugins } = applyChanges(before, changes);
 	const changed = changedEntries(beforePlugins, plugins);
 	// Every changed plugin must download, and be the plugin and version its name says.

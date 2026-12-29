@@ -18,6 +18,7 @@ import { isMailProvider } from "@/lib/mail-connectors/providers";
 import { setupDomainDnsRecord } from "@/lib/domains/dns-setup";
 import { MxConflictError } from "@/lib/domains/receiving-dns";
 import { mtaStsBlockedResponse } from "@/lib/deliverability/mta-sts-block-response";
+import { recordActivity } from "@/lib/activity/record";
 
 type Params = { params: Promise<{ id: string }> };
 
@@ -53,6 +54,7 @@ export async function PUT(request: Request, { params }: Params) {
 		.update(domains)
 		.set({ sendingProvider: provider, sendingRequested: provider === "cloudflare" ? true : domain.sendingRequested })
 		.where(eq(domains.id, domain.id));
+	if (provider !== domain.sendingProvider) await recordActivity(env, { type: "domain.provider_changed", actorUserId: user.id, metadata: { hostname: domain.hostname, kind: "sending", provider }, request });
 
 	let warning: string | undefined;
 	if (viaCloudflare && !isManualZone(domain.zoneId)) {

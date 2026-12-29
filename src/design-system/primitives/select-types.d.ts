@@ -21,6 +21,10 @@ export type SelectProps = Omit<
   chevronClassName?: string;
   /** Bold chevron stroke. */
   chevronBold?: boolean;
+  /** Solid chevron instead of a stroke. */
+  chevronFill?: boolean;
+  /** A white borderless control for page headers: dims on hover, tinted while open, shorter inside stuck `StickyActions`. */
+  variant?: "pill";
   /** Shown before the selected option's label in the closed field only; the open list is unchanged. */
   valuePrefix?: React.ReactNode;
   /** No box: the value reads as plain text, right-aligned, with a chevron. For a setting row whose label sits on the left. */

@@ -85,10 +85,7 @@ src/plugins/generated-video.ts
 /src/plugins/generated-migrations.json
 /public/app-icons/
 # Plugins, downloaded from their own repositories by scripts/fetch-plugins.mjs
-/packages/
-
-# The installation's own config: committed once as a starting point, then ignored so an update never replaces edits to it
-/mailflare.config.json
+/extensions/
 
 # Local working notes
 /archived/

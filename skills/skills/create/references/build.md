@@ -2,7 +2,7 @@
 
 Paths are relative to the Mailflare folder. The types in `src/plugins/sdk/` (`types.d.ts`, `ui-types.d.ts`) are the full contract.
 
-Good examples to read in `packages/`:
+Good examples to read in `extensions/`:
 
 - `plugin-email-unified-inbox`: a saved choice per person, a settings page, a route
 - `plugin-email-tracking`: a composer button, a mark on list rows, a reader panel
@@ -10,7 +10,7 @@ Good examples to read in `packages/`:
 ## Name and folder
 
 - Id: lowercase letters, digits, hyphens; starts with a letter; 2 to 41 characters; never changes. Example: `email-slack-alerts`.
-- Folder: `packages/plugin-<id>/`. Run **`git init` in it first**. A folder without `.git` can be replaced by the build.
+- Folder: `extensions/plugin-<id>/`. Run **`git init` in it first**. A folder without `.git` counts as a download, and the build can rename or replace it.
 - Add `LICENSE` and `.gitignore`. The README, tests and any screenshots come later, in [finish.md](finish.md).
 
 ## package.json
@@ -37,7 +37,7 @@ Good examples to read in `packages/`:
 	},
 	"dependencies": { "@mailflare/plugin-sdk": "*" },
 	"peerDependencies": { "react": "*" },
-	"license": "AGPL-3.0-only"
+	"license": "MIT"
 }
 ```
 
@@ -198,7 +198,7 @@ routes: [
 
 ## Tools for the chat assistant
 
-Add `registers: { tools: async () => [...] }` to `definePlugin`. Read `ToolEntry` in `src/plugins/sdk/types.d.ts` and `packages/plugin-app-contacts/src/tools/index.ts`.
+Add `registers: { tools: async () => [...] }` to `definePlugin`. Read `ToolEntry` in `src/plugins/sdk/types.d.ts` and `extensions/plugin-app-contacts/src/tools/index.ts`.
 
 - `inputSchema` is a `zod` object. `run` gets `{ env, user }` and the input. Limit every read to that user.
 - Write `description` as an instruction for the assistant.
@@ -234,14 +234,14 @@ In `package.json`:
 	},
 	"dependencies": { "@mailflare/plugin-sdk": "*" },
 	"peerDependencies": { "react": "*" },
-	"license": "AGPL-3.0-only"
+	"license": "MIT"
 }
 ```
 
 - `name` is what the menu and the tab title show. Put the icon at `icon.png` in the package (or give `app.icon`).
 - `href` is the address. The app owns it and everything below it. Pick a plain word of its own. The build refuses an address Mailflare already uses (`/login`, `/settings`, `/admin`, `/api`, …) or another app has taken, and says which.
 - `exports["./pages"]` and `["./routes"]` are only needed if it has screens or its own API. `src/index.ts` is as above, with `definePlugin`.
-- `isolated: true` means it may only import the plugin SDK. For Mailflare's parts (the sign-in check, the header, buttons) use `@mailflare/plugin-sdk/host/<path>`, as `packages/plugin-app-launcher` does. The list of what exists is `src/plugins/sdk/host-surface.json`.
+- `isolated: true` means it may only import the plugin SDK. For Mailflare's parts (the sign-in check, the header, buttons) use `@mailflare/plugin-sdk/host/<path>`, as `extensions/plugin-app-launcher` does. The list of what exists is `src/plugins/sdk/host-surface.json`.
 
 `src/pages.tsx` starts with `"use client"`. It maps an address to a screen. The key is the address without its first slash:
 
@@ -273,11 +273,11 @@ export default { "notes-api/items": items };
 
 `routes/items.ts` exports `GET`, `POST` … as normal handlers. Each one checks who is asking itself: `requireSessionUser(getEnv(), request)` (from `@mailflare/plugin-sdk/host/lib/api/auth` and `…/host/lib/cloudflare`) answers 401 when nobody is signed in. Limit every read to that account. A switched-off app answers 404 for you.
 
-Look at `packages/plugin-app-launcher` (a screen and a layout, no data) and `packages/plugin-app-drive` (screens and API). An app that keeps data in its own tables, or reacts to Mailflare events, needs more: read `docs/releasing-a-plugin.md` and `CLAUDE.md` ("Apps are plugins") first, and say what you could not test.
+Look at `extensions/plugin-app-launcher` (a screen and a layout, no data) and `extensions/plugin-app-drive` (screens and API). An app that keeps data in its own tables, or reacts to Mailflare events, needs more: read `docs/releasing-a-plugin.md` and `CLAUDE.md` ("Apps are plugins") first, and say what you could not test.
 
 ## Say what is missing
 
-When it needs settings, add `registers: { "setup.checks": [...] }`. Admin → System then shows what is missing and how to fix it. See `packages/plugin-email-smtp/src/index.ts`.
+When it needs settings, add `registers: { "setup.checks": [...] }`. Admin → System then shows what is missing and how to fix it. See `extensions/plugin-email-smtp/src/index.ts`.
 
 ## Safety
 
@@ -295,7 +295,7 @@ Plugins run inside Mailflare, next to private mail.
 In `mailflare.config.json`, under `plugins`:
 
 - the list has entries: add `"<id>": "0.1.0"`, the exact version from `package.json`, no owner in front
-- the list is empty or the file is missing: change nothing. Every plugin in `packages/` is built already
+- the list is empty or the file is missing: change nothing. Every plugin in `extensions/` is built already
 
 Everything in a build starts switched on. Admin → Plugins turns it off and on.
 

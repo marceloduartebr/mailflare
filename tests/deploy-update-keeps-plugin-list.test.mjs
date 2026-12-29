@@ -19,12 +19,13 @@ const script = workflow.slice(workflow.indexOf("run: |\n", stepStart) + "run: |\
 const env = { ...process.env, GIT_AUTHOR_NAME: "t", GIT_AUTHOR_EMAIL: "t@example.test", GIT_COMMITTER_NAME: "t", GIT_COMMITTER_EMAIL: "t@example.test" };
 const git = (cwd, ...args) => execFileSync("git", args, { cwd, env, encoding: "utf8" }).trim();
 
-function scenario({ withList }) {
+function scenario({ withList, dropped = false }) {
 	const base = mkdtempSync(join(scratch, "case-"));
 	const upstream = join(base, "upstream");
 	mkdirSync(upstream);
 	git(upstream, "init", "-q", "-b", "main");
 	writeFileSync(join(upstream, "app.txt"), "v1");
+	if (dropped) writeFileSync(join(upstream, "mailflare.config.json"), "{}\n");
 	git(upstream, "add", "-A");
 	git(upstream, "commit", "-q", "-m", "v1");
 	const install = join(base, "install");
@@ -38,6 +39,8 @@ function scenario({ withList }) {
 		git(install, "commit", "-q", "-m", "installation list");
 	}
 	writeFileSync(join(upstream, "app.txt"), "v2");
+	// Upstream stops shipping the config file.
+	if (dropped) git(upstream, "rm", "-q", "mailflare.config.json");
 	git(upstream, "commit", "-q", "-am", "v2");
 	const target = git(upstream, "rev-parse", "HEAD");
 	const gitConfig = join(base, "gitconfig");
@@ -72,4 +75,12 @@ test("an installation without a plugin list updates as before and does not get o
 	assert.equal(result.status, 0, result.stderr + result.stdout);
 	assert.equal(readFileSync(join(install, "app.txt"), "utf8"), "v2");
 	assert.equal(existsSync(join(install, "mailflare.config.json")), false);
+});
+
+test("the plugin list is kept when upstream stops shipping the file", () => {
+	const { install, list, run } = scenario({ withList: true, dropped: true });
+	const result = run();
+	assert.equal(result.status, 0, result.stderr + result.stdout);
+	assert.equal(readFileSync(join(install, "mailflare.config.json"), "utf8"), list);
+	assert.match(git(install, "ls-files"), /mailflare\.config\.json/);
 });

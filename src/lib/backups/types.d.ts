@@ -1,5 +1,7 @@
 export type BackupScheduleType = "daily" | "weekly" | "monthly";
-export type BackupTableGroupId = "accounts" | "mail" | "automation" | "assistant" | "drive" | "system";
+/** "system", "other" or the id of a plugin that owns tables. */
+export type BackupTableGroupId = string;
+export type BackupSection = { id: string; name: string; tables: string[]; required: boolean };
 
 /** A table name from the system list or a plugin's `mailflare.tables` (`tables.ts`). */
 export type DatabaseBackupTable = string;
@@ -9,7 +11,7 @@ export type BackupHeaderPlugin = { id: string; version: string; enabled: boolean
 export type BackupHeader = { mailflare: string; plugins: BackupHeaderPlugin[] };
 /** Object-storage keys an app's rows refer to. `keys` stops at `limit`; `count` is the real number. */
 export type BackupFileKeys = { count: number; keys: string[]; truncated: boolean };
-export type DatabaseBackupDocument = { format: "mailflare-database-backup"; version: 1 | 2; createdAt: string; header?: BackupHeader; /** Set when the document holds one app's tables only. */ scope?: { app: string }; files?: Record<string, BackupFileKeys>; includedTables?: DatabaseBackupTable[]; tables: Partial<Record<DatabaseBackupTable, DatabaseRecord[]>>; };
+export type DatabaseBackupDocument = { format: "mailflare-database-backup"; version: 1 | 2; createdAt: string; header?: BackupHeader; /** Set when the document holds one app's tables only. */ scope?: { app: string }; files?: Record<string, BackupFileKeys>; includedTables?: DatabaseBackupTable[]; /** Tables the admin left out; a restore does not empty them itself. */ excludedTables?: DatabaseBackupTable[]; /** Which app owned which table, to name data whose app is missing at restore. */ apps?: { id: string; name: string; tables: string[] }[]; tables: Partial<Record<DatabaseBackupTable, DatabaseRecord[]>>; };
 
 
 export type RestoreOptions = {

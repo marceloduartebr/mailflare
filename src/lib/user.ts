@@ -7,7 +7,7 @@ import { isOthersDraft, logMessageHidden, privateDraftForStatus } from "@/lib/em
 import { getMailboxAccessLevel, getMessageWithAccess } from "@/lib/mailboxes/access";
 import { createAuditLog } from "@/lib/mailboxes/audit";
 import type { SessionUser } from "@/lib/auth/types";
-import { applySpamFeedback } from "@/lib/spam/feedback";
+import { applySpamFeedback } from "@/lib/spam/service";
 
 export async function userHasMailboxes(env: CloudflareEnv, userId: string): Promise<boolean> {
 	const db = getDb(env);

@@ -3,7 +3,7 @@
  * One implementation for the Admin screen (which shows the file to copy by hand), the server (which sends the change to
  * the GitHub Action) and the Action itself (scripts/apply-plugin-changes.mjs), so all three agree. Pure.
  */
-import { DEFAULT_PLUGINS, listEntry, PLUGIN_ORGANIZATION } from "./resolve-plugins-utils.mjs";
+import { DEFAULT_CONFIG_TEXT, DEFAULT_PLUGINS, KEPT_PROVIDERS, keepPreviousProviders, listEntry, PLUGIN_ORGANIZATION } from "./resolve-plugins-utils.mjs";
 
 const MAX_CHANGES = 100;
 const NAME = /^(?:[\w.-]+\/)?[a-z0-9][a-z0-9-]*$/;
@@ -47,13 +47,15 @@ function baseList(data) {
 	return { ...DEFAULT_PLUGINS };
 }
 
+const older = (a, b) => a.localeCompare(b, "en", { numeric: true }) < 0;
+
 /**
  * Applies the changes to the text of `mailflare.config.json` (null: no file yet). Every other setting (`entry`) stays.
  * A set name replaces the entry of the same plugin even when it was listed under another name (a rename or another
  * owner). Returns the new text and the list.
  */
 export function applyChanges(text, changes, organization = PLUGIN_ORGANIZATION) {
-	let data = {};
+	let data = JSON.parse(DEFAULT_CONFIG_TEXT);
 	if (text) {
 		try {
 			data = JSON.parse(text);
@@ -67,6 +69,12 @@ export function applyChanges(text, changes, organization = PLUGIN_ORGANIZATION) 
 	for (const name of changes.remove) {
 		const key = byId.get(idOf(name));
 		if (key) delete plugins[key];
+	}
+	// Updating an app past the release that split a feature off writes the old provider down, so nothing switches.
+	const upgraded = KEPT_PROVIDERS.filter((kept) => Object.entries(changes.set).some(([key, version]) => idOf(key) === kept.app && !older(version, kept.before)));
+	if (upgraded.length) {
+		const listed = Object.entries(plugins).map(([key, version]) => listEntry(key, version, organization));
+		for (const entry of keepPreviousProviders(listed, [], organization).slice(listed.length)) if (!changes.remove.some((name) => idOf(name) === entry.id)) plugins[entry.key] = entry.version;
 	}
 	for (const [key, version] of Object.entries(changes.set)) {
 		const existing = byId.get(listEntry(key, version, organization).id);

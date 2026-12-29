@@ -1,6 +1,6 @@
 export const SETTINGS_PARAM = "settings";
 
-const SECTIONS = ["appearance", "inbox", "account", "credentials", "notifications", "import-export", "mailboxes", "plugins"] as const;
+const SECTIONS = ["appearance", "inbox", "account", "credentials", "notifications", "import-export", "mailboxes", "plugins", "apps"] as const;
 const ALIASES: Record<string, string> = { "security": "credentials/password", "devices": "credentials/devices", "api-keys": "credentials/api-keys", "app-passwords": "credentials/app-passwords", "mcp-credentials": "credentials/mcp", "connections": "credentials", "auto-reply": "inbox", "rules": "inbox/rules", "import": "import-export", "export": "import-export" };
 
 export type SettingsSection = (typeof SECTIONS)[number];
@@ -9,7 +9,9 @@ export type SettingsSection = (typeof SECTIONS)[number];
 export function parseSettingsParam(value: string): { section: SettingsSection; sub?: string; mailboxId?: string; pluginId?: string } {
 	const [name = "", id] = canonicalSettingsValue(decodeSlashes(value)).split("/").filter(Boolean);
 	const section = SECTIONS.find((item) => item === name) ?? "appearance";
-	return { section, sub: section === "credentials" || section === "inbox" ? id : undefined, mailboxId: section === "mailboxes" ? id : undefined, pluginId: section === "plugins" ? id : undefined };
+	// `apps/<app>/<screen>`: a settings screen an app registered that has no name of its own here.
+	const rest = section === "apps" ? canonicalSettingsValue(decodeSlashes(value)).split("/").filter(Boolean).slice(1).join("/") : undefined;
+	return { section, sub: rest ?? (section === "credentials" || section === "inbox" ? id : undefined), mailboxId: section === "mailboxes" ? id : undefined, pluginId: section === "plugins" ? id : undefined };
 }
 
 /** A value that arrives with its slashes still encoded (`credentials%2Fapi-keys`) reads the same as one without. */
@@ -24,6 +26,8 @@ export function canonicalSettingsValue(value: string): string {
 	if (value === "inbox/promotions") return "inbox/subscriptions";
 	if (value === "inbox/notifications") return "notifications";
 	if (value === "inbox/import-export") return "import-export";
+	// Up to 0.6.x the bare section opened Password, which is now an item of its own.
+	if (value === "credentials" || value === "connections") return "credentials/password";
 	const [name = "", ...rest] = value.split("/").filter(Boolean);
 	const moved = ALIASES[name];
 	return moved && moved !== name ? [moved, ...rest].join("/") : value;

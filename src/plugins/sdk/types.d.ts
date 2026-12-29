@@ -13,7 +13,9 @@ export type Capability =
 	| "env"
 	| "http"
 	| "messages:read"
+	| "messages:content"
 	| "domains:read"
+	| "domains:hosts"
 	| "email:transformHtml"
 	| "suppressions"
 	| "license:read"
@@ -86,6 +88,13 @@ export type PluginContext = {
 		getByHostname(hostname: string): Promise<PluginDomain | null>;
 		getForUser(userId: string, id: string): Promise<PluginDomain | null>;
 	};
+	/** Absent on an older Mailflare. */
+	domainHosts?: {
+		/** False where this installation cannot add custom domains itself. */
+		available: boolean;
+		/** Attaches the domain or one of its subdomains to the Worker. */
+		attach(domainId: string, hostname: string): Promise<void>;
+	};
 	suppressions?: { record(entry: { domainId: string; email: string; reason: "bounce" | "complaint"; detail?: string }): Promise<void> };
 	license?: { read(): Promise<PluginLicense> };
 	realtime?: { notify(userId: string, event: PluginRealtimeEvent): Promise<void> };
@@ -106,11 +115,63 @@ export type BeforeDeliverEvent = {
 
 export type DecorateListEvent = { userId: string; messages: { id: string; direction: "inbound" | "outbound" }[] };
 
+/** What a plugin may read of an incoming message to judge it. */
+export type SpamSignalsEvent = {
+	subject: string | null;
+	from: string;
+	replyTo: string | null;
+	text: string | null;
+	html: string | null;
+	/** The mailbox the message is for, so a plugin can keep what it learns apart. Missing on an older Mailflare. */
+	mailboxId?: string;
+	/** Names and types only, never the files. */
+	attachments: { filename: string; type: string }[];
+	/** What only Mailflare knows about the sender. Missing on an older Mailflare: treat the sender as not verified. */
+	sender?: {
+		/** The From address these facts are about. */
+		address: string;
+		/** DMARC passed and no sender check failed. */
+		verified: boolean;
+		/** A saved contact, someone written to, a "Not spam" sender of this mailbox or a domain of an admin's brand. */
+		known: boolean;
+		/** This mailbox's user reported the sender as spam. */
+		reported: boolean;
+	};
+};
+
+/** Someone marked a received message "Spam" or "Not spam". */
+export type SpamFeedbackEvent = {
+	messageId: string;
+	mailboxId: string;
+	classification: "spam" | "ham";
+	subject: string | null;
+	from: string;
+	text: string | null;
+	html: string | null;
+	/** What was said about the message when it arrived. */
+	signals: { id: string; score: number }[];
+};
+
+/** One reason for or against spam. Core prefixes `id` with the plugin id and limits the score. */
+export type PluginSpamSignal = { id: string; score: number; reason: string; metadata?: Record<string, unknown> };
+
 export type HookEvents = {
 	/** May only replace the HTML handed to the provider; the stored copy is never changed. */
 	"email:beforeDeliver": { event: BeforeDeliverEvent; result: { html?: string } | void };
 	"email:afterDeliver": { event: { messageId: string; from: string; to: string }; result: void };
 	"message:afterReceive": { event: { messageId: string; mailboxId: string }; result: void };
+	/**
+	 * Runs while incoming mail is scored; needs `messages:content`. A plugin's signals add at most +90 (enough to move a message to Spam alone) and take away
+	 * at most -10 in total, and at most 5 seconds are waited for.
+	 */
+	"email:spamSignals": { event: SpamSignalsEvent; result: PluginSpamSignal[] | void };
+	/** Runs after "Spam" or "Not spam" changes what a message is; needs `messages:content`. */
+	"email:spamFeedback": { event: SpamFeedbackEvent; result: void };
+	/**
+	 * Takes over spam scoring and "report spam" training; needs `messages:content`. The handler returns the engine
+	 * object (see `SpamEngine` in Mailflare's `lib/spam/types`). The first enabled plugin with one wins.
+	 */
+	"email:spamEngine": { event: undefined; result: unknown };
 	/** Extra fields per message id; core files them under `message.plugins[pluginId]`. */
 	"messages:decorateList": { event: DecorateListEvent; result: Record<string, Record<string, unknown>> | void };
 	/** Which mailboxes a view over all inboxes loads. May only narrow `mailboxIds`. */
@@ -349,6 +410,16 @@ export type PluginRegisters = {
 	services?: ServiceMap;
 	/** The number on the app's icon on the launcher: what is waiting for this account. */
 	"app.badge"?: AppBadge;
+	/** Kinds of activity an administrator can switch on. Recorded with `recordActivity`, shown on Admin -> Activity. */
+	activities?: ActivityTypeEntry[];
+};
+
+/** One kind of activity. `type` is dotted and lower case (`drive.link_created`); each one is off until switched on. */
+export type ActivityTypeEntry = {
+	type: string;
+	/** A plain string or a core translation key. */
+	label: string;
+	description?: string;
 };
 
 export type RegisterName = keyof PluginRegisters;

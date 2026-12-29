@@ -1,3 +1,4 @@
+import { recordAccessDenied } from "@/lib/activity/record";
 import { NextResponse } from "next/server";
 import { assertPrimaryAdmin } from "@/lib/auth/admin";
 import { requireUser } from "@/lib/auth/cookies";
@@ -35,6 +36,7 @@ export async function authorizeAdminRequest(request: Request) {
   try {
     assertPrimaryAdmin(user);
   } catch {
+    await recordAccessDenied(env, user.id, "system", request);
     return {
       error: NextResponse.json({ error: "Forbidden" }, { status: 403 }),
     };

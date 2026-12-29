@@ -1,6 +1,6 @@
 # Video call service
 
-Read `src/plugins/sdk/video-types.d.ts` and `packages/plugin-calls-jitsi` (simplest) or `packages/plugin-calls-cloudflare` (keys, settings screen, checks). Use the service's current official docs for addresses, limits and signatures.
+Read `src/plugins/sdk/video-types.d.ts` and `extensions/plugin-calls-jitsi` (simplest) or `extensions/plugin-calls-cloudflare` (keys, settings screen, checks). Use the service's current official docs for addresses, limits and signatures.
 
 Same package as in build.md, with these differences:
 

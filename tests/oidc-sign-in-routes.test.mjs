@@ -17,7 +17,7 @@ const mocks = {
 	"@/lib/cloudflare": "export function getEnv(){return globalThis.oidcRoute.env}",
 	"@/lib/auth/cookies": "export async function getCurrentUser(){return globalThis.oidcRoute.user}",
 	"@/lib/auth/webauthn/config": "export function getPublicOrigin(env){return env.APP_URL}",
-	"@/lib/auth/activity": "export async function recordAuthActivity(env,input){globalThis.oidcRoute.audit.push(input.action+':'+input.userId)}",
+	"@/lib/auth/activity": "export function getAuthActivityMetadata(){return {}} export async function recordAuthActivity(env,input){globalThis.oidcRoute.audit.push(input.action+':'+input.userId)}",
 	"@/lib/auth/login-response":
 		"export async function completeLogin(env,request,userId,options){globalThis.oidcRoute.logins.push({userId,options});return Response.json({ok:true,token:'tok-'+userId,redirect:'/inbox',...options.body})}",
 };

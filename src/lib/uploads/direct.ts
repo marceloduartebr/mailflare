@@ -1,7 +1,7 @@
 import { RequestBodyTooLargeError } from "@/lib/http/errors";
 import { isVercelRuntime } from "@/lib/runtime";
 import { activeStorage } from "@/lib/storage/active";
-import { presignPutUrl } from "@/lib/storage/b2-bucket";
+import { findStorageConnector } from "@/lib/platform/registry";
 import { REQUEST_UPLOAD_PREFIX, UPLOAD_KEY_HEADER, UPLOAD_TYPE_HEADER } from "./constants";
 import type { UploadPresigner, UploadTicket } from "./types";
 
@@ -16,21 +16,22 @@ function blobPresigner(env: CloudflareEnv): UploadPresigner | undefined {
 	return (env as unknown as { UPLOAD_PRESIGNER?: UploadPresigner }).UPLOAD_PRESIGNER;
 }
 
-/** The S3-compatible bucket uploads go to: the selected storage, and only when it is B2 or S3. */
-function selectedBucket(env: CloudflareEnv) {
+/** The presigner of the selected storage plugin, when the storage is a plugin that signs upload URLs. */
+function pluginPresigner(env: CloudflareEnv) {
 	const choice = activeStorage(env);
-	return choice.source === "bucket" ? choice.config : null;
+	const presign = choice.source === "plugin" ? findStorageConnector(choice.provider)?.presignPut : undefined;
+	return presign && ((key: string, size: number) => presign(env as unknown as Record<string, unknown>, key, size, TICKET_SECONDS));
 }
 
 export function directUploadsEnabled(env: CloudflareEnv): boolean {
-	return isVercelRuntime(env) && !!(selectedBucket(env) || (activeStorage(env).provider === "vercel-blob" && blobPresigner(env)));
+	return isVercelRuntime(env) && !!(pluginPresigner(env) || (activeStorage(env).provider === "vercel-blob" && blobPresigner(env)));
 }
 
 export async function createUploadTicket(env: CloudflareEnv, owner: string, size: number): Promise<UploadTicket> {
-	const config = selectedBucket(env);
+	const signed = pluginPresigner(env);
 	const presign = activeStorage(env).provider === "vercel-blob" ? blobPresigner(env) : undefined;
 	const key = `${REQUEST_UPLOAD_PREFIX}/${owner}/${crypto.randomUUID()}`;
-	if (config) return { key, url: await presignPutUrl(config, key, size, TICKET_SECONDS) };
+	if (signed) return { key, url: await signed(key, size) };
 	if (!presign) throw new Error("Object storage is not configured");
 	return { key, ...(await presign(key, size, TICKET_SECONDS)) };
 }

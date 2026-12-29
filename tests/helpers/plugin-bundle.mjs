@@ -8,7 +8,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 
 /**
  * Bundles TypeScript from the repo and imports it, so a test can use plugin source without a build step.
- * `entry` is module source such as `export { default } from "./packages/plugin-x/src/index.ts";`.
+ * `entry` is module source such as `export { default } from "./extensions/plugin-x/src/index.ts";`.
  */
 export async function bundle(name, entry) {
 	const directory = mkdtempSync(join(root, "node_modules", `mailflare-${name}-`));

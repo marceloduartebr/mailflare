@@ -44,7 +44,7 @@ Notes to include when they apply:
 
 - If `plugins` is empty, every official plugin is built. Adding one line would leave the others out. First add the official ones too: the names and versions are in `DEFAULT_PLUGINS` in `scripts/resolve-plugins-utils.mjs`.
 - Pushing to the repository a live site is built from usually changes the site right away. Ask first.
-- On the computer where the plugin was built, the folder `packages/plugin-<id>` is a local copy. There, the entry stays `"<id>": "<version>"` without the owner.
+- On the computer where the plugin was built, the folder `extensions/plugin-<id>` is a local copy. There, the entry stays `"<id>": "<version>"` without the owner.
 
 ## A new version
 

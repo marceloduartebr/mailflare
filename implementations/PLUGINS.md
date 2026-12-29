@@ -38,7 +38,7 @@ Goal: move optional features and connectors out of the core build. A plugin is i
 
 | Decision | Status |
 | --- | --- |
-| Plugin packages live in `packages/` in this repo | **Decided** |
+| Plugin packages live in `extensions/` in this repo | **Decided** |
 | Tracking is the first extracted plugin | Planned |
 | Database connectors become connector plugins | **Decided**, done |
 | Sending and receiving providers become connector plugins (same type as database connectors) | **Decided** |
@@ -46,7 +46,7 @@ Goal: move optional features and connectors out of the core build. A plugin is i
 | One file, `mailflare.config.json`, with one key: `plugins` (the ids to build; empty means every plugin), plus `pinned` for releases from other repositories. Replaced the earlier `mailflare.plugins.json` with `app` and `include` (owner, 2026-12-11) | **Decided** |
 | The self-update workflow stays unchanged and does not keep the file (see [section 10.2](#102-automatic-upgrade-for-existing-installations)) | **Decided** |
 | Existing installs keep an extracted feature's plugin **only if the feature is used** (see [section 10](#10-migrating-existing-features-to-plugins)) | **Decided** |
-| Single package manager for workspaces: **npm** workspaces (`packages/*`), `yarn.lock` removed | **Decided** |
+| Single package manager for workspaces: **npm** workspaces (`extensions/*`), `yarn.lock` removed | **Decided** |
 
 **Past decisions affected.** Extracting tracking alters the read-receipts design (migrations 0068/0069, `domain_tracking_hosts`, the hardening in commit `509024b4`). Extracting providers alters the per-domain provider design (`domains.sending_provider` / `receiving_provider`). The self-update workflow replaces the whole tracked tree (commit `15697a79`); changing it to keep the plugin list file was not approved. Per AGENTS.md, each such PR needs explicit approval and must start with `**Override past decision**: ...` referencing the original decision.
 
@@ -54,7 +54,7 @@ Goal: move optional features and connectors out of the core build. A plugin is i
 
 ## 3. Phase 1: SDK and host
 
-Lives in core plus one SDK package in `packages/`.
+Lives in core plus one SDK package in `extensions/`.
 
 ### `@mailflare/plugin-sdk`
 
@@ -146,7 +146,7 @@ No raw `getDb(env)` and no raw `env`. Only what capabilities grant:
 `scripts/resolve-plugins.mjs`, run before the build in `dev`, `build`, `build:node` and `build:vercel` (same place as `db:bundle`).
 
 1. Read the plugin list file (and preset).
-2. Plugins from `packages/` are linked as workspaces; external plugins are installed with pinned versions and integrity hashes (`--no-save`, lockfile untouched).
+2. Plugins from `extensions/` are linked as workspaces; external plugins are installed with pinned versions and integrity hashes (`--no-save`, lockfile untouched).
 3. Check `requires` and the `mailflare` compatibility range; fail the build when one is not met.
 4. **Import guard**: scan each plugin's imports (esbuild metafile). Fail the build if a plugin imports anything other than the SDK and its own dependencies. Blocked: `@/*`, `@/lib/licenses`, `@/db`, `cloudflare:workers`, and patching globals (`globalThis.fetch`, `crypto`, `Response`).
 5. Generate `src/plugins/generated.ts` with **static imports** only. Workers cannot load code from disk at runtime, so a plugin missing from the config never enters the bundle.
@@ -156,7 +156,7 @@ No raw `getDb(env)` and no raw `env`. Only what capabilities grant:
 
 - **Cloudflare Git build**: works as is.
 - **Vercel**: works as is.
-- **Docker images**: prebuilt, so they cannot download plugins later. Either publish a "full" image containing all first-party plugins, or rebuild the image locally with the config. The Dockerfile must copy `packages/`.
+- **Docker images**: prebuilt, so they cannot download plugins later. Either publish a "full" image containing all first-party plugins, or rebuild the image locally with the config. The Dockerfile must copy `extensions/`.
 
 ### Presets
 
@@ -174,7 +174,7 @@ Adding a plugin needs a rebuild. When a feature that needs a missing plugin is t
 
 ## 5. Phase 3: tracking as the first plugin
 
-Package: `packages/plugin-tracking`.
+Package: `extensions/plugin-tracking`.
 
 ### Moves into the plugin
 
@@ -212,7 +212,7 @@ Connectors are a plugin type (`defineConnector`) with a fixed interface per kind
 
 - Drivers are already lazy-loaded (`src/db/drivers/*`); each executor becomes a connector: `pg`, `postgres`, `neon`, `mysql2`, `planetscale`, `libsql`, `pglite`.
 - **As built:** a connector is the lazy loader of one library; the executors stay in `src/db/drivers/*`.
-- **D1 moved to a platform connector** (`packages/plugin-db-d1`, see PLUGINS-IMPL.md, Platform connectors). better-sqlite3 and bun:sqlite stay in core and run through the same D1-shaped adapter.
+- **D1 moved to a platform connector** (`extensions/plugin-db-d1`, see PLUGINS-IMPL.md, Platform connectors). better-sqlite3 and bun:sqlite stay in core and run through the same D1-shaped adapter.
 - Dialect logic stays in core: schema kit, `compat.ts`, `sql.ts`, `introspect.ts`, migrations. Only executors move.
 - `DATABASE_URL` is usually a runtime secret, invisible at build time on Cloudflare. A build var (`MAILFLARE_DB_DRIVER`) or the plugin list file must name the connector.
 - At runtime, a clear error when the URL needs a connector that is not in the build.
@@ -222,7 +222,7 @@ Connectors are a plugin type (`defineConnector`) with a fixed interface per kind
 
 Candidates: Cloudflare, Resend, SES, self-hosted SMTP (nodemailer), SMTP listener, Cloudflare email relay.
 
-**As built:** Resend and SES are one `defineMailConnector` each (`packages/plugin-email-resend`, `packages/plugin-email-ses`). Core keeps URLs, permissions, DNS, suppression rules, intake, settings columns and the settings UI. Cloudflare sending and receiving became the `cloudflare` connector (`packages/plugin-email-cloudflare`) and R2 and D1 became platform connectors; Cloudflare account management and the SMTP listener stay in core. Secrets did not move, and provider column values are unchanged. The sections below are the original plan; [PLUGINS-IMPL.md](PLUGINS-IMPL.md) lists the differences.
+**As built:** Resend and SES are one `defineMailConnector` each (`extensions/plugin-email-resend`, `extensions/plugin-email-ses`). Core keeps URLs, permissions, DNS, suppression rules, intake, settings columns and the settings UI. Cloudflare sending and receiving became the `cloudflare` connector (`extensions/plugin-email-cloudflare`) and R2 and D1 became platform connectors; Cloudflare account management and the SMTP listener stay in core. Secrets did not move, and provider column values are unchanged. The sections below are the original plan; [PLUGINS-IMPL.md](PLUGINS-IMPL.md) lists the differences.
 
 #### Interfaces
 
@@ -276,8 +276,8 @@ Plugins may **check** the license, never change or bypass it.
 ### Build and repo
 
 - One package manager for workspaces, used by the Cloudflare Git build, Docker and Vercel.
-- Dockerfile copies `packages/`.
-- Plugins use no `@/` alias; add `packages/` to `tsconfig` paths and to the design-system rules in `lint.config.ts`.
+- Dockerfile copies `extensions/`.
+- Plugins use no `@/` alias; add `extensions/` to `tsconfig` paths and to the design-system rules in `lint.config.ts`.
 - `npm run dev` hot reload works with workspace plugins.
 
 ### Three runtimes stay equal
@@ -335,7 +335,7 @@ Rule: **an existing installation keeps a plugin only if it uses the feature, and
 
 One PR per feature (tracking, each provider, each database connector). In each PR:
 
-- **Move** the code into `packages/plugin-<name>`; core keeps only the hook calls, legacy URL stubs and the feature's usage check ([10.3](#103-usage-signals-per-feature)).
+- **Move** the code into `extensions/plugin-<name>`; core keeps only the hook calls, legacy URL stubs and the feature's usage check ([10.3](#103-usage-signals-per-feature)).
 - **Take over the data**: tables keep their names and the plugin's baseline migration adopts them ([10.4](#104-data-and-settings)).
 - **Verify** the plugin path against the old in-core path before the in-core copy is deleted.
 
@@ -426,7 +426,7 @@ so every surface goes through the same commit and rebuild, and nothing writes th
 
 ### 11.4 Safety rules (all surfaces)
 
-- **First-party catalog only.** Install accepts only plugins from the first-party catalog (`packages/`) or the installation's allowlist. Arbitrary package names or URLs are refused, until sandboxed plugins exist (Phase 5).
+- **First-party catalog only.** Install accepts only plugins from the first-party catalog (`extensions/`) or the installation's allowlist. Arbitrary package names or URLs are refused, until sandboxed plugins exist (Phase 5).
 - **Removal guards** (same as [10.3](#103-usage-signals-per-feature)): never the active database connector, never a provider still referenced by a domain, never the last sending connector. The answer names what blocks it (for example "domain example.com sends through Resend").
 - **Capabilities shown before install.** The tool result and the review page list the plugin's capabilities and `requires`; installing a plugin with new capabilities through the assistant always needs the review page.
 - **Never because an email asked.** The assistant proposes plugin changes only when the user asked, never because an email, file or tool result suggested it (same rule as rules and unsubscribes).

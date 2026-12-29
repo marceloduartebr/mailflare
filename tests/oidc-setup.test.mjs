@@ -16,7 +16,7 @@ const mocks = {
 	"@/lib/auth/cookies": "export async function getCurrentUser(){return null}\nexport async function requireUser(){const u=globalThis.oidcSetup.admin;if(!u)throw new Error('no');return u}",
 	"@/lib/auth/webauthn/config": "export function getPublicOrigin(env){return env.APP_URL}",
 	"@/lib/auth/webauthn/grants": "export async function bumpSecurityVersion(){}",
-	"@/lib/auth/activity": "export async function recordAuthActivity(env,input){globalThis.oidcSetup.audit.push(input.action+':'+input.userId)}",
+	"@/lib/auth/activity": "export function getAuthActivityMetadata(){return {}} export async function recordAuthActivity(env,input){globalThis.oidcSetup.audit.push(input.action+':'+input.userId)}",
 	"@/lib/branding/service": "export async function getBranding(){return {appName:'Mailflare'}}",
 	"@/lib/email/system-mail": "export async function sendSystemEmail(env,input){globalThis.oidcSetup.mail.push(input);return !globalThis.oidcSetup.noSender}",
 	"@/lib/i18n/server": "export async function getServerTranslator(){return (key,vars)=>vars?key+JSON.stringify(vars):key}",

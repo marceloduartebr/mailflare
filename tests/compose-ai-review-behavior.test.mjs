@@ -83,6 +83,12 @@ const genericUI = `
 import React from "react";
 export function Button({children, size, variant, pill, ...props}) {return React.createElement("button",props,children);}
 export const Input = React.forwardRef(function Input({size,variant,containerClassName,...props},ref){return React.createElement("input",{...props,ref});});
+export function Switch(){return null;}
+export function Card({children}){return React.createElement("div",null,children);}
+export function CardContent({children}){return React.createElement("div",null,children);}
+export function CardDescription({children}){return React.createElement("div",null,children);}
+export function CardHeader({children}){return React.createElement("div",null,children);}
+export function CardTitle({children}){return React.createElement("div",null,children);}
 export function Label({children,...props}){return React.createElement("label",props,children);}
 export function Select({children,containerClassName,...props}){return React.createElement("select",props,children);}
 export function Tooltip({children}){return children;}

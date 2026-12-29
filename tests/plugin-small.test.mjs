@@ -3,9 +3,9 @@ import test from "node:test";
 import { bundle } from "./helpers/plugin-bundle.mjs";
 
 const { r2, r2Plugin, videoCalls } = await bundle("small", `
-	export { default as r2 } from "./packages/plugin-storage-r2/src/platform.ts";
-	export { default as r2Plugin } from "./packages/plugin-storage-r2/src/index.ts";
-	export { default as videoCalls } from "./packages/plugin-app-calls/src/index.ts";
+	export { default as r2 } from "./extensions/plugin-storage-r2/src/platform.ts";
+	export { default as r2Plugin } from "./extensions/plugin-storage-r2/src/index.ts";
+	export { default as videoCalls } from "./extensions/plugin-app-calls/src/index.ts";
 `);
 
 test("storage-r2 opens the BUCKET binding, or nothing without one", () => {

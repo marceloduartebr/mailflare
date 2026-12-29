@@ -1,3 +1,4 @@
+import { recordActivity } from "@/lib/activity/record";
 import { NextResponse } from "next/server";
 import { assertPrimaryAdmin } from "@/lib/auth/admin";
 import { requireUser } from "@/lib/auth/cookies";
@@ -13,8 +14,10 @@ export async function GET() {
 
 export async function PUT(request: Request) {
 	const env = getEnv();
+	let admin: Awaited<ReturnType<typeof requireUser>>;
 	try {
-		assertPrimaryAdmin(await requireUser(env, request));
+		admin = await requireUser(env, request);
+		assertPrimaryAdmin(admin);
 	} catch {
 		return NextResponse.json({ error: "Forbidden" }, { status: 403 });
 	}
@@ -35,7 +38,9 @@ export async function PUT(request: Request) {
 	}
 
 	try {
-		return NextResponse.json(await updateBranding(env, { appName, icon }));
+		const branding = await updateBranding(env, { appName, icon });
+		await recordActivity(env, { type: "workspace.settings_changed", actorUserId: admin.id, metadata: { names: icon ? ["appName", "icon"] : ["appName"] }, request });
+		return NextResponse.json(branding);
 	} catch (error) {
 		const message = error instanceof Error ? error.message : "Unable to update branding";
 		const status = /license is required/i.test(message) ? 403 : 500;
