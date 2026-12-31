@@ -37,12 +37,12 @@ For an app, give both install paths in [finish.md](finish.md#app-installation), 
 ```
 
 2. Rebuild or redeploy. The build downloads the plugin from GitHub.
-3. Set any variables it needs (name them), then check Admin → System for anything missing.
-4. It starts switched on. Admin → Plugins turns it off and on.
+3. Set any variables it needs (name them), then check Admin → Updates for anything missing.
+4. It starts switched on. Admin → Updates turns it off and on.
 
 Notes to include when they apply:
 
-- If `plugins` is empty, every official plugin is built. Adding one line would leave the others out. First add the official ones too: the names and versions are in `DEFAULT_PLUGINS` in `scripts/resolve-plugins-utils.mjs`.
+- A missing file builds `DEFAULT_CONFIG`, and an empty `plugins` builds every downloaded plugin. Adding one line would leave the others out. First add the official ones too: the names and versions are in `DEFAULT_PLUGINS` in `scripts/resolve-plugins-utils.mjs`.
 - Pushing to the repository a live site is built from usually changes the site right away. Ask first.
 - On the computer where the plugin was built, the folder `extensions/plugin-<id>` is a local copy. There, the entry stays `"<id>": "<version>"` without the owner.
 

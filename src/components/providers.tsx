@@ -8,6 +8,8 @@ import { BrandingProvider } from "@/components/branding-provider";
 import type { Branding } from "@/lib/branding/types";
 import { NewMessagePopup } from "@/components/new-message-popup";
 import { PwaServiceWorker } from "@/components/pwa-service-worker";
+import { PluginSlot } from "@/plugins/plugin-slot";
+import { BootCssCleanup } from "@/plugins/use-enabled-plugins";
 import { ThemeSync } from "@/components/theme-sync";
 import { useMessagePolling } from "@/hooks/use-message-polling";
 import { clearMessageClientState } from "@/hooks/utils";
@@ -18,6 +20,8 @@ import type { AuthSessionChangedDetail } from "@/lib/auth/client-types";
 
 export function Providers({ children, initialBranding }: { children: React.ReactNode; initialBranding?: Branding }) {
 	const realtime = useMessagePolling();
+	// Signing in or out keeps this component mounted, so the every-page plugin spot is remounted to ask again.
+	const [session, setSession] = useState(0);
 
 	const [client] = useState(
 		() =>
@@ -35,6 +39,7 @@ export function Providers({ children, initialBranding }: { children: React.React
 
 	useEffect(() => {
 		function resetUserScopedState(event: Event) {
+			setSession((value) => value + 1);
 			client.clear();
 			clearMailboxClientState();
 			clearMessageClientState();
@@ -56,6 +61,8 @@ export function Providers({ children, initialBranding }: { children: React.React
 				<PwaServiceWorker />
 				{children}
 				<ThemeSync />
+				<PluginSlot key={session} name="app.root" />
+				<BootCssCleanup key={`boot-css-${session}`} />
 				<ConfirmDialogHost />
 				<div role="status" aria-live="polite">
 					{realtime.notification && (

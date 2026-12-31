@@ -50,3 +50,16 @@ export function normalizeLicensePlan(productId: string | undefined, plan: string
 	const normalized = plan?.trim().toLowerCase();
 	return normalized === "pro" || normalized === "team" || normalized === "business" ? normalized : null;
 }
+
+export const LICENSE_WRONG_PLAN_MESSAGE = "This key is not a Mailflare license.";
+
+/** The reason Paymug gave for refusing a key, in words the admin can act on. */
+export function getLicenseRejectionMessage(body: unknown): string {
+	const reason = (body as { error?: unknown } | null)?.error;
+	if (typeof reason !== "string" || !reason.trim()) return "Paymug rejected this license key.";
+	if (reason === "This license is not for this application") return LICENSE_WRONG_PLAN_MESSAGE;
+	if (reason === "License is already activated on another device" || reason.startsWith("License seat limit reached")) {
+		return `${reason}. Deactivate it on another installation before retrying.`;
+	}
+	return reason.slice(0, 200);
+}

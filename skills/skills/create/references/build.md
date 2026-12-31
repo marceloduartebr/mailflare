@@ -31,8 +31,8 @@ Good examples to read in `extensions/`:
 		"description": "One sentence an administrator understands.",
 		"kind": "feature",
 		"requires": { "app-email": "^1.0.0" },
-		"mailflare": ">=0.6.1",
-		"sdk": "^1.0.0",
+		"mailflare": ">=0.7.3",
+		"sdk": "^1.4.0",
 		"capabilities": ["storage"]
 	},
 	"dependencies": { "@mailflare/plugin-sdk": "*" },
@@ -43,7 +43,7 @@ Good examples to read in `extensions/`:
 
 - `kind` is `feature` for a plugin, `provider` for a video service, `app` for an app with its own page.
 - `mailflare` is `>=` the version in Mailflare's `package.json`. `sdk` is `^` the version in `src/plugins/sdk/package.json`.
-- `name` and `description` show in Admin → Plugins: write them for people.
+- `name` and `description` show in Admin → Updates: write them for people.
 - Leave out `"./ui"` if there is no screen part.
 - Other libraries go in `dependencies`; `react`, `next`, `zod` go in `peerDependencies` as `"*"`.
 
@@ -55,7 +55,7 @@ import { definePlugin } from "@mailflare/plugin-sdk";
 export default definePlugin({
 	id: "email-example",
 	version: "0.1.0",
-	mailflare: ">=0.6.1",
+	mailflare: ">=0.7.3",
 	name: "Example",
 	capabilities: ["storage"],
 });
@@ -102,7 +102,7 @@ Check Mailflare and the extension for a setting that already serves the same pur
 export default definePlugin({
 	id: "email-example",
 	version: "0.1.0",
-	mailflare: ">=0.6.1",
+	mailflare: ">=0.7.3",
 	name: "Example alerts",
 	capabilities: ["messages:read", "queue", "http", "env", "storage"],
 	env: ["COWORKINC_EXAMPLE_WEBHOOK_URL"],
@@ -154,7 +154,8 @@ export default definePlugin({
 | `settings.plugins` | its own page in Settings → Plugins, for every user. Also set `settings: { title, description }` |
 | `settings.compose` | Settings → Inbox → Compose |
 | `domains.detail` | a domain's card in the admin area |
-| `admin.page` | Admin → Plugins, for the administrator |
+| `admin.plugins` | its own admin page, for the primary administrator. Also set `settings: { title }` |
+| `admin.page` | Admin → Updates, for the administrator |
 
 ```tsx
 "use client";
@@ -226,8 +227,8 @@ In `package.json`:
 		"name": "Notes",
 		"description": "One sentence an administrator understands.",
 		"kind": "app",
-		"mailflare": ">=0.6.1",
-		"sdk": "^1.0.0",
+		"mailflare": ">=0.7.3",
+		"sdk": "^1.4.0",
 		"isolated": true,
 		"capabilities": ["storage"],
 		"app": { "href": "/notes", "menu": true, "order": 70, "routes": ["notes-api"] }
@@ -260,7 +261,7 @@ export default { notes: Home, "notes/[id]": Note, layout: Frame };
 
 - `notes/[id]` is `/notes/5`; the value comes in as `params`. `notes/[...rest]` takes any depth.
 - `layout` wraps every screen. Put the sign-in check in it (`AuthGuard`; `mode="public"` for a page anyone may open). Without a `layout` the screens still need a signed-in account.
-- An address with no screen shows "not found". `settings` is not an address: it is the app's screen in Admin → System.
+- An address with no screen shows "not found". `settings` is not an address: it is the app's screen in Admin → Updates.
 - Follow the [plugin UI guidance](#plugin-ui). Show loading, empty and failed states.
 
 `src/routes.ts` maps a path under `/api` to handlers. The path must be inside a folder listed in `app.routes`:
@@ -277,7 +278,7 @@ Look at `extensions/plugin-app-launcher` (a screen and a layout, no data) and `e
 
 ## Say what is missing
 
-When it needs settings, add `registers: { "setup.checks": [...] }`. Admin → System then shows what is missing and how to fix it. See `extensions/plugin-email-smtp/src/index.ts`.
+When it needs settings, add `registers: { "setup.checks": [...] }`. Admin → Updates then shows what is missing and how to fix it. See `extensions/plugin-email-smtp/src/index.ts`.
 
 ## Safety
 
@@ -295,8 +296,9 @@ Plugins run inside Mailflare, next to private mail.
 In `mailflare.config.json`, under `plugins`:
 
 - the list has entries: add `"<id>": "0.1.0"`, the exact version from `package.json`, no owner in front
-- the list is empty or the file is missing: change nothing. Every plugin in `extensions/` is built already
+- the list is empty: change nothing. Every plugin in `extensions/` is built already
+- the file is missing: the build uses `DEFAULT_CONFIG` (`scripts/resolve-plugins-utils.mjs`), so a new plugin is not built. Ask before creating the file, and start it from that list
 
-Everything in a build starts switched on. Admin → Plugins turns it off and on.
+Everything in a build starts switched on. Admin → Updates turns it off and on.
 
 Next: [finish.md](finish.md) (tests, checks, screenshot, README).

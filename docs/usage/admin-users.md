@@ -4,7 +4,7 @@ Add accounts, create mailboxes, share inboxes and add aliases. For administrator
 
 ## Prerequisites
 
-- A Pro or Team license for account management. Shared inboxes need Team.
+- A Pro, Team or Business license for account management (Team allows up to 20 accounts, Business any number). Shared inboxes need Team or Business.
 
 ## Add a person
 
@@ -14,9 +14,11 @@ Add accounts, create mailboxes, share inboxes and add aliases. For administrator
 4. Select **Create account**.
 5. Send them the password privately.
 
+To add several people at once, choose **Bulk create accounts** in the same window. With [single sign-on](../single-sign-on.md) you can send setup links instead of passwords.
+
 ## Create a mailbox
 
-1. Open **Admin → Mailboxes → New mailbox**.
+1. Open **Admin → Email → Mailboxes → New mailbox**.
 2. Choose **Personal inbox** or **Shared inbox**.
 3. Enter the address and create it.
 
@@ -54,6 +56,12 @@ In the mailbox settings:
 | Mailbox | New mail is refused and its messages disappear from every inbox. **Cannot be undone.** |
 
 The primary admin account and its primary mailbox cannot be deleted. To hand over, use **Transfer primary admin** under **Permissions**.
+
+## Activity log
+
+**Admin → Activity** shows what happened on the installation: who, what, where from and on which device. Only the primary administrator can see it.
+
+Sign-ins and sign-outs are always listed. Every other type, such as password changes or email sent, is off until you switch it on under **Activity settings**. Activity never records message subjects or contents.
 
 ## Related
 

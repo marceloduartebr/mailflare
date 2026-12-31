@@ -79,7 +79,7 @@ function DomainSetup({ domain, summary, platform }: { domain: Domain; summary?: 
 					dns={dns.view.data.dns}
 					mailOff={mailOff}
 					platform={platform}
-					onRecheck={() => dns.recheck.mutateAsync(domain.id)}
+					onRecheck={async () => { await dns.recheck.mutateAsync(domain.id); }}
 					recheckVersion={dns.recheckVersion}
 					onSendingProviderChange={dns.changeSendingProvider}
 					sendingProviderBusy={dns.sendingBusy}

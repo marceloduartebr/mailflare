@@ -61,6 +61,8 @@ export type DnsAuthCheck = {
 	name: string;
 	status: DnsAuthStatus;
 	found: string[];
+	/** Set when public DNS shows nothing: whether the Cloudflare zone already holds the record. */
+	inZone?: boolean;
 };
 
 export type DomainDnsAudit = Record<DnsAuthRecord, DnsAuthCheck>;

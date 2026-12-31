@@ -48,10 +48,11 @@ function PageSkeleton() {
 /** One opened page. Memoized, so a tab switch re-renders only the page that appears and the one that hides. */
 const KeptPage = memo(function KeptPage({ pageKey, active, sub, mailboxesBase, setRef }: { pageKey: string; active: boolean; sub?: string; mailboxesBase: string; setRef: (node: HTMLDivElement | null) => void }) {
 	const mailboxId = pageKey.startsWith("mailbox:") ? pageKey.slice(8) : undefined;
-	const Page = PAGES[pageKey as keyof typeof LOADERS];
+	const pluginId = pageKey.startsWith("plugins/") ? pageKey.slice(8) : undefined;
+	const Page = PAGES[(pluginId ? "plugins" : pageKey) as keyof typeof LOADERS];
 	const appPath = pageKey.startsWith("apps/") ? pageKey.slice(5).split("/") : undefined;
 	const activeSub = active ? sub : undefined;
-	const context = useMemo(() => ({ mailboxesBase, mailboxId, sub: activeSub }), [mailboxesBase, mailboxId, activeSub]);
+	const context = useMemo(() => ({ mailboxesBase, mailboxId, pluginId, sub: activeSub }), [mailboxesBase, mailboxId, pluginId, activeSub]);
 	return (
 		<div ref={active ? setRef : undefined} hidden={!active} className={active ? "flex flex-1 flex-col" : undefined}>
 			<SettingsModalContext.Provider value={context}>
@@ -79,7 +80,7 @@ export function SettingsModal({ hideButton = false }: { hideButton?: boolean }) 
 	const value = picked ?? urlValue;
 	const open = value !== null;
 	const { section, sub, mailboxId, pluginId } = parseSettingsParam(value ?? "");
-	const pageKey = mailboxId ? `mailbox:${mailboxId}` : section === "apps" && sub ? `apps/${sub}` : section;
+	const pageKey = mailboxId ? `mailbox:${mailboxId}` : section === "apps" && sub ? `apps/${sub}` : pluginId ? `plugins/${pluginId}` : section;
 	const label = t("account.settings");
 	const { selectedMailbox } = useSelectedMailbox();
 	const [query, setQuery] = useState("");

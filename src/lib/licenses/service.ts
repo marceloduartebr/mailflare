@@ -5,7 +5,7 @@ import { licenseSettings } from "@/db/schema";
 import { LICENSE_PRODUCT_IDS } from "./constants";
 import { callPaymugLicenseApi } from "./paymug";
 import type { LicenseEntitlements, LicensePlan, LicenseStatus, PaymugLicenseAction, PaymugLicenseResponse } from "./types";
-import { hashLicenseKey, normalizeLicensePlan, parseFeatures } from "./utils";
+import { hashLicenseKey, LICENSE_WRONG_PLAN_MESSAGE, normalizeLicensePlan, parseFeatures } from "./utils";
 
 const LICENSE_SETTINGS_ID = "default";
 
@@ -76,6 +76,7 @@ async function updateLicenseFromPaymug(
 	licenseKey: string,
 	instanceUrl: string,
 	requestedPlan?: Exclude<LicensePlan, "community">,
+	preferredPlan?: Exclude<LicensePlan, "community">,
 ): Promise<LicenseStatus> {
 	const settings = await getOrCreateLicenseSettings(env);
 	const licenseKeyHash = licenseKey ? await hashLicenseKey(licenseKey) : null;
@@ -84,16 +85,15 @@ async function updateLicenseFromPaymug(
 	}
 
 
-	const storedPlan = action === "activate"
-		? requestedPlan
-		: settings.plan === "pro" || settings.plan === "team" || settings.plan === "business"
-			? settings.plan
-			: null;
-	if (!storedPlan) throw new Error("Choose the license product to activate");
+	const storedPlan = settings.plan === "pro" || settings.plan === "team" || settings.plan === "business" ? settings.plan : null;
+	if (action !== "activate" && !storedPlan) throw new Error("No license is activated on this installation");
 
+	// A key alone does not say which product it is for, so activation tries each until Paymug accepts one.
 	// Installs activated before Business existed stored "team" for the product that is now Business,
 	// so a stored Team plan is checked against both products. The one Paymug accepts wins.
-	const candidates: Exclude<LicensePlan, "community">[] = action !== "activate" && storedPlan === "team" ? ["team", "business"] : [storedPlan];
+	const candidates: Exclude<LicensePlan, "community">[] = action === "activate"
+		? requestedPlan ? [requestedPlan] : [...new Set([...(preferredPlan ? [preferredPlan] : []), "pro", "team", "business"] as const)]
+		: storedPlan === "team" ? ["team", "business"] : [storedPlan!];
 	let expectedPlan = candidates[0];
 	let result: PaymugLicenseResponse | undefined;
 	let lastError: unknown;
@@ -113,10 +113,13 @@ async function updateLicenseFromPaymug(
 			);
 			expectedPlan = candidate;
 			result = attempt;
-			const accepted = action === "deactivate" ? attempt.state === "deactivated" : attempt.valid && attempt.state === "active";
+			// Paymug can answer for another product than the one asked about; that is not an acceptance.
+			const otherProduct = !!attempt.productId && normalizeLicensePlan(attempt.productId, attempt.plan) !== candidate;
+			const accepted = action === "deactivate" ? attempt.state === "deactivated" : attempt.valid && attempt.state === "active" && !otherProduct;
 			if (accepted) break;
 		} catch (error) {
-			lastError = error;
+			// A second product saying "wrong plan" must not hide why the first one refused the key.
+			if (!lastError || !(error instanceof Error && error.message === LICENSE_WRONG_PLAN_MESSAGE)) lastError = error;
 		}
 	}
 	if (!result) throw lastError;
@@ -177,9 +180,10 @@ export function activateLicense(
 	env: CloudflareEnv,
 	licenseKey: string,
 	instanceUrl: string,
-	plan: Exclude<LicensePlan, "community">,
+	plan?: Exclude<LicensePlan, "community">,
+	preferredPlan?: Exclude<LicensePlan, "community">,
 ) {
-	return updateLicenseFromPaymug(env, "activate", licenseKey, instanceUrl, plan);
+	return updateLicenseFromPaymug(env, "activate", licenseKey, instanceUrl, plan, preferredPlan);
 }
 
 export function validateLicense(env: CloudflareEnv, licenseKey: string, instanceUrl: string) {

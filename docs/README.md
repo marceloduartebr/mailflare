@@ -14,6 +14,7 @@ Guides for setting up and running Mailflare. Looking for how to use the app? See
 ## Apps
 
 - [Apps and plugins](apps-and-plugins.md)
+- [Cloudflare calls](calls-cloudflare.md)
 - [Releasing a plugin](releasing-a-plugin.md)
 
 ## Mail providers
@@ -22,6 +23,7 @@ Guides for setting up and running Mailflare. Looking for how to use the app? See
 - [Cloudflare mail](provider-cloudflare.md)
 - [Resend](provider-resend.md)
 - [Amazon SES](provider-ses.md)
+- [Send as](send-as.md)
 
 ## Deliverability and security
 
@@ -30,10 +32,12 @@ Guides for setting up and running Mailflare. Looking for how to use the app? See
 - [DMARC aggregate reports](dmarc-reports.md)
 - [MTA-STS and TLS reports](mta-sts.md)
 - [Security notes](security.md)
+- [Single sign-on](single-sign-on.md)
 
 ## Features
 
 - [Email assistant and MCP](email-assistant-and-mcp.md)
+- [Calendar and contacts sync](caldav-carddav.md)
 - [Promotions and subscriptions](promotions.md)
 - [Importing from Google Takeout](import.md)
 

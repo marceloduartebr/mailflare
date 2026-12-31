@@ -26,11 +26,14 @@ Open **Settings → Inbox → Spam protection**.
 
 **Block sender domain** is not offered for shared providers (Gmail, Outlook, Yahoo, iCloud) and is refused for your own hosted domains. Remove block rules in the mailbox's routing rules.
 
-Learning is per mailbox, uses only your feedback, and a changed decision undoes the earlier training.
+Learning is per mailbox and uses only your feedback.
 
 ## How scoring works
 
-Scores run from 0 to 100, from sender checks, your relationship with the sender, sender reputation, learned words, links, message structure and attachment details.
+Scores run from 0 to 100. Mailflare itself checks blocked senders, the sender checks (SPF, DKIM, DMARC) and what you know about the sender. A spam filter plugin adds the rest.
+
+- **SpamML** (default): a small model that runs on your server and adds points for mail that reads like spam or phishing. It learns from your **Spam** and **Not spam** choices, per mailbox. A trusted, proven sender is not flagged.
+- **SpamLite**: a rule-based filter (links, lookalike senders, blocklists, sender reputation, learned words). Installs that pin Email below 1.1.0 keep it; others can add it as the `email-spamlite` plugin.
 
 - **40–69:** marked suspicious. It stays in its normal folder unless it reaches your Spam score.
 - If analysis fails, mail is delivered normally.
@@ -38,27 +41,25 @@ Scores run from 0 to 100, from sender checks, your relationship with the sender,
 
 A passed SPF, DKIM or DMARC check only proves the sending domain, and spammers pass it too.
 
-- **Known senders** get full credit: a saved contact, someone you wrote to, a sender or domain you often marked good, or an address that wrote at least twice without a spam report.
-- **First-time senders** get half (at most 7 points instead of 14). Failures count in full.
-- A first-time sender pitching SEO or traffic services for your site gets +45 (names your domain, two or more sales phrases, not a reply, no unsubscribe header).
+To protect your own brand names from lookalike senders, list them under **Admin → Email → General → Brands**.
 
 ## Privacy
 
-Message bodies never leave your installation. Optional lookups send the sender's IP and the sender and link domains:
+Message bodies never leave your installation. SpamML sends nothing out. SpamLite can look up the sender's IP and the sender and link domains:
 
 | Lookup | Needs |
 | --- | --- |
 | Spamhaus DQS | Your key |
 | abuse.ch URLhaus | Your key |
-| Domain age (rdap.org) | On unless disabled under **Admin → Spam filter** |
+| Domain age (rdap.org) | On unless turned off |
 
-Redirects are followed only to public HTTPS hosts.
+Set the keys and the domain age switch on SpamLite's **Spam filter** page, listed under Email in Admin. Redirects are followed only to public HTTPS hosts.
 
 Mail is accepted before analysis. Mail that is only forwarded is not filtered.
 
 ## Rules for newsletters and promotions
 
-Add a routing rule on **Newsletter or promotional mail** under **Settings → Inbox** or **Domain routing**. No value is needed.
+Add a routing rule on **Newsletter or promotional mail** under **Settings → Inbox → Rules** or **Admin → Email → Routing**. No value is needed.
 
 Allowed actions keep the message: folder, Spam, Trash, or forward with a copy. Reject and forward without a copy are refused.
 

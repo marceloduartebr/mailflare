@@ -1,6 +1,6 @@
 # Account security
 
-Protect your sign-in. Everything is under **Settings → Security**.
+Protect your sign-in. Everything is under **Settings → Password**.
 
 ## Add a passkey
 
@@ -27,10 +27,10 @@ A **passkey** signs you in with your fingerprint, face or device PIN.
 
 ## Sign in with single sign-on
 
-If your administrator turned on single sign-on, **Settings → Security** shows a **Single sign-on** card.
+If your administrator turned on single sign-on, **Settings → Password** shows a **Single sign-on** card.
 
 1. Select **Link …** and confirm it is you (passkey, or password and code). Linking needs a fresh confirmation each time.
-2. Sign in at your identity provider. You come back to Security with the account linked.
+2. Sign in at your identity provider. You come back to Settings with the account linked.
 3. From then on, the sign-in page has a **Continue with …** button above the password form.
 
 Sign-in finds your account by the link to your identity provider, never by email address, so an account that is not linked cannot sign in this way. **Unlink** removes the link and signs out your other devices and apps, and deletes your app passwords and API keys. This session stays signed in.
@@ -43,7 +43,7 @@ Use at least 8 characters. Changing it signs out your mobile devices and deletes
 
 ## Sign out a device
 
-Under **Mobile devices**, select **Sign out** next to the device.
+Under **Settings → Access → Devices**, select **Sign out** next to the device.
 
 ## Recover access
 

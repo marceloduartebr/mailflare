@@ -13,7 +13,7 @@ The repository root is the plugin package: `package.json`, `src/`, and `migratio
 | `id`, `name`, `kind` | Identity. `kind` is `app`, `feature`, `provider` or `database` |
 | `description` | Short text, shown on the plugin's card |
 | `author` | Optional plain text for the plugin page: who made it (up to 80 characters, for example `Cowork Inc`). The job that builds `extensions.json` copies it from the latest release's `package.json`. The page text is the `README.md` of the plugin's repository, read when the page opens and shown as markdown |
-| `repository` | `owner/repository` where releases are published. Needed for Admin → System to offer upgrades |
+| `repository` | `owner/repository` where releases are published. Needed for Admin → Updates to offer upgrades |
 | `mailflare` | Range of Mailflare versions it works with, for example `>=0.5.0` |
 | `sdk` | Range of the plugin SDK it works with, for example `^1.0.0` |
 | `requires`, `uses` | Other plugins, as id to version range. `requires` is hard, `uses` is a soft link |
@@ -59,7 +59,7 @@ An app is found by Mailflare from its own `package.json` and `mailflare.config.j
 | `pages` | More address prefixes the app owns, each with everything below it |
 | `routes` | Folders under `/api` the app owns |
 
-**Screens.** `exports["./pages"]` is a file with `"use client"` whose default export maps an address to a screen. The key is the address without its first slash: `notes` is `/notes`, `notes/[id]` is `/notes/5`, `notes/[...rest]` is any depth. The values of `[id]` arrive in the `params` prop. A key `layout` is the frame around every screen: put `AuthGuard` in it (from `@mailflare/plugin-sdk/host/components/auth/auth-guard`; `mode="public"` for pages anyone may open), the header, the sidebar. Without a `layout` the screens are shown to signed-in accounts only, on a plain page. `settings` is the app's settings screen in Admin → System, not an address. An address with no screen shows "not found".
+**Screens.** `exports["./pages"]` is a file with `"use client"` whose default export maps an address to a screen. The key is the address without its first slash: `notes` is `/notes`, `notes/[id]` is `/notes/5`, `notes/[...rest]` is any depth. The values of `[id]` arrive in the `params` prop. A key `layout` is the frame around every screen: put `AuthGuard` in it (from `@mailflare/plugin-sdk/host/components/auth/auth-guard`; `mode="public"` for pages anyone may open), the header, the sidebar. Without a `layout` the screens are shown to signed-in accounts only, on a plain page. `settings` is the app's settings screen, opened from Admin → Updates, not an address. An address with no screen shows "not found".
 
 **Settings.** An app owns its settings and registers them in `mailflare.app.settings`; Mailflare only draws the menu and frame around them, and shows them while the app is on.
 
@@ -88,11 +88,15 @@ An app's `admin/…` and `settings/…` screens are drawn inside Mailflare's adm
 
 **API.** `exports["./routes"]` is a file whose default export maps a path below `/api` to a module of handlers (`GET`, `POST`, …): `"notes-api/items/[id]": itemRoute`. The path must be inside one of the `routes` folders. Each handler checks who is asking itself, like any Mailflare route; a switched-off app answers 404 for all of them.
 
-**Addresses: first in, first served.** The app that is already there keeps its address; the newcomer is refused with a message that names who has it. An address is taken when Mailflare serves it itself (`/login`, `/settings/…`, `/admin`, `/api`, a file in `public`, …), when another app claims it or a page inside it, or when another app uses the same first word for its API routes (a page `/jmap` while Email serves `/jmap`). The same rule is applied three times: `npm run db:bundle` stops with the message; Admin → System lists a release that takes a used address as "does not fit" with the reason, and the only option is to cancel; and Admin → System refuses to install such an app. Admin → System also keeps a health line, "App addresses are free", for apps waiting to be installed. Official releases listed in `coworkinc/extensions` carry no address list, so they are only checked at build time. The app is shown to an account only while it is on (`Admin → System`).
+**Addresses: first in, first served.** The app that is already there keeps its address; the newcomer is refused with a message that names who has it. An address is taken when Mailflare serves it itself (`/login`, `/settings/…`, `/admin`, `/api`, a file in `public`, …), when another app claims it or a page inside it, or when another app uses the same first word for its API routes (a page `/jmap` while Email serves `/jmap`). The same rule is applied three times: `npm run db:bundle` stops with the message; Admin → Updates lists a release that takes a used address as "does not fit" with the reason, and the only option is to cancel; and Admin → Updates refuses to install such an app. Admin → Updates also keeps a health line, "App addresses are free", for apps waiting to be installed. Official releases listed in `coworkinc/extensions` carry no address list, so they are only checked at build time. The app is shown to an account only while it is on (`Admin → Updates`).
 
 Mailflare's own apps keep small files in `src/app` that open their screens; they are not needed for a new app.
 
 ## Activity types
+
+**Every page.** `exports["./ui"]` can fill the `app.root` slot: a component that is mounted on every page, for things that are not tied to a screen, such as a stylesheet. Draw nothing visible in it. It is mounted only for signed-in accounts, after the list of switched-on plugins has loaded. Set `sdk` to `^1.5.0`.
+
+**Styles before the first paint.** CSS saved in the browser under `mailflare-boot-css:<plugin id>` is applied as the page loads, in a `<style data-boot-css="<plugin id>">` element the plugin then keeps up to date. It is removed when the plugin is switched off or left out of the build.
 
 A plugin can add kinds of activity to Admin → Activity (needs `"sdk": "^1.4.0"`). Each one is **off** until the primary administrator switches it on.
 
@@ -130,7 +134,7 @@ None of these needs a change to Mailflare. The plugin is listed in `mailflare.co
 
 - **Mail service.** `kind: "provider"`, `sends: true`, and `exports` has `"./mail"` with `defineMailConnector` from `@mailflare/plugin-sdk/mail`. The provider id is the plugin id without `email-`, or `mailflare.provider`. Domains save that id as their sending or receiving provider. The connector sets its name, `check`, `setup`, `send` and the `inbound` and `events` routes; settings are environment variables. Example: `extensions/plugin-email-smtp`.
 - **Database.** `kind: "database"`, `mailflare.driver` and `exports` `"./driver"` with `defineDatabaseDriver`. Besides `load` (the library) it gives `open(options, library)`, which returns a `SqlExecutor`: run one statement with its parameters and return rows. Selected with `DATABASE_DRIVER`. Check it with `npm run db:smoke -- <DATABASE_URL> <driver>`. Example: `extensions/plugin-db-neon`.
-- **File storage.** `exports` `"./platform"` with `defineStorageConnector`: `id`, `name`, `open(env)` returning a bucket (`get`, `head`, `put`, `delete`, `list`, multipart; `src/lib/storage/b2-bucket.ts` shows the shape) and optionally `configured(env)`. Selected with `COWORKINC_STORAGE=<id>`. Example: `extensions/plugin-storage-r2`.
+- **File storage.** `exports` `"./platform"` with `defineStorageConnector`: `id`, `name`, `open(env)` returning a bucket (`get`, `head`, `put`, `delete`, `list`, multipart; `extensions/plugin-storage-s3/src/bucket.ts` is a full example) and optionally `configured(env)`. Selected with `COWORKINC_STORAGE=<id>`. Example: `extensions/plugin-storage-r2`.
 
 ## Publish a release
 
@@ -174,7 +178,7 @@ Commit and publish your release from your folder.
 
 ### Docker
 
-`docker build` downloads the listed plugins itself, so the list file is all you change. The image build installs `git`, downloads the plugins into `extensions/`, installs whatever they need, and ships `extensions/` in the final image. `extensions/` on your computer is not copied into the image (`.dockerignore`): the image always follows the list, so local changes to a plugin are not in it. If a build cannot reach GitHub, point it at a mirror that holds `<owner>/<repository>.git`:
+`docker build` downloads the listed plugins itself, so the list file is all you change. By default the image builds every downloaded plugin (`MAILFLARE_PLUGINS_PRESET=full`); pass `--build-arg MAILFLARE_PLUGINS_PRESET=` to build only the listed ones. The image build installs `git`, downloads the plugins into `extensions/`, installs whatever they need, and ships `extensions/` in the final image. `extensions/` on your computer is not copied into the image (`.dockerignore`): plugin versions always follow the list, so local changes to a plugin are not in it. If a build cannot reach GitHub, point it at a mirror that holds `<owner>/<repository>.git`:
 
 ```bash
 docker build --build-arg MAILFLARE_PLUGIN_REPOSITORY_BASE=https://git.example.com .
@@ -190,14 +194,14 @@ A plugin may change its name, its source or its id. In the plugin's `package.jso
 
 - Add the old id to `mailflare.oldNames` and keep **every** old id, not only the last. Raise the version and publish a release.
 - The plugin list (`extensions.json`) carries `oldNames`. It refuses a name that belongs to two plugins, or that is the id of a plugin in the list.
-- Admin → System compares installed plugins with the list by id and by `oldNames`, and shows a rename as an **update**. Updating replaces the entry in `mailflare.config.json` (new id, source and version) in the same save. Until then the installation keeps building the old id and version.
+- Admin → Updates compares installed plugins with the list by id and by `oldNames`, and shows a rename as an **update**. Updating replaces the entry in `mailflare.config.json` (new id, source and version) in the same save. Until then the installation keeps building the old id and version.
 - A plugin whose `requires` or `uses` names an old id keeps working: the build reads it as the new id.
 - After the id changed, what is stored under the old id moves to the new one before plugin migrations run: the on/off state (`plugin_states`), the migration ledger (`plugin_migrations`, so no migration runs twice) and the plugin's records (`plugin_records`). It is safe to run twice, works on SQLite, PostgreSQL and MySQL, and a row the new id already has is kept. Backups made under the old id still restore. Object storage is not keyed by plugin id.
 - Any plugin can change its id, including the main apps. List every former id in `mailflare.oldNames`: Mailflare answers to an old id (routes, pages, settings, landing app, `entry` in `mailflare.config.json`) by the plugin that lists it. Release a renamed plugin with a `mailflare` range that needs a Mailflare version that knows this, so an older Mailflare refuses it.
 - Not supported: moving a plugin out of the `coworkinc` organization is not supported either: the plugin list only reads that organization.
 - `tracking` → `email-tracking` is built in (`RENAMED_PLUGINS`) from before plugins carried `oldNames`; a new rename never adds to that list.
 
-## Install, update and remove (Admin → System)
+## Install, update and remove (Admin → Updates)
 
 The plugin list in [`coworkinc/extensions`](https://github.com/coworkinc/extensions) is the source of truth for which plugins exist. **Library** shows the ones this build does not have. Tick one or more plugins and choose an action:
 
@@ -219,16 +223,16 @@ Before saving, a confirmation lists what will be in the list, what else is neede
 - The admin's saved list is final. The background job only adds a plugin that this build has and uses but the file does not name; it never removes or changes an entry, and does nothing while a save is being deployed.
 - The plugin list is saved after every read; when GitHub cannot be reached the last good copy is shown and marked as old.
 
-## Upgrade and go back (Admin → System)
+## Upgrade and go back (Admin → Updates)
 
 Once a day, and on **Check for updates**, Mailflare looks for newer releases (public data; nothing about the installation is sent). A plugin with a `repository` lists its releases with **Fits** or **Does not fit**.
 
 For official plugins it reads one file, `extensions.json` in [`coworkinc/extensions`](https://github.com/coworkinc/extensions), so a check is one request instead of several per plugin. No job rebuilds the file: a new plugin or release shows once a pull request that changes its entry is merged. The file holds only the latest release of each plugin; **Show older versions** reads the others from the plugin's repository. A plugin that is not in the file, or every plugin when the file cannot be read, is asked at its own repository. The file also names each plugin, its kind, `description` (short, shown on the card), `author`, icon, `oldNames` and the addresses an app claims, so Admin can offer installs and show address clashes before installing; all of it is treated as untrusted text. A check that fails keeps the last good answer.
 
-The "update available" line on Admin → System follows the same rule: it counts only versions that were published as a GitHub release. Mailflare is compared with the newest release of its repository, and each app or plugin with the newest release of its own `repository`. A version that is only on a branch is not offered, and a repository with no release shows no update.
+The "update available" line on Admin → Updates follows the same rule: it counts only versions that were published as a GitHub release. Mailflare is compared with the newest release of its repository, and each app or plugin with the newest release of its own `repository`. A version that is only on a branch is not offered, and a repository with no release shows no update.
 
 - **Upgrade**: choose a release. If it needs a newer Mailflare, SDK or plugin, the screen names both sides and offers to update that first, or cancel. Otherwise choosing it is one save through the same workflow as above: it writes the exact version to `mailflare.config.json`, the deploy fetches it and its new migrations run afterwards, while the plugin is on. Without `GITHUB_UPDATE_TOKEN` the screen shows the file to change by hand.
 - **Go back**: choose an older release. Migrations only add, so an older release can usually read newer data. If the plugin applied a migration the older release does not know, a warning says so and offers: stay, go back anyway (the newer columns stay and are ignored), restore a backup made on that version, or cancel. There are no undo migrations.
-- **Rollback of Mailflare itself**: when the running build is older than the version that last ran a plugin's install step, Admin → System shows a warning and the install step does not run again.
+- **Rollback of Mailflare itself**: when the running build is older than the version that last ran a plugin's install step, Admin → Updates shows a warning and the install step does not run again.
 
 `.github/workflows/deploy-update.yml` keeps `mailflare.config.json` when an installation updates from upstream, so the chosen versions survive.

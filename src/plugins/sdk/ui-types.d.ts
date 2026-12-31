@@ -34,6 +34,8 @@ export type PluginSlotProps = {
 	"mail.navigation": { normal?: ReactNode };
 	/** A plugin's own admin settings page, listed under its app in the Admin menu. Primary admin only. Added in SDK 1.3.0. */
 	"admin.plugins": Record<never, never>;
+	/** On every page, for things that are not tied to a screen, such as a stylesheet. Added in SDK 1.5.0. */
+	"app.root": Record<never, never>;
 	/** A plugin's own block on Settings -> Plugins. */
 	"settings.plugins": Record<never, never>;
 };

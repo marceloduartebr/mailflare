@@ -66,7 +66,7 @@ Below are apps and plugins available
 <details>
 <summary><strong>Plugins</strong></summary>
 
-Plugins add to Mailflare. Turn them on or off in Admin.
+Plugins add to Mailflare. Turn them on or off under Admin → Updates.
 
 | Type | Available |
 | --- | --- |
@@ -256,6 +256,11 @@ A schema change needs a migration for each database type. See [migrations](docs/
 - [Cloudflare mail](docs/provider-cloudflare.md)
 - [Resend](docs/provider-resend.md)
 - [Amazon SES](docs/provider-ses.md)
+- [Apps and plugins](docs/apps-and-plugins.md)
+- [Releasing a plugin](docs/releasing-a-plugin.md)
+- [Send as](docs/send-as.md)
+- [Single sign-on](docs/single-sign-on.md)
+- [Cloudflare calls](docs/calls-cloudflare.md)
 - [Troubleshooting](docs/troubleshooting.md)
 - [Importing from Google Takeout](docs/import.md)
 - [Email assistant and MCP](docs/email-assistant-and-mcp.md)

@@ -32,9 +32,11 @@ Set up your workspace after deploying Mailflare: admin account, domain and first
 
 | Setting | Where |
 | --- | --- |
-| Name, picture, recovery email, signature | **Settings → Account** |
+| Name, picture, recovery email | **Settings → Account** |
 | Language, time zone | **Settings → Account** |
-| Light or dark theme, conversations | **Settings → Inbox** |
+| Light or dark theme (light by default), text size, date and time format | **Settings → Appearance** |
+| Signature, conversations, reading layout | **Settings → Inbox** |
+| Notifications | **Settings → Notifications** |
 | Two column reading view | **⋮** at the top right of the Inbox |
 
 Set a **recovery email**. Password reset needs it.

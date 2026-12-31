@@ -1,5 +1,7 @@
+import { listDnsRecords } from "@/lib/cloudflare-dns";
 import { summariseDns, type DnsStatusSummary } from "@/lib/dns-status";
 import { auditDomainDns, type DomainDnsAudit } from "@/lib/domains/dns-audit";
+import { isManualZone } from "@/lib/domains/provision";
 import { isInboundMxPublished } from "@/lib/domains/receiving-dns";
 import { getDomainDns, type DomainDnsView } from "@/lib/domains/service";
 import type { DomainRow } from "@/lib/domains/types";
@@ -33,6 +35,32 @@ async function save<T>(env: CloudflareEnv, domain: DomainRow, name: "view" | "re
 	}
 }
 
+const ZONE_RECORDS = {
+	mx: { type: "MX", matches: /./ },
+	spf: { type: "TXT", matches: /v=spf1/i },
+	dkim: { type: "TXT", matches: /(^|;|")\s*(k|p)=/i },
+	dmarc: { type: "TXT", matches: /v=DMARC1/i },
+};
+
+/**
+ * Public resolvers keep answering "no such record" for a while after one is created,
+ * so a record the lookup misses is also looked for in the zone itself.
+ */
+async function markRecordsInZone(env: CloudflareEnv, domain: DomainRow, audit: DomainDnsAudit): Promise<void> {
+	if (isManualZone(domain.zoneId)) return;
+	await Promise.all(Object.values(audit).map(async (check) => {
+		// A wildcard name means the DKIM selector is unknown, so there is nothing to look up.
+		if (check.status !== "missing" || check.name.startsWith("*")) return;
+		const { type, matches } = ZONE_RECORDS[check.record];
+		try {
+			const records = await listDnsRecords(env, domain.zoneId, { type, name: check.name });
+			check.inZone = records.some((record) => matches.test(record.content ?? ""));
+		} catch (error) {
+			console.warn("Failed to read zone records", error);
+		}
+	}));
+}
+
 /** The DNS page's view: zone records plus an independent public-DNS audit. */
 export async function getDomainDnsView(
 	env: CloudflareEnv,
@@ -45,6 +73,7 @@ export async function getDomainDnsView(
 	}
 	const dns = await getDomainDns(env, domain);
 	const audit = await auditDomainDns(domain.hostname, dns, domain.sendingProvider);
+	await markRecordsInZone(env, domain, audit);
 	const view = { ...dns, audit };
 	await save(env, domain, "view", view);
 	return view;

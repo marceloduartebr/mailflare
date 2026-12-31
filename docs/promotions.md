@@ -9,7 +9,7 @@ Separate marketing mail from personal mail. Off for every mailbox until you turn
 
 ## Turn it on
 
-Open **Settings → Inbox → Promotions** and choose a mode per mailbox.
+Open **Settings → Inbox → Subscriptions** and choose a mode per mailbox.
 
 | Mode | Inbox | Promotions page | Notifications for promotions |
 | --- | --- | --- | --- |
@@ -63,7 +63,7 @@ D1 Free allows 100,000 row writes a day. A sorted promotion costs about 6, so th
 
 | Problem | Cause | Fix |
 | --- | --- | --- |
-| Settings return `MIGRATION_REQUIRED` | Pending migrations | Apply them in Admin settings |
+| Settings return `MIGRATION_REQUIRED` | Pending migrations | Apply them under Admin → Updates |
 | Old mail not sorted yet | Daily cap | Wait |
 | Sorting stopped | Three stalls | **Try again** |
 | Newsletter not detected | No bulk headers | Move it and choose **Always for <sender>** |

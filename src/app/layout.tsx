@@ -6,6 +6,7 @@ import { getRequestLocale, loadServerMessages } from "@/lib/i18n/server";
 import { sidebarBootstrapScript } from "@/components/sidebar-state-utils";
 import { themeBootstrapScript } from "@/components/theme-utils";
 import { textSizeBootstrapScript } from "@/components/text-size-utils";
+import { bootCssScript } from "@/components/boot-css-utils";
 import { getHomeBranding } from "./home-server-utils";
 import "./globals.css";
 
@@ -57,6 +58,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
 				<script dangerouslySetInnerHTML={{ __html: sidebarBootstrapScript }} />
 				<script dangerouslySetInnerHTML={{ __html: themeBootstrapScript }} />
 				<script dangerouslySetInnerHTML={{ __html: textSizeBootstrapScript }} />
+				<script dangerouslySetInnerHTML={{ __html: bootCssScript }} />
 				<link rel="icon" href="/api/branding/icon"></link>
 				{/* Chrome reads the manifest only from <head>; streamed metadata puts Next's own link in <body>. */}
 				<link rel="manifest" href="/manifest.webmanifest" />

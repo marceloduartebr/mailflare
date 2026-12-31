@@ -4,6 +4,7 @@ One file per version, newest first. Dates are the day `package.json` was bumped 
 
 | Version | Date | Highlights |
 | --- | --- | --- |
+| [0.7.4](0.7.4.md) | 2026-12-31 | Theme colors, plugin settings fix |
 | [0.7.3](0.7.3.md) | 2026-12-29 | Docker, Android install and backup fixes |
 | [0.7.2](0.7.2.md) | 2026-12-29 | Send-as settings fix, plugin versions |
 | [0.7.1](0.7.1.md) | 2026-12-29 | Activity log, SpamML by default, text size and date formats |

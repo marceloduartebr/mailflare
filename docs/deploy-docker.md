@@ -123,7 +123,7 @@ Browsers need HTTPS for push (localhost is the exception).
 
 1. From a source checkout, run `npm run push:keys` once.
 2. Set `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` and `VAPID_SUBJECT` (a `mailto:` address or your HTTPS URL). Keep the private key secret.
-3. Users turn on push under **Settings → Inbox → Notifications**.
+3. Users turn on push under **Settings → Notifications**.
 
 ## Email assistant (optional)
 
@@ -131,7 +131,7 @@ Set `AI_BASE_URL`, `AI_API_KEY` and `AI_MODEL`. Chat is then available. Automati
 
 - Turn off out-of-office replies before enabling auto-drafts for a mailbox.
 - Auto-draft work is retried after a restart. An AI failure never rejects incoming mail.
-- External AI tools connect to `/mcp` with a key from **Settings → API keys**; no AI model needed. See [Email assistant and MCP](email-assistant-and-mcp.md).
+- External AI tools connect to `/mcp` with a key from **Settings → Access → API keys**; no AI model needed. See [Email assistant and MCP](email-assistant-and-mcp.md).
 
 ## Update
 
@@ -196,6 +196,9 @@ Migrations run at startup. If one fails, the container exits; see the logs. To r
 | `SMTP_TLS_KEY`, `SMTP_TLS_CERT` | unset | STARTTLS certificate |
 | `SMTP_URL` | unset | Outgoing relay |
 | `SMTP_TLS_REJECT_UNAUTHORIZED` | `true` | `false` trusts self-signed relay certificates |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURITY`, `SMTP_USER`, `SMTP_PASSWORD` | unset | The per-domain SMTP service ([providers](providers.md#smtp-and-imap)) |
+| `IMAP_HOST`, `IMAP_PORT`, `IMAP_SECURITY`, `IMAP_USER`, `IMAP_PASSWORD`, `IMAP_MAILBOX` | unset | Receive a domain's mail from an IMAP mailbox ([providers](providers.md#smtp-and-imap)) |
+| `SYSTEM_EMAIL_FROM` | unset | Sender of password-reset mail. `CF_`, `RESEND_`, `SES_` or `SMTP_SYSTEM_EMAIL_FROM` overrides it for one service. |
 | `CF_ACCOUNT_ID`, `CF_TOKEN` | unset | Cloudflare sending, and DNS setup if the token allows |
 | `RESEND_API_KEY` | unset | Resend key; overrides one saved in the app |
 | `RESEND_BASE_URL` | `https://api.resend.com` | Use a Resend-compatible service |

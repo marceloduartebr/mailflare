@@ -6,15 +6,15 @@ It is off until an administrator turns it on.
 
 ## Turn it on (administrator)
 
-1. Open **Admin > General** and switch on **Calendar and contacts sync**, then save.
-2. Self-hosting on Docker: put a TLS-terminating reverse proxy in front and set `TRUST_PROXY` (see [Self-hosting](self-hosting.md)). Mailflare refuses app passwords over plain HTTP, so a direct, proxy-less install cannot use sync (local development on `localhost` is the exception).
+1. Open **Admin → Calendar** and switch on **Allow calendar apps to sync (CalDAV)**. For contacts, open **Admin → Contacts** and switch on **Allow contacts apps to sync (CardDAV)**.
+2. Self-hosting on Docker: put a TLS-terminating reverse proxy in front and set `TRUST_PROXY` (see [Self-hosting](deploy-docker.md)). Mailflare refuses app passwords over plain HTTP, so a direct, proxy-less install cannot use sync (local development on `localhost` is the exception).
 3. Make sure the proxy or firewall passes the WebDAV methods `PROPFIND`, `PROPPATCH`, `REPORT` and `OPTIONS`, plus the `Depth`, `If-Match`, `If-None-Match` and `Authorization` headers.
 
-While the switch is off, every sync address answers 404 and the "Calendar and contacts" choice is hidden when creating an app password. App passwords made earlier stop working while it is off and work again when it is turned back on.
+While a switch is off, its sync addresses answer 404 and the "Calendar and contacts" choice is hidden when creating an app password. App passwords made earlier stop working while it is off and work again when it is turned back on.
 
 ## Create an app password (everyone)
 
-Settings > App passwords shows a **Calendar and contacts sync** section with the addresses to enter in your app. If the switch is off, it says so (and links to the setting if you are an administrator).
+Settings > Access > App passwords shows a **Calendar and contacts sync** section with the addresses to enter in your app. If the switch is off, it says so (and links to the setting if you are an administrator).
 
 1. Choose **Create one** (or fill in the form above it), name the device, and tick **Calendar and contacts (CalDAV and CardDAV)**. No mailbox is needed for this choice.
 2. Confirm it is you (password and authenticator code, or a passkey). This step is required because an app password signs in without a second step.
@@ -96,7 +96,7 @@ The Workers Free plan allows 10 ms of CPU per request. Discovery, listing and la
 
 ## Troubleshooting
 
-- **404 on every address:** the administrator has not turned sync on (Admin > General).
+- **404 on every address:** the administrator has not turned sync on (Admin → Calendar, Admin → Contacts).
 - **401 or "wrong password":** use an app password with Calendar and contacts ticked, not your account password; remove spaces if the app complains (spaces and dashes are ignored). A revoked password stops on the next sync.
 - **403 "HTTPS is required":** reach Mailflare over https. Behind a reverse proxy on Docker, set `TRUST_PROXY` so its `X-Forwarded-Proto: https` is believed.
 - **403 "Calendar is turned off for this account":** your account has the calendar switched off; contacts still sync.

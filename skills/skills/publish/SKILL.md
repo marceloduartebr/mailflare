@@ -5,7 +5,7 @@ description: Publish a Mailflare extension release and open its listing or versi
 
 # Publish a Mailflare extension
 
-The library is `extensions.json` in `coworkinc/extensions`. Admin → System → Library reads it. A pull request adds a new entry or updates an existing one.
+The library is `extensions.json` in `coworkinc/extensions`. Admin → Updates → Library reads it. A pull request adds a new entry or updates an existing one.
 
 ## How to talk
 

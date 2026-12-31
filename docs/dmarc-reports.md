@@ -10,7 +10,7 @@ Mail providers such as Google, Microsoft and Yahoo send daily summaries of mail 
 
 ## Turn it on
 
-1. Open **Admin → Email → Deliverability → DMARC reports**.
+1. Open **Admin → Email → Deliverability**, press the chart button (**Reports and encryption**) and choose **DMARC reports**.
 2. Select **Turn on DMARC reports** for the domain.
 3. Compare the current and new `_dmarc` DNS record.
 4. Confirm. For a zone Mailflare does not manage, publish the shown value yourself.

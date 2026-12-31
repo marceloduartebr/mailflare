@@ -54,15 +54,15 @@ Rules:
 
 **Another storage service.** A storage plugin brings its own: list it in `mailflare.config.json` and set `COWORKINC_STORAGE` to its id (or set the variables it names, if it detects them). The plugin replaces R2. With `COWORKINC_STORAGE` unset, B2 and S3 still win when their variables are set, then a plugin whose variables are set.
 
-**`COWORKINC_STORAGE` picks exactly one storage.** When set, it is used ahead of everything else, `B2_*` and `S3_*` included: `backblaze` (or `b2`), `s3`, `r2`, `files` (self-hosted), `vercel-blob` (Vercel) or a plugin's id. If that storage is not in the build, not set up or not available on this runtime, Mailflare stops with an error that names it. It never uses another one. The older name `MAILFLARE_STORAGE` still works; `COWORKINC_STORAGE` wins when both are set. `GET /api/v1/storage` reports the active storage. `GET /api/v1/storage` shows which one is active. See [Releasing a plugin](releasing-a-plugin.md#a-mail-service-a-database-or-file-storage).
+**`COWORKINC_STORAGE` picks exactly one storage.** When set, it is used ahead of everything else, `B2_*` and `S3_*` included: `backblaze` (or `b2`), `s3`, `r2`, `files` (self-hosted), `vercel-blob` (Vercel) or a plugin's id. If that storage is not in the build, not set up or not available on this runtime, Mailflare stops with an error that names it. It never uses another one. The older name `MAILFLARE_STORAGE` still works; `COWORKINC_STORAGE` wins when both are set. `GET /api/v1/storage` shows which one is active. See [Releasing a plugin](releasing-a-plugin.md#a-mail-service-a-database-or-file-storage).
 
 Test storage with `POST /api/v1/storage` (admin key with the `storage` scope) or the `manage_storage` MCP tool with `action: "test"`. It writes, reads and deletes a small object.
 
 ## Updating Mailflare
 
-1. Select **Update Mailflare** in the admin dashboard.
+1. Open **Admin → Updates** and select **Update Mailflare**.
 2. Wait for the GitHub Action, then for the Cloudflare deployment. The new version is live only after Cloudflare finishes.
-3. Open or refresh **Admin settings**. If migrations are pending, select **Update database**.
+3. Open or refresh **Admin → Updates**. If migrations are pending, select **Update database**.
 
 > **Warning:** An update replaces the whole tracked file tree of your installation branch. Your own code changes and extra committed files are removed. Repository variables, secrets and other GitHub or Cloudflare settings stay.
 
@@ -90,7 +90,7 @@ The button runs `.github/workflows/deploy-update.yml` in your repository. It com
 
 3. Check that `.github/workflows/deploy-update.yml` exists on the branch. If it is missing or older, copy the [current workflow](https://github.com/coworkinc/mailflare/blob/main/.github/workflows/deploy-update.yml) once by hand. A workflow cannot install itself.
 
-4. Installing, updating and removing plugins (Admin → System) uses a second workflow, `.github/workflows/plugin-update.yml`, with the same token and variables. It arrives with a Mailflare update, so an installation made before it exists must **update Mailflare once**; until then the screen says so. The workflow needs the same `MAILFLARE_UPDATE_TOKEN` secret (Contents: read and write on this repository).
+4. Installing, updating and removing plugins (Admin → Updates) uses a second workflow, `.github/workflows/plugin-update.yml`, with the same token and variables. It arrives with a Mailflare update, so an installation made before it exists must **update Mailflare once**; until then the screen says so. The workflow needs the same `MAILFLARE_UPDATE_TOKEN` secret (Contents: read and write on this repository).
 
 ### Database migrations
 
@@ -109,7 +109,7 @@ Deploying and migrating are separate steps.
 
 ## Branding license
 
-Apply all migrations, then activate a Pro or Team key under **Admin → Licenses**. Mailflare sends the key to Paymug and stores only a one-way hash and the activation state.
+Apply all migrations, then activate a Pro, Team or Business key under **Admin → Licenses**. Mailflare sends the key to Paymug and stores only a one-way hash and the activation state.
 
 ## Related
 

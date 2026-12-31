@@ -12,7 +12,7 @@ A backup holds database records. Mail files and attachments stay in [file storag
 
 ## Back up automatically
 
-1. Under **Settings**, turn on **Automatic backup**.
+1. Under **Automatic backup**, turn on **Enable Automatic backup**.
 2. Choose daily, weekly or monthly (days 1–28). It runs at 02:00 UTC.
 3. Optional: delete old backups after a number of days.
 4. Select **Save settings**.
@@ -49,7 +49,7 @@ In the preview, set **What to restore** to one app. Only that app's data is repl
 
 ### Keep an app's data before removing it
 
-In **Admin → System**, removing an app that has data asks what to do: download its data then remove it, remove it and keep the data, remove the data too, or cancel. Installing an app over data it left asks: use the existing data, download it and start empty, or cancel. The download is a backup file of that app alone; restore it with **Restore from backup**.
+In **Admin → Updates**, removing an app that has data asks what to do: download its data then remove it, remove it and keep the data, remove the data too, or cancel. Installing an app over data it left asks: use the existing data, download it and start empty, or cancel. The download is a backup file of that app alone; restore it with **Restore from backup**.
 
 ### Restore from the API or MCP
 

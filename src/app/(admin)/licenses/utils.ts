@@ -5,7 +5,7 @@ import type { LicensePlan } from "./types";
 import { authFetch } from "@/lib/auth/client";
 import { formatUserDate } from "@/lib/time/utils";
 import { LICENSE_STATUS_CHANGED_EVENT } from "@/lib/licenses/constants";
-import type { ActivatableLicensePlan, LicenseAction, LicenseResponse } from "./types";
+import type { LicenseAction, LicenseResponse } from "./types";
 
 export const LICENSE_PLANS: LicensePlan[] = [
 	{
@@ -42,6 +42,24 @@ export function findLicensePlan(id: string): LicensePlan | undefined {
 	return LICENSE_PLANS.find((plan) => plan.id === id);
 }
 
+const LAST_PLAN_KEY = "mailflare:license-last-plan";
+
+export function rememberPlan(plan: string): void {
+	try {
+		localStorage.setItem(LAST_PLAN_KEY, plan);
+	} catch {
+		// Storage can be blocked; activation then tries the plans in the usual order.
+	}
+}
+
+function lastPlan(): string | undefined {
+	try {
+		return findLicensePlan(localStorage.getItem(LAST_PLAN_KEY) ?? "")?.id;
+	} catch {
+		return undefined;
+	}
+}
+
 export async function loadLicenseStatus(): Promise<NonNullable<LicenseResponse["license"]>> {
 	const response = await authFetch("/api/licenses");
 	const data = (await response.json()) as LicenseResponse;
@@ -52,12 +70,11 @@ export async function loadLicenseStatus(): Promise<NonNullable<LicenseResponse["
 export async function runLicenseAction(
 	action: LicenseAction,
 	licenseKey: string,
-	plan?: ActivatableLicensePlan,
 ): Promise<NonNullable<LicenseResponse["license"]>> {
 	const response = await authFetch(`/api/licenses/${action}`, {
 		method: "POST",
 		headers: { "Content-Type": "application/json" },
-		body: JSON.stringify({ licenseKey, ...(plan ? { plan } : {}) }),
+		body: JSON.stringify({ licenseKey, preferredPlan: action === "activate" ? lastPlan() : undefined }),
 	});
 	const data = (await response.json()) as LicenseResponse;
 	if (!response.ok || !data.license) throw new Error(data.error ?? defaultTranslator("licenses.requestFailed"));

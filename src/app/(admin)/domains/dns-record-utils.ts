@@ -49,7 +49,7 @@ export function auditTableRecords(check: DnsAuthCheck, expected: DnsRecord[], ho
 	if (check.status === "ok" && check.found.length > 0) {
 		return check.found.map((content) => ({ ...toDnsTableRecord({ type, name: check.name, content }), status: "verified" }));
 	}
-	const status = check.status === "ok" ? "verified" : check.status === "missing" ? "missing" : "unknown";
+	const status = check.status === "ok" ? "verified" : check.inZone ? "pending" : check.status === "missing" ? "missing" : "unknown";
 	const pattern = { mx: null, spf: /v=spf1/i, dkim: /(^|;)\s*(k|p)=/i, dmarc: /v=DMARC1/i }[check.record];
 	const wanted = recordKey({ type, name: check.name, value: "" }, hostname);
 	const matches = expected

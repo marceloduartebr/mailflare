@@ -1,5 +1,7 @@
 export type LicensePlan = "community" | "pro" | "team" | "business";
 
+export type ActivatablePlan = Exclude<LicensePlan, "community">;
+
 export type LicenseState = "inactive" | "active" | "invalid" | "expired" | "deactivated";
 
 export type PaymugLicenseAction = "activate" | "validate" | "deactivate";

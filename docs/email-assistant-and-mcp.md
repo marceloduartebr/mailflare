@@ -6,7 +6,7 @@ Use the built-in AI assistant, or connect your own AI tool through **MCP** (Mode
 
 MCP mail tools need no AI provider in Mailflare.
 
-1. Open **Settings → API keys** and create a key with **Allow MCP access**.
+1. Open **Settings → Access → API keys** and create a key with **Allow MCP access**.
 2. Choose the mailboxes and mail permissions.
 3. Copy the key or the ready-made agent instructions. **The key is shown only once.**
 4. Connect the client with:
@@ -21,7 +21,7 @@ Keys can also be created, listed and revoked through the signed-in endpoint `/ap
 
 The key can use only the chosen mailboxes, with your current permissions. A mailbox includes its aliases. `request_send` creates a review that you confirm in Mailflare.
 
-For trusted automation, enable **Allow this key to approve its own sends** in **Settings → API keys** and verify your identity. The setting starts off for every key. A key with the setting on can use `approve_send` only when it created both the draft and its review request. Drafts from before this feature still need human review. You can turn the setting off without verifying again. MySQL deployments use the Mailflare review page for delivery.
+For trusted automation, enable **Allow this key to approve its own sends** in **Settings → Access → API keys** and verify your identity. The setting starts off for every key. A key with the setting on can use `approve_send` only when it created both the draft and its review request. Drafts from before this feature still need human review. You can turn the setting off without verifying again. MySQL deployments use the Mailflare review page for delivery.
 
 ## Set up the built-in assistant
 
@@ -120,7 +120,7 @@ Create a separate key in **Admin → API keys**. It manages domains, accounts, m
 
 The chat assistant can use remote MCP servers (Streamable HTTP, public `https://`).
 
-- **Add:** **Settings → MCP credentials** (edit and test before saving), or paste details into chat: `mcpServers` JSON, `url:` / `token:` lines, or an address in a message mentioning MCP.
+- **Add:** **Settings → Access → MCP credentials** (edit and test before saving), or paste details into chat: `mcpServers` JSON, `url:` / `token:` lines, or an address in a message mentioning MCP.
 - **Tokens:** removed from chat messages before storage or AI use. A token-like text with no server address is not sent.
 - **Saving:** Mailflare asks whether to save. Unsaved servers last for that chat. **Always save** (per browser) stops asking. Up to 20 per account. Saved tokens are never shown again. An empty token on edit keeps the old one, unless the address changed.
 - **Approval:** a tool not marked read-only runs only after **Run**; **Deny** refuses. **Always allow this tool** works for saved servers; **Ask again** in settings undoes it.

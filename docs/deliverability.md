@@ -9,9 +9,8 @@ Remember addresses that **bounced permanently** or reported your mail as spam, a
 
 ## Turn it on
 
-1. Open **Admin → Email → Deliverability**.
-2. Choose a mode. It applies to the whole installation.
-3. Connect Resend or SES on the same page.
+1. Open **Admin → Email → Deliverability**. **Setup** shows whether SPF, DKIM, DMARC and bounce tracking are in place; **Fix** on the tracking line starts **Record only**.
+2. To choose another mode or connect Resend or SES, press the chart button (**Reports and encryption**), then **Blocking settings**. The mode applies to the whole installation.
 
 | Mode | Bounces and complaints | Sending |
 | --- | --- | --- |
@@ -64,9 +63,10 @@ Saved messages keep all recipients. Dropped addresses appear in the audit log (`
 
 ## Manage the list
 
-The Deliverability page shows address, reason, source, event count and last event, with search and a reason filter.
+The Deliverability page also shows, per domain, **Sending** totals by day (sent, bounced, spam complaints) and **Blocked addresses** with the reason.
 
-- **Remove** deletes an entry; the next message is tried again. A new bounce adds it back. Logged as `deliverability.suppression_removed`.
+- **Add** blocks an address by hand.
+- **Unblock** removes an entry; the next message is tried again. A new bounce adds it back. Logged as `deliverability.suppression_removed`.
 - **Confirm** enforces an unconfirmed entry. Logged as `deliverability.suppression_confirmed`.
 - A complaint is never downgraded to a bounce. An unconfirmed event never changes a confirmed entry.
 
@@ -80,7 +80,7 @@ Table `email_suppressions` stores the address, reason, source, confirmation, fir
 | --- | --- | --- |
 | Nothing recorded | Mode is Off | Choose another mode |
 | Address listed but still sent to | Record only, or unconfirmed | Change mode, or **Confirm** |
-| Good address blocked | Old or forged entry | **Remove** it |
+| Good address blocked | Old or forged entry | **Unblock** it |
 
 ## Related
 

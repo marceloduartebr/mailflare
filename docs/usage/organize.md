@@ -9,7 +9,7 @@ Sort mail with folders and rules, find it with search, and clear your inbox.
 
 ## Sort mail automatically
 
-1. Open **Settings → Rules & Routing**.
+1. Open **Settings → Inbox → Rules**.
 2. Select **New rule**.
 3. Choose the **Field**, **Match** (contains or exact) and **Value**.
 4. Choose a **Destination**, then **Create rule**.
@@ -51,7 +51,7 @@ Select **Empty** in the folder, or set **Settings → Inbox → Trash and Spam c
 
 ## Export a mailbox
 
-**Settings → Export → Download .mbox** saves headers and message text. Attachments are not included.
+**Settings → Import & Export → Download .mbox** saves headers and message text. Attachments are not included.
 
 ## Related
 

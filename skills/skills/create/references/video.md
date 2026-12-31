@@ -43,4 +43,4 @@ export default defineVideoProvider({
 - `joinUrl` goes to every guest. It must never carry host rights or a key.
 - Add `cancelRoom` when the service can close a room.
 
-The person then picks it in Admin → System → Calls. Tell them which variable to set and where to find the key.
+The person then picks it in Admin → Updates → Calls → Settings. Tell them which variable to set and where to find the key.

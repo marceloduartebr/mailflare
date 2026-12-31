@@ -8,8 +8,8 @@ The calendar also syncs both ways with phone and desktop calendar apps over CalD
 
 | Key | Create it in | Scopes |
 | --- | --- | --- |
-| Personal | **Settings → API keys** | Such as `send`, `read`, `calendar:read`, `calendar:write`, `jmap`, MCP mail access |
-| Admin | **Admin → API keys** (asks you to confirm identity) | `domains`, `accounts`, `mailboxes`, `storage` |
+| Personal | **Settings → Access → API keys** | Such as `send`, `read`, `calendar:read`, `calendar:write`, `jmap`, MCP mail access |
+| Admin | **Admin → API keys** (asks you to confirm identity) | `domains`, `accounts`, `mailboxes`, `storage`, `plugins`, `backups` (the last two: primary administrator only) |
 
 Creating a key that reaches mail or administers the installation asks you to confirm your identity (calendar-only keys do not). Admin keys need an owner who is still an admin, and cannot read or send mail. **All keys are deleted** when the password or two-step sign-in changes.
 
@@ -74,12 +74,12 @@ Threaded reply:
 | --- | --- |
 | `/api/v1/send` JSON body | 40 MiB (about 30 MB of files) |
 | Composer attachments | 10 files |
-| Outgoing per file and total | Admin sets on **General**: 1 MB up to 100 MB; default 100 MB. Files over 20 MB upload in 64 MiB parts straight to storage |
+| Outgoing per file and total | Admin sets on **Email → General**: 1 MB up to 100 MB; default 100 MB. Files over 20 MB upload in 64 MiB parts straight to storage |
 | Incoming | 25 MB decoded attachments (and a count limit), else rejected. Cloudflare also caps the raw message at 25 MiB. |
 
 **Cloudflare sending** allows a whole encoded message of up to 25 MiB (files stay attached up to the admin's direct-attach limit, 20 MB by default), 50 recipients, 998-character subject and 16 KB headers. Files past that limit become download cards valid 30 days. **Anyone with the link can download.** 
 
-Resend and SES follow the same direct-attach limit (never above Gmail's 25 MB), and use download cards beyond that. Admins set it on **General** from 1 to 25 MB.
+Resend and SES follow the same direct-attach limit (never above Gmail's 25 MB), and use download cards beyond that. Admins set it on **Admin → Email → General** from 1 to 25 MB.
 
 The web composer sends HTML with a plain-text copy. Quotes are wrapped in `<div class="mailflare-quote" data-mailflare-quote="1">`.
 
@@ -168,7 +168,7 @@ The primary admin's first personal mailbox can only be moved. Large removals tak
 
 ## Account and mailbox management
 
-Accounts need a Pro or Team license; shared mailboxes need Team. A key reaches only accounts its owner created, and mailboxes of those accounts or the admin.
+Accounts need a Pro, Team or Business license (Team allows up to 20 accounts); shared mailboxes need Team or Business. A key reaches only accounts its owner created, and mailboxes of those accounts or the admin.
 
 | Scope | Route | Purpose |
 | --- | --- | --- |
@@ -185,8 +185,8 @@ Accounts need a Pro or Team license; shared mailboxes need Team. A key reaches o
 
 - `provider` is `backblaze`, `s3`, `r2` or `files` ([storage setup](deployment.md#object-storage-r2-backblaze-b2-or-aws-s3)).
 - Admin keys may set `forwardingEmail` without extra confirmation, except on the owner's own account (`403 verification_required`; use the web app).
-- With **Allow MCP access**, admin keys offer `manage_domains`, `manage_accounts`, `bulk_create_accounts`, `bulk_disable_accounts`, `manage_mailboxes`, `manage_storage` on `/mcp`. No mail tools.
-- `bulk_create_accounts` takes up to 50 rows `{ name?, email | username + domain, personalEmail, password?, role?, sendSetupEmail? }` and `bulk_disable_accounts` up to 50 ids or emails. Both return one result per row (created/disabled, skipped, failed) and need user-management rights plus a Pro or Team license. Disable refuses the primary admin and your own account.
+- With **Allow MCP access**, admin keys offer `manage_domains`, `manage_accounts`, `bulk_create_accounts`, `bulk_disable_accounts`, `manage_mailboxes`, `manage_storage`, `manage_plugins`, `manage_backups` on `/mcp`. No mail tools.
+- `bulk_create_accounts` takes up to 50 rows `{ name?, email | username + domain, personalEmail, password?, role?, sendSetupEmail? }` and `bulk_disable_accounts` up to 50 ids or emails. Both return one result per row (created/disabled, skipped, failed) and need user-management rights plus a Pro, Team or Business license. Disable refuses the primary admin and your own account.
 
 ### Create an account with aliases
 
@@ -248,8 +248,8 @@ Open **Booking** to create an event type: name, link, duration, location, weekda
 
 **JMAP** is an open protocol for mail apps (RFC 8620, 8621).
 
-1. Create an app password under **Settings → App passwords** and pick mailboxes ([security](security.md#app-passwords)).
-2. Point the client to `/.well-known/jmap`. A GET without credentials redirects to `/jmap/session`; a GET with credentials returns the session there. The discovery URL also accepts JMAP POST requests and OPTIONS preflights. If the client asks for a full session URL, copy it from **Settings → App passwords**.
+1. Create an app password under **Settings → Access → App passwords** and pick mailboxes ([security](security.md#app-passwords)).
+2. Point the client to `/.well-known/jmap`. A GET without credentials redirects to `/jmap/session`; a GET with credentials returns the session there. The discovery URL also accepts JMAP POST requests and OPTIONS preflights. If the client asks for a full session URL, copy it from **Settings → Access → App passwords**.
 3. Authenticate with Bearer, or HTTP Basic with the key as password (any username).
 
 **Use HTTPS.** Plain HTTP works but exposes the key.
@@ -336,6 +336,23 @@ npm run auth:recovery-link -- admin@example.com https://mail.example.com
 ```
 
 Send the 30-minute link safely. With `DATABASE_URL` it writes to the database. Without it, it prints `wrangler d1 execute DB --remote` commands. For default Docker, run the printed SQL against `mailflare.sqlite` in `DATA_DIR` with `sqlite3` on the host.
+
+## Webhooks
+
+Webhooks send message events to your own address. Add them under **Admin → Email → Webhooks**.
+
+| Event | Sent when |
+| --- | --- |
+| Inbound message | A message was received and stored |
+| Outbound message | A message was sent |
+| Delivery failure | An outbound message failed |
+
+- Failed deliveries retry automatically, with longer waits each time.
+- Each endpoint has a signing secret, shown once. **Change secret** replaces it.
+- **Test** sends a sample delivery.
+- The page charts the last 14 days. **View all events** lists deliveries with status, attempts and response, and lets you retry.
+
+See [security](security.md#webhooks) for the rules on addresses.
 
 ## Inbound provider endpoints
 
