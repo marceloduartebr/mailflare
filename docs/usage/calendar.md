@@ -21,7 +21,7 @@ Switch between **Day**, **Week** and **Month** views.
 
 ## Get reminders
 
-Choose a **Reminder**, from at time of event to 1 week before. Reminders are push notifications: turn them on under **Settings → Inbox → Notifications**.
+Choose a **Reminder**, from at time of event to 1 week before. Reminders are push notifications: turn them on under **Settings → Notifications**.
 
 ## Show it in Google Calendar, Outlook or iPhone
 
@@ -35,7 +35,7 @@ Choose a **Reminder**, from at time of event to 1 week before. Reminders are pus
 | Outlook | Add calendar → Subscribe from web |
 | iPhone | Settings → Calendar → Accounts → Add Subscribed Calendar |
 
-The link only reads your events. Anyone with it can see them. To stop sharing, delete the **Calendar subscription** key under **Settings → API keys**.
+The link only reads your events. Anyone with it can see them. To stop sharing, delete the **Calendar subscription** key under **Settings → Access → API keys**.
 
 ## Troubleshooting
 

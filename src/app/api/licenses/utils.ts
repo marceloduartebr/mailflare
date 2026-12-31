@@ -8,6 +8,8 @@ import type { LicenseKeyRequest } from "./types";
 const licenseKeySchema = z.object({
 	licenseKey: z.string().trim().min(1).max(500),
 	plan: z.enum(["pro", "team", "business"]).optional(),
+	// Only an order hint: a wrong or unknown value must never block activation.
+	preferredPlan: z.enum(["pro", "team", "business"]).optional().catch(undefined),
 });
 
 export async function requireLicenseAdmin(env: CloudflareEnv, request: Request): Promise<NextResponse | null> {

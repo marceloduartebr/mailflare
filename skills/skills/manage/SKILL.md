@@ -47,7 +47,7 @@ If a client is connected to `<their address>/mcp`, use its tools instead: `manag
 | Job | Through |
 | --- | --- |
 | List, check, add a domain; check or set up DNS records | API / MCP `domains` |
-| Accounts: list, create, change | API / MCP `accounts` (needs a Pro or Team license) |
+| Accounts: list, create, change | API / MCP `accounts` (needs a Pro, Team or Business license) |
 | Mailboxes: list, create, change, delete | API / MCP `mailboxes` |
 | Storage: see which, test it | API / MCP `storage` |
 | Plugins: list, install, remove, switch on or off | API / MCP `plugins` |

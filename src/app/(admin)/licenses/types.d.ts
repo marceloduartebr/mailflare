@@ -17,8 +17,6 @@ export type LicensePlan = {
 
 export type LicenseAction = "activate" | "validate" | "deactivate";
 
-export type ActivatableLicensePlan = "pro" | "team" | "business";
-
 export type LicenseResponse = {
 	license?: LicenseStatus;
 	error?: string;

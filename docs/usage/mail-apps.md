@@ -10,7 +10,7 @@ TODO: Which of IMAP, SMTP and calendar and contacts sync (CalDAV/CardDAV) are re
 
 ## Connect an app
 
-1. Open **Settings → App passwords** and create one.
+1. Open **Settings → Access → App passwords** and create one.
 2. Tick what it can use, and choose the mailboxes.
 3. Confirm it is you.
 4. Copy the password. **It is shown only once.**

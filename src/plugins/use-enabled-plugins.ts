@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { removeStaleBootCss } from "@/components/boot-css-utils";
 
 const CACHE_MS = 60_000;
 const NONE: ReadonlySet<string> = new Set();
@@ -36,4 +37,14 @@ export function useEnabledPlugins(needed: boolean): ReadonlySet<string> {
 		};
 	}, [needed]);
 	return enabled;
+}
+
+/** Once the list of switched-on plugins is known, removes what other plugins left to apply at page load. */
+export function BootCssCleanup() {
+	const enabled = useEnabledPlugins(true);
+	useEffect(() => {
+		// NONE is "not known yet", which is different from an empty list.
+		if (enabled !== NONE) removeStaleBootCss(enabled);
+	}, [enabled]);
+	return null;
 }

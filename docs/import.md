@@ -11,7 +11,7 @@ Move your Google Calendar events, contacts and Drive files into Mailflare. This 
 1. Open [Google Takeout](https://takeout.google.com) and choose **Deselect all**.
 2. Tick **Calendar**, **Contacts** or **Drive**.
 3. Export once. Download every `.zip` from Google's email.
-4. In Mailflare, open **Settings → Import → Google Takeout: Calendar, Contacts, Drive**.
+4. In Mailflare, open **Settings → Import & Export → Google Takeout: Calendar, Contacts, Drive**.
 5. Pick all the files. A card appears for each kind found.
 6. For contacts, select the target mailbox at the top of the page first.
 7. Use **Preview** (calendar, contacts), then start the import.
@@ -146,7 +146,7 @@ Over 5,000 files, the card offers **Import only this folder**. Repeat after limi
 | "Too many requests" | Rate limit | Mailflare retries five times; then try later |
 | Large calendar or contact requests fail | Too big | They are split and retried automatically; oversize items are counted |
 | Drive stops after 5 failures | Server problem | Fix it, then retry |
-| "Apply pending database migrations" | Old database | Migrate in **Admin → Settings** |
+| "Apply pending database migrations" | Old database | Migrate in **Admin → Updates** |
 | Import button off | Not the address book owner | Use your own mailbox |
 
 The import screen is machine-translated. [Corrections](localization.md) are welcome.

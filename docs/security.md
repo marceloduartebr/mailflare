@@ -41,7 +41,7 @@ Forwarded mail carries `X-Mailflare-Forwarded`, signed with a server secret (`CF
 
 ## App passwords
 
-An **app password** lets a mail or calendar app sign in without your password or second step. Manage them under **Settings → App passwords**, which shows last use, protocol and IP, and revokes at once.
+An **app password** lets a mail or calendar app sign in without your password or second step. Manage them under **Settings → Access → App passwords**, which shows last use, protocol and IP, and revokes at once.
 
 ### Create and limits
 
@@ -65,7 +65,7 @@ An **app password** lets a mail or calendar app sign in without your password or
 
 ### Calendar and contacts sync
 
-- CalDAV (calendar) and CardDAV (contacts) are two separate switches under **Admin → General**, both off by default. While a switch is off, its paths (`/dav/*`, `/.well-known/caldav|carddav`) return 404.
+- CalDAV (calendar) and CardDAV (contacts) are two separate switches, under **Admin → Calendar** and **Admin → Contacts**, both off by default. While a switch is off, its paths (`/dav/*`, `/.well-known/caldav|carddav`) return 404.
 - Only app passwords with **Calendar and contacts**, over HTTPS (HTTP gets 403).
 - XML bodies: 256 KiB max; DOCTYPE and processing instructions are refused.
 - 600 requests a minute per password (then 503 with `Retry-After`).

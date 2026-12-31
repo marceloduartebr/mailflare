@@ -71,6 +71,8 @@ export function useHotkeys(
     sequenceState.refs.add(shortcutsRef);
     const handleKeyDown = (e: KeyboardEvent) => {
       if (sequenceState.consumed.has(e)) return;
+      // Password autofill sends key presses with no key name.
+      if (!e.key) return;
       const isInput = isTypingInInput(e.target);
       const key = e.key.toLowerCase();
 

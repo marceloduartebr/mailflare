@@ -77,7 +77,7 @@ export default function DnsRecordsSection({ records, hostname, storageKey, autom
 				) : (
 					<div className="flex flex-wrap items-center justify-between gap-3">
 						<p className="text-sm text-fg-muted">
-							{automatic.missing > 0 ? t("domains.recordsMissing", { count: automatic.missing }) : t(ok ? "domains.dnsAllSet" : "domains.dnsNothingToSetUp")}
+							{automatic.missing > 0 ? t("domains.recordsMissing", { count: automatic.missing }) : t(ok ? "domains.dnsAllSet" : records.some((record) => record.status === "pending") ? "domains.dnsWaiting" : "domains.dnsNothingToSetUp")}
 						</p>
 						<div className="ml-auto flex flex-wrap gap-2">
 							{recheckButton}

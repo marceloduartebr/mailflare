@@ -39,14 +39,14 @@ Follow "Updating Mailflare" in `docs/deployment.md` (Cloudflare, Vercel) or "Upd
 
 Plugins are downloaded from GitHub when Mailflare is built. Which line to add depends on whose plugin it is. Details: `docs/apps-and-plugins.md` and `docs/releasing-a-plugin.md`.
 
-1. **Official plugin.** Admin → Plugins → install, or the `manage_plugins` tool of the `manage` skill. It takes effect after a rebuild.
+1. **Official plugin.** Admin → Updates → Library → install, or the `manage_plugins` tool of the `manage` skill. It takes effect after a rebuild.
 2. **Someone else's plugin.** In `mailflare.config.json`, add one line inside `plugins`: `"<owner>/coworkinc-<id>": "<version>"`. Exact version, no ranges. Then rebuild or redeploy (Cloudflare, Vercel: push to the repository; Docker: build the image again).
 
 Before adding someone else's plugin:
 
 - Tell the person it runs inside their Mailflare, next to their mail, and show what it asks for (`capabilities`, `requires` in its `package.json`). Let them decide.
 - Check that the release tag, the version and the id match.
-- If `plugins` is empty, every official plugin is built. One new line would drop the rest, so add the official ones first (`DEFAULT_PLUGINS` in `scripts/resolve-plugins-utils.mjs`).
+- A missing file builds `DEFAULT_CONFIG`, and an empty `plugins` builds every downloaded plugin. One new line would drop the rest, so add the official ones first (`DEFAULT_PLUGINS` in `scripts/resolve-plugins-utils.mjs`).
 - The Docker prebuilt image has only the official plugins. Others need a build from source.
 
 Ask before pushing: pushing usually changes the live site right away.

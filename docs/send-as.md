@@ -4,7 +4,7 @@ Let people send mail from an address that is not a mailbox here, such as `me@oth
 
 ## Turn it on (admin)
 
-- **Admin → General → Send as**: switch it on. There is nothing else to set.
+- **Admin → Email → General → Send as**: switch it on. There is nothing else to set.
 - Code and DNS follow the provider your installation sends through today (the primary domain's, else the oldest domain that sends). If it cannot do them, only SMTP shows.
 - Saving SMTP logins needs `MAILFLARE_ENCRYPTION_KEY` on the server.
 

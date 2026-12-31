@@ -19,19 +19,33 @@ Your mail data stays in your own database and file storage. DNS stays on Cloudfl
 
 A mail service that is not listed here is a plugin. List it in `mailflare.config.json` and it appears by name in the **Receive mail with** and **Send mail with** lists, on the domain page and in the API (`receivingProvider`, `sendingProvider`). Its **Setup** button, check line, inbound address (`/api/inbound/<provider>`) and events address (`/api/provider-events/<provider>`) come with it. It is set up by environment variables only. Naming a provider that is not in the build is refused with a 400. `GET /api/mail-providers` lists what the build has. To write one, see [Releasing a plugin](releasing-a-plugin.md#a-mail-service-a-database-or-file-storage).
 
+### SMTP and IMAP
+
+Two more services are set up with variables only: **SMTP** sends through any SMTP server, and **IMAP** receives by reading a mailbox every five minutes (all folders; sent mail is copied to the server's Sent folder). The Docker image includes both; other builds list `email-smtp` or `email-imap` in `mailflare.config.json`. Set the variables, then pick the service on the domain page.
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `SMTP_HOST`, `SMTP_USER`, `SMTP_PASSWORD` | unset | Outgoing server and login |
+| `SMTP_SECURITY` | `starttls` | `tls`, `starttls` or `none` |
+| `SMTP_PORT` | 587, 465 or 25 | Follows the security setting |
+| `IMAP_HOST`, `IMAP_USER`, `IMAP_PASSWORD` | unset | Mailbox to read |
+| `IMAP_SECURITY` | `tls` | `tls`, `starttls` or `none` |
+| `IMAP_PORT` | 993 (`tls`), else 143 | |
+| `IMAP_MAILBOX` | all folders | Read only this folder |
+
 ## Set up a provider
 
-1. Open **Admin → Domains** and expand the domain.
-2. Under **Setup receiving email** or **Setup sending email**, switch on a provider card.
+1. Open **Admin → Domains** and select the domain.
+2. In **Receiving email provider** or **Sending email provider**, pick a service from the list on the right.
 3. Enter its credentials.
-4. Press **Setup** in the card.
-5. Wait for the green check. An amber triangle means setup is incomplete.
+4. Press **Setup**.
+5. Wait for the green check. A warning mark means setup is incomplete.
 
-> The switch only selects a provider. **Setup** changes DNS. You can prepare a new provider while the old one still works.
+> Picking a service only selects it. **Setup** changes DNS. You can prepare a new provider while the old one still works.
 
 ### When adding a domain
 
-**New domain** asks **Receive mail with** and **Send mail with**: Cloudflare, Resend, Amazon SES or Not selected. Only the Cloudflare choice enables Email Routing or the sending subdomain. For Resend or SES, finish on the domain page. The API fields are `receivingProvider` and `sendingProvider` ([API](api.md#domain-management)).
+**New domain** asks **Receive mail with** and **Send mail with**: Cloudflare, Resend, Amazon SES or Not selected. Only the Cloudflare choice enables Email Routing or the sending subdomain. For Resend or SES, finish on the domain page. The domain page also lists the **DNS records**, and **Recheck DNS** checks them again. **Ignore check** hides the inbox reminder for a domain you set up another way. The API fields are `receivingProvider` and `sendingProvider` ([API](api.md#domain-management)).
 
 ## Switch receiving provider
 

@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
+import toast from "react-hot-toast";
 import { useLanguage } from "@/components/language-provider";
 import { alertDialog } from "@/components/ui/confirm-dialog";
 import { authFetch } from "@/lib/auth/client";
@@ -26,8 +27,10 @@ export function useDomainDns(id: string | undefined) {
   };
   const view = useQuery({ queryKey: ["domain-dns", id], queryFn: () => fetchDns(id!), enabled: !!id, staleTime: Infinity, gcTime: Infinity });
   const loadDns = async (domainId: string, recheck = false, providers = false) => {
-    qc.setQueryData(["domain-dns", domainId], await fetchDns(domainId, recheck, providers));
+    const data = await fetchDns(domainId, recheck, providers);
+    qc.setQueryData(["domain-dns", domainId], data);
     setSetupMessage(null);
+    return data;
   };
 
   const [sendingBusy, setSendingBusy] = useState(false);
@@ -111,14 +114,25 @@ export function useDomainDns(id: string | undefined) {
       let { res, json } = await post(false);
       if (await confirmMxReplacement(res, json)) ({ res, json } = await post(true));
       if (!res.ok) throw new Error(json.error ?? t("domains.dnsSetupFailed"));
+      let checked = json.dns;
       if (json.domain && json.dns) {
         const updated = { domain: json.domain, dns: json.dns };
         qc.setQueryData<DomainDnsCache[string]>(["domain-dns", dnsView.domain.id], (current) => ({ ...updated, dns: { ...updated.dns, setup: current?.dns.setup } }));
-      } else await loadDns(dnsView.domain.id, true);
+      } else checked = (await loadDns(dnsView.domain.id, true)).dns;
+      const result = checked?.audit?.[record];
+      if (result) {
+        const values = { label: result.label };
+        const options = { id: `dns-setup-${record}`, duration: 8000 };
+        if (result.status === "ok") toast.success(t("domains.recordReady", values), options);
+        else if (result.inZone === false) toast.error(t("domains.recordNotAdded", values), options);
+        else toast(t("domains.recordPending", values), options);
+      }
       qc.invalidateQueries({ queryKey: ["domains"] });
       return true;
     } catch (error) {
-      setSetupMessage(error instanceof Error ? error.message : t("domains.dnsSetupFailed"));
+      const message = error instanceof Error ? error.message : t("domains.dnsSetupFailed");
+      setSetupMessage(message);
+      toast.error(message, { id: `dns-setup-${record}`, duration: 8000 });
       return false;
     } finally {
       setSetupRecord(null);
@@ -130,14 +144,22 @@ export function useDomainDns(id: string | undefined) {
     try {
       await loadDns(id, true);
     } catch (error) {
-      setSetupMessage(error instanceof Error ? error.message : t("domains.dnsLoadFailed"));
+      const message = error instanceof Error ? error.message : t("domains.dnsLoadFailed");
+      setSetupMessage(message);
+      toast.error(message);
     }
     qc.invalidateQueries({ queryKey: ["domains"] });
   };
 
   const recheck = useMutation({
     mutationFn: (domainId: string) => loadDns(domainId, true, true),
-    onSuccess: (_, domainId) => {
+    onSuccess: ({ dns }, domainId) => {
+      const records = Object.values(dns.audit ?? {});
+      const waiting = records.filter((item) => item.inZone).map((item) => item.label);
+      const absent = records.filter((item) => item.inZone === false).map((item) => item.label);
+      if (absent.length) toast.error(t("domains.recordsNotInZone", { list: absent.join(", ") }), { id: "dns-recheck", duration: 8000 });
+      else if (waiting.length) toast(t("domains.recordsPending", { list: waiting.join(", ") }), { id: "dns-recheck", duration: 8000 });
+      else toast.success(t("domains.dnsChecked"), { id: "dns-recheck" });
       setRecheckVersion((current) => current + 1);
       qc.invalidateQueries({ queryKey: ["domains"] });
       qc.invalidateQueries({ queryKey: ["receiving-status", domainId] });

@@ -65,7 +65,7 @@ export const DEFAULT_PLUGINS = Object.fromEntries([
 	"db-d1", "db-libsql", "db-mysql", "db-neon", "db-pglite", "db-planetscale", "db-postgres", "db-postgres-js",
 	"email-cloudflare", "email-imap", "email-resend", "email-ses", "email-smtp", "email-unified-inbox", "storage-r2",
 	"calls-cloudflare", "calls-jitsi",
-].map((id) => [id, "1.0.2"]).concat([["email-notes", "1.0.0"], ["app-calls", "1.0.2"], ["app-launcher", "1.0.2"], ["app-booking", "1.1.0"], ["app-calendar", "1.1.1"], ["app-contacts", "1.1.0"], ["app-drive", "1.1.0"], ["app-email", "1.1.1"], ["email-client", "1.1.0"], ["email-tracking", "1.1.0"], ["storage-s3", "0.1.0"], ["email-spamml", "0.2.1"], ["email-spamlite", "0.1.0"]]));
+].map((id) => [id, "1.0.2"]).concat([["email-notes", "1.0.0"], ["app-calls", "1.0.2"], ["app-launcher", "1.0.2"], ["app-booking", "1.1.0"], ["app-calendar", "1.1.1"], ["app-contacts", "1.1.0"], ["app-drive", "1.1.0"], ["app-email", "1.2.0"], ["email-client", "1.1.0"], ["email-tracking", "1.1.0"], ["storage-s3", "0.1.1"], ["email-spamml", "0.2.1"], ["email-spamlite", "0.1.0"]]));
 
 /**
  * The config of an installation that has no `mailflare.config.json` of its own. A file, when there is one, replaces it
@@ -81,7 +81,7 @@ export const DEFAULT_CONFIG = {
 		"app-calls": "1.0.2",
 		"app-contacts": "1.1.0",
 		"app-drive": "1.1.0",
-		"app-email": "1.1.1",
+		"app-email": "1.2.0",
 		"calls-cloudflare": "1.0.2",
 		"db-d1": "1.0.2",
 		"db-libsql": "1.0.2",

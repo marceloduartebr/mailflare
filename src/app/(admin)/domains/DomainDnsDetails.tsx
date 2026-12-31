@@ -79,7 +79,7 @@ export default function DomainDnsDetails({
 	const auditRecords = audit
 		? audited.flatMap((record) => {
 			const item = audit[record];
-			const setup = item.status === "ok" || byHand ? undefined : {
+			const setup = item.status === "ok" || item.inZone || byHand ? undefined : {
 				label: setupRecord === record ? t("domains.settingUp") : t("domains.setup"),
 				title: t("domains.createRecord", { label: item.label }),
 				busy: setupRecord === record,
@@ -88,7 +88,7 @@ export default function DomainDnsDetails({
 			return auditTableRecords(item, expected, domain.hostname).map((row) => ({ ...row, setup }));
 		})
 		: [];
-	const missing = audit ? audited.filter((record) => audit[record].status !== "ok") : [];
+	const missing = audit ? audited.filter((record) => audit[record].status !== "ok" && !audit[record].inZone) : [];
 	const [settingUpAll, setSettingUpAll] = useState(false);
 	async function setUpAll() {
 		setSettingUpAll(true);

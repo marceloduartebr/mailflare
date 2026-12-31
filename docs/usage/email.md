@@ -45,7 +45,7 @@ Treat results as a hint: some mail apps block or preload images.
 | To | Do this |
 | --- | --- |
 | Save a template | **Template → New template** in the composer |
-| Sign every email | **Settings → Account → Email signature** (per mailbox) |
+| Sign every email | **Settings → Inbox**, signature (per mailbox) |
 | Reply automatically while away | **Settings → Inbox → Automatic response**. Each sender gets at most one reply a day. |
 
 ## Troubleshooting

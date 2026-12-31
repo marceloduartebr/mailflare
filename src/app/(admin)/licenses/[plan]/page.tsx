@@ -4,6 +4,7 @@ import { ChevronRight } from "@/components/icons";
 import { CardTitle } from "@/components/ui/card";
 import { getServerTranslator } from "@/lib/i18n/server";
 import { PaymugEmbed } from "../paymug-embed";
+import { RememberPlan } from "../remember-plan";
 import { findLicensePlan } from "../utils";
 
 export default async function LicenseCheckoutPage({ params }: { params: Promise<{ plan: string }> }) {
@@ -19,6 +20,7 @@ export default async function LicenseCheckoutPage({ params }: { params: Promise<
 				<ChevronRight aria-hidden="true" className="h-4 w-4 shrink-0 text-neutral-400" />
 				<span className="truncate font-medium text-neutral-900">{plan.name}</span>
 			</nav>
+			<RememberPlan plan={plan.id} />
 			<CardTitle>{plan.name}</CardTitle>
 			<PaymugEmbed productId={plan.productId} />
 		</div>

@@ -109,7 +109,7 @@ export default defineDatabaseDriver({
 Example: `extensions/plugin-storage-r2`.
 
 - `kind` is `provider`. `exports` has `"./platform": "./src/platform.ts"`.
-- `open(env)` returns an object with the R2 bucket calls Mailflare uses: `get` (with `range`), `head`, `put`, `delete` (one key or several), `list` (`prefix`, `cursor`, `limit`), and the multipart calls. `src/lib/storage/b2-bucket.ts` is the smallest full example: copy its shape.
+- `open(env)` returns an object with the R2 bucket calls Mailflare uses: `get` (with `range`), `head`, `put`, `delete` (one key or several), `list` (`prefix`, `cursor`, `limit`), and the multipart calls. `extensions/plugin-storage-s3/src/bucket.ts` is a full example: copy its shape.
 
 `src/platform.ts`:
 
@@ -126,5 +126,5 @@ export default defineStorageConnector({
 ```
 
 - `COWORKINC_STORAGE=example` makes it the only storage used, ahead of everything (`B2_*` and `S3_*` included). If it is not set up, Mailflare stops with an error that names it; it never falls back.
-- With `COWORKINC_STORAGE` unset, it is used when `configured(env)` is true, but Backblaze B2 and AWS S3 (`B2_*`, `S3_*`) come first.
+- With `COWORKINC_STORAGE` unset, it is used when `configured(env)` is true, but the S3 plugin (`B2_*`, `COWORKINC_S3_*`) comes first.
 - Test it with `POST /api/v1/storage` (admin key with scope `storage`): it writes, reads and deletes a small object.

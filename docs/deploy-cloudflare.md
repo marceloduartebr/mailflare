@@ -60,7 +60,7 @@ To use another database than D1, first set `DATABASE_URL` (and `DATABASE_DRIVER`
 3. Choose the address of your first mailbox and finish.
 4. Send a test message to the new address and check the inbox.
 
-If you set up DKIM and DMARC records for Cloudflare sending, open **Admin → Domains** and expand the domain.
+If you set up DKIM and DMARC records for Cloudflare sending, open **Admin → Domains** and select the domain.
 
 ## Add more domains
 

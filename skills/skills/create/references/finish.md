@@ -115,13 +115,13 @@ Posts the sender and subject of each new message to your chat channel. A plugin 
    ```
 
 2. Rebuild or redeploy Mailflare. The build downloads the plugin.
-3. Set what it needs (table below), then check Admin → System for anything missing.
+3. Set what it needs (table below), then check Admin → Updates for anything missing.
 
 | Setting | What it is |
 | --- | --- |
 | `COWORKINC_EXAMPLE_WEBHOOK_URL` | Where alerts go. Find it in your chat tool under Integrations |
 
-If `plugins` is empty in that file, every official plugin is built. Add the official ones first, or the new line would leave them out.
+A missing file builds `DEFAULT_CONFIG` (`scripts/resolve-plugins-utils.mjs`), and an empty `plugins` builds every downloaded plugin. Start from the full list, or the new line would leave the others out.
 ````
 
 Add what it does not do, if people might expect it. Keep it short.

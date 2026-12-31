@@ -1,5 +1,5 @@
 import type { LicenseActivationInput, LicenseDeactivationInput, PaymugLicenseAction, PaymugLicenseResponse } from "./types";
-import { parsePaymugLicenseResponse } from "./utils";
+import { getLicenseRejectionMessage, parsePaymugLicenseResponse } from "./utils";
 
 export const PAYMUG_BASE_URL = "https://app.paymug.co";
 
@@ -22,7 +22,7 @@ export async function callPaymugLicenseApi(
 
 	if (!response.ok) {
 		if (response.status === 409) {
-			throw new Error("This license is active on another installation. Deactivate it there before retrying.");
+			throw new Error(getLicenseRejectionMessage(await response.json().catch(() => null)));
 		}
 		if (response.status === 401 || response.status === 403) {
 			throw new Error("Paymug rejected this license key.");

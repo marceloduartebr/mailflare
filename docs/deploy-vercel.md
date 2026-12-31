@@ -139,7 +139,7 @@ Optional sign-in through your own OpenID Connect provider. Set the `COWORKINC_OI
 
 ## Updating
 
-The admin update button pushes the new version to your repository, as on Cloudflare (`GITHUB_UPDATE_*`, see [updating](deployment.md#updating-mailflare)). Vercel deploys it. Then apply migrations in **Admin settings**, or turn on auto-update.
+The admin update button pushes the new version to your repository, as on Cloudflare (`GITHUB_UPDATE_*`, see [updating](deployment.md#updating-mailflare)). Vercel deploys it. Then apply migrations in **Admin → Updates**, or turn on auto-update.
 
 ## Check a deployment
 

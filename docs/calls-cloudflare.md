@@ -4,7 +4,7 @@ Voice and video calls for the **Calls** app, run on **Cloudflare RealtimeKit**. 
 
 ## Prerequisites
 
-- The **Calls** app switched on (Admin → System) and the Cloudflare video plugin in your build.
+- The **Calls** app switched on (Admin → Updates) and the Cloudflare video plugin in your build.
 - Mailflare reachable at a secure address: set `APP_URL` to `https://…`. Browsers only allow camera and microphone on https.
 
 ## Set up
@@ -16,14 +16,14 @@ Voice and video calls for the **Calls** app, run on **Cloudflare RealtimeKit**. 
 | --- | --- |
 | `CF_ACCOUNT_ID` | Your Cloudflare account id |
 | `CF_VIDEO_TOKEN` | The token above. Falls back to `CF_TOKEN` when empty |
-| `CF_VIDEO_APP_ID` | Optional. The id of the RealtimeKit app. Leave it empty to choose or create the app in Admin → System → Calls (step 3). When set, it wins and the screen cannot change it |
+| `CF_VIDEO_APP_ID` | Optional. The id of the RealtimeKit app. Leave it empty to choose or create the app in Admin → Updates → Calls → Settings (step 3). When set, it wins and the screen cannot change it |
 | `CF_VIDEO_PRESET` | Optional. The preset guests get in a video call. Empty picks the app's participant preset |
 | `CF_CALL_PRESET` | Optional. A preset **without video** for voice-only calls. See [Voice or video](#voice-or-video) |
 | `CF_VIDEO_SECRET` | Optional. Signs join links. Set it so old links keep working if you change the API token. Falls back to the token |
 | `APP_URL` | Your public https address |
 
-3. Open **Admin → System → Calls → Settings** and choose **Cloudflare Realtime**. Under **Cloudflare app**, pick one of your RealtimeKit apps, or type a name and press **Create app** (Mailflare makes it on your Cloudflare account and uses it). Switch the app on at the top of that page. Only the primary administrator can do this, and the token needs the **Realtime Admin** (or **Realtime**) permission to list and create apps.
-4. Back on **Admin → System**, the line "Cloudflare video (RealtimeKit)" turns green when the token, app and preset all work.
+3. Open **Admin → Updates → Installed**, then **Calls** → **Settings**, and choose **Cloudflare Realtime**. Under **Cloudflare app**, pick one of your RealtimeKit apps, or type a name and press **Create app** (Mailflare makes it on your Cloudflare account and uses it). Switch the app on at the top of that page. Only the primary administrator can do this, and the token needs the **Realtime Admin** (or **Realtime**) permission to list and create apps.
+4. Back on **Admin → Updates**, the line "Cloudflare video (RealtimeKit)" turns green when the token, app and preset all work.
 
 ## Voice or video
 
@@ -65,6 +65,6 @@ Tiles fill the window, at most four in a row, and move to the next row as the wi
 | Voice-only calls still allow video | Set `CF_CALL_PRESET` to a preset with video not allowed |
 | Check says "Missing" | Set the variables it names |
 | "Cloudflare refused the token" | Add the Realtime permission to the token |
-| "could not find the RealtimeKit app" | Check `CF_ACCOUNT_ID`, and the app chosen in Admin → System → Calls (or `CF_VIDEO_APP_ID`) |
+| "could not find the RealtimeKit app" | Check `CF_ACCOUNT_ID`, and the app chosen in Admin → Updates → Calls → Settings (or `CF_VIDEO_APP_ID`) |
 | "No participant preset was found" | Set `CF_VIDEO_PRESET` to a preset name the message lists |
 | Browser will not ask for camera | `APP_URL` must be https, and the page must be opened from that address |

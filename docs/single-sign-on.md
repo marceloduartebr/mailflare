@@ -33,8 +33,8 @@ Where to set them:
 ## Turn it on
 
 1. Register the client and set the variables.
-2. Redeploy or restart, and apply the database updates (Admin → System).
-3. Sign in with your password, open **Settings → Security → Single sign-on** and link your account.
+2. Redeploy or restart, and apply the database updates (Admin → Updates).
+3. Sign in with your password, open **Settings → Password → Single sign-on** and link your account.
 4. Sign out and check the **Continue with …** button works.
 5. Only then set `COWORKINC_PASSWORD_LOGIN=off`, if you want it.
 

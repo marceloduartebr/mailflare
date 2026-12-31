@@ -15,7 +15,7 @@ Require other mail servers to deliver to you over encrypted connections (**TLS**
 
 ## Turn on TLS reports
 
-1. Open **Admin → Email → Deliverability → TLS reports**.
+1. Open **Admin → Email → Deliverability**, press the chart button (**Reports and encryption**) and choose **TLS reports**.
 2. Select **Turn on TLS reports**.
 
 This adds `mailto:mailflare-reports@<domain>` to the TXT record `_smtp._tls.<domain>` at once.
